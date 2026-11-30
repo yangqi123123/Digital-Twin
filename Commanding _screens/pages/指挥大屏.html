@@ -345,20 +345,21 @@
   .mc .mc-v small{font-size:11px;color:var(--text-secondary);font-weight:400;margin-left:2px;}
   .mc .mc-l{font-size:11px;color:var(--text-secondary);margin-top:1px;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;}
-  /* 工厂产能：大环 + 双信息条 */
-  .cap-body{display:flex;align-items:center;gap:10px;flex:1;min-height:0;}
-  .cap-ring{flex:0 0 92px;height:92px;}
-  .cap-ring svg{width:92px;height:92px;display:block;}
-  .cap-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
-  .info-bar{display:flex;align-items:center;gap:7px;padding:2px 8px;border:1px solid var(--border-card-inner);
-    border-radius:2px;background:var(--bg-card-section);}
-  .info-bar .ib-ic{width:18px;height:18px;flex:0 0 18px;display:flex;align-items:center;justify-content:center;
-    font-size:11px;border-radius:3px;background:rgba(111,220,234,.14);color:var(--accent,var(--brand-cyan));}
-  .info-bar .ib-t{flex:1;min-width:0;}
-  .info-bar .ib-l{font-size:9px;line-height:1.2;color:var(--text-secondary);white-space:nowrap;}
-  .info-bar .ib-v{font-size:13px;font-weight:700;color:var(--accent,var(--brand-cyan));line-height:1.2;
-    font-variant-numeric:tabular-nums;white-space:nowrap;}
-  .info-bar .ib-v small{font-size:10px;color:var(--text-secondary);font-weight:400;margin-left:2px;}
+  /* 工厂产能：发光立方体（日产能）+ 右侧三行指标 */
+  .cap-body{display:flex;align-items:center;gap:8px;flex:1;min-height:0;}
+  .cap-hero{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .cap-hero .ch-num{font-size:18px;font-weight:700;color:#fff;line-height:1;font-variant-numeric:tabular-nums;}
+  .cap-hero .ch-cube{width:78px;height:62px;display:block;}
+  .cap-hero .ch-label{font-size:11px;color:#dce8f5;white-space:nowrap;line-height:1.2;}
+  .cap-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;justify-content:center;}
+  .cap-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px;}
+  .cap-row .cr-l{font-size:11px;color:#dce8f5;white-space:nowrap;}
+  .cap-row .cr-v{font-size:16px;font-weight:700;color:#fff;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .cap-row .cr-v small{font-size:10px;color:#8aa6c0;font-weight:400;margin-left:2px;}
+  .cap-row.util .cr-v{color:var(--brand-cyan);}
+  .cap-util-bar{height:6px;border-radius:3px;background:rgba(9,38,64,.6);overflow:hidden;margin-top:1px;}
+  .cap-util-bar i{display:block;height:100%;width:86.4%;border-radius:3px;
+    background:linear-gradient(90deg,#1e88c7,var(--brand-cyan));box-shadow:0 0 8px var(--glow-primary);}
   /* 订单概况：六边形 + 斜纹对比条 */
   .ord-body{display:flex;align-items:center;gap:10px;flex:1;min-height:0;}
   .hex-wrap{flex:0 0 84px;height:96px;position:relative;}
@@ -1563,26 +1564,6 @@
   }
 
   /* ---- 聚焦型卡片专用图表 ---- */
-  /* 工厂产能：大环 + 中心主数值（带底座光环） */
-  function heroRing(pct,color,num,unit,label){
-    const R=52,cx=64,cy=60,circ=2*Math.PI*R,off=circ*(1-Math.min(100,pct)/100);
-    return `<svg viewBox="0 0 128 124" preserveAspectRatio="xMidYMid meet">
-      <defs><radialGradient id="hr${gid}" cx="50%" cy="50%" r="50%">
-        <stop offset="55%" stop-color="rgba(111,220,234,0)"/>
-        <stop offset="100%" stop-color="${color}" stop-opacity=".14"/></radialGradient></defs>
-      <ellipse cx="${cx}" cy="${cy+52}" rx="46" ry="9" fill="${color}" opacity=".12"/>
-      <ellipse cx="${cx}" cy="${cy+44}" rx="38" ry="7" fill="none" stroke="${color}" stroke-opacity=".22"/>
-      <ellipse cx="${cx}" cy="${cy+38}" rx="30" ry="5" fill="none" stroke="${color}" stroke-opacity=".16"/>
-      <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#hr${gid})"/>
-      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(150,205,220,.16)" stroke-width="10"/>
-      <circle class="donut-anim" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${color}" stroke-width="10"
-        stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"
-        transform="rotate(-90 ${cx} ${cy})"
-        data-tip="${tipEsc(label+'：'+num+' '+unit+' · '+pct+'%')}"/>
-      <text x="${cx}" y="${cy-2}" fill="${color}" font-size="24" font-weight="700" text-anchor="middle">${num}</text>
-      <text x="${cx}" y="${cy+15}" fill="#BFD4E2" font-size="10" text-anchor="middle">${unit} ${label}</text>
-    </svg>`;
-  }
   /* 订单概况：六边形徽标 */
   function hexBadge(num,unit,label,color){
     const pts='64,6 112,33 112,87 64,114 16,87 16,33';
@@ -2211,21 +2192,47 @@
   /* ---- 运营分析 8 模块数据（聚焦型布局，减少拥挤） ---- */
   const MONTHS=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
   const OPS = [
-    /* 1 工厂产能：大环（产能总数）+ 产能（月）/ 当日产量 / 产品利用率 三条信息栏 */
+    /* 1 工厂产能：发光立方体（日产能）+ 月产能/总产能/产能利用率 三行指标 */
     { title:'工厂产能', accent:CY, detail:'capacity', focus:true,
       body:`
         <div class="cap-body">
-          <div class="cap-ring">${heroRing(86.4,CY,'14,900','m³','产能总数')}</div>
+          <div class="cap-hero">
+            <div class="ch-num"><span data-count="620">0</span></div>
+            <svg class="ch-cube" viewBox="0 0 120 96" aria-label="日产能立方体" role="img">
+              <defs>
+                <linearGradient id="cubeTop" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#4fbfe8"/><stop offset="1" stop-color="#1a6aa8"/></linearGradient>
+                <linearGradient id="cubeL" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#1b6ea8"/><stop offset="1" stop-color="#0c3f6e"/></linearGradient>
+                <linearGradient id="cubeR" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#123f6c"/><stop offset="1" stop-color="#082b50"/></linearGradient>
+                <radialGradient id="cubeCore" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#eafcff"/><stop offset="45%" stop-color="#7fe6f5"/><stop offset="1" stop-color="#2aa7d8"/></radialGradient>
+                <linearGradient id="cubeRing" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#2aa7d8" stop-opacity="0"/><stop offset="50%" stop-color="#6fdcea" stop-opacity=".9"/>
+                  <stop offset="1" stop-color="#2aa7d8" stop-opacity="0"/></linearGradient>
+                <linearGradient id="cubeBeam" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#8feaf5" stop-opacity="0"/>
+                  <stop offset="55%" stop-color="#6fdcea" stop-opacity=".28"/>
+                  <stop offset="100%" stop-color="#bff6ff" stop-opacity=".72"/></linearGradient>
+              </defs>
+              <!-- 从底座向上的发光光束（先绘制，置于立方体之后） -->
+              <polygon points="52,62 68,62 74,2 46,2" fill="url(#cubeBeam)"/>
+              <polygon points="57,62 63,62 66,6 54,6" fill="url(#cubeBeam)" opacity=".7"/>
+              <ellipse cx="60" cy="82" rx="46" ry="10" fill="none" stroke="url(#cubeRing)" stroke-width="1.4"/>
+              <ellipse cx="60" cy="82" rx="34" ry="7" fill="none" stroke="url(#cubeRing)" stroke-width="1" opacity=".5"/>
+              <polygon points="60,44 100,62 60,80 20,62" fill="url(#cubeTop)" stroke="#6fdcea" stroke-width=".8"/>
+              <polygon points="20,62 60,80 60,92 20,74" fill="url(#cubeL)" stroke="#3f97cc" stroke-width=".5"/>
+              <polygon points="60,80 100,62 100,74 60,92" fill="url(#cubeR)" stroke="#3f97cc" stroke-width=".5"/>
+              <polygon points="60,53 74,62 60,71 46,62" fill="url(#cubeCore)"/>
+            </svg>
+            <div class="ch-label">日产能(件)</div>
+          </div>
           <div class="cap-info">
-            <div class="info-bar" style="--accent:${CY}"><span class="ib-ic">▤</span><div class="ib-t">
-              <div class="ib-l">产能（月）</div>
-              <div class="ib-v"><span data-count="12860" data-fmt="comma">0</span><small>m³</small></div></div></div>
-            <div class="info-bar" style="--accent:${BL}"><span class="ib-ic">▣</span><div class="ib-t">
-              <div class="ib-l">当日产量</div>
-              <div class="ib-v"><span data-count="620" data-fmt="comma">0</span><small>件</small></div></div></div>
-            <div class="info-bar" style="--accent:${GR}"><span class="ib-ic">％</span><div class="ib-t">
-              <div class="ib-l">产品利用率</div>
-              <div class="ib-v"><span data-count="86.4" data-dec="1">0</span><small>%</small></div></div></div>
+            <div class="cap-row"><span class="cr-l">月产能</span><span class="cr-v"><span data-count="12460" data-fmt="comma">0</span><small>m³</small></span></div>
+            <div class="cap-row"><span class="cr-l">总产能</span><span class="cr-v"><span data-count="150300" data-fmt="comma">0</span><small>m³</small></span></div>
+            <div class="cap-row util"><span class="cr-l">产能利用率</span><span class="cr-v"><span data-count="86.4" data-dec="1">0</span><small>%</small></span></div>
+            <div class="cap-util-bar"><i></i></div>
           </div>
         </div>` },
     /* 2 工厂订单：六边形项目数 + 构件/混凝土模块 方量双斜纹柱对比 */
@@ -2263,8 +2270,8 @@
           <div class="ring-unit">${smallRing(1.8,BL,'3','离线')}
             <div class="ru-cap">离线率 <b>1.8%</b></div></div>
         </div>` },
-    /* 5 智能仓库：库存数量/使用率卡片 + 四类使用数量饼图 */
-    { title:'智能仓库', accent:CY, focus:true,
+    /* 5 智能仓储：库存数量/使用率卡片 + 四类使用数量饼图 */
+    { title:'智能仓储', accent:CY, focus:true,
       body:`
         <div class="mini-cards">
           ${miniCard(12680,'件','库存数量',CY,0,'comma')}
@@ -2721,8 +2728,8 @@
   /* 5. OEE 分组：构件 / 混凝土模块 对称蝴蝶条形图 + 维度对比 */
   function oeeGroupTornado(){
     const dims=[
-      {l:'时间开动',pc:90.2,mic:92.1},{l:'性能开动',pc:87.4,mic:89.6},
-      {l:'质量合格',pc:98.1,mic:98.6},{l:'综合 OEE',pc:81.4,mic:84.1}
+      {l:'可用率',pc:90.2,mic:92.1},{l:'性能率',pc:87.4,mic:89.6},
+      {l:'良品率',pc:98.1,mic:98.6},{l:'综合 OEE',pc:81.4,mic:84.1}
     ];
     const cx=260,half=188;
     let s=`<svg viewBox="0 0 520 200" preserveAspectRatio="xMidYMid meet">`;
@@ -2742,7 +2749,7 @@
       s+=`<text x="${cx}" y="${yy+10}" fill="${(d.mic-d.pc)>=3?GR:'#7FA8BF'}" font-size="9" text-anchor="middle">+${(d.mic-d.pc).toFixed(1)}</text>`;
     });
     s+=`<rect x="12" y="182" width="496" height="13" rx="6" fill="rgba(79,214,155,.10)"/>`;
-    s+=`<text x="20" y="192" fill="${GR}" font-size="10">优势项：性能开动 +2.2pt · 时间开动 +1.9pt · 质量合格 +0.5pt</text>`;
+    s+=`<text x="20" y="192" fill="${GR}" font-size="10">优势项：性能率 +2.2pt · 可用率 +1.9pt · 良品率 +0.5pt</text>`;
     return s+`</svg>`;
   }
   /* 6. 指标达成率 → 设备计划内运行时长：横向分段条 + 悬浮卡 */
@@ -2799,7 +2806,7 @@
         {l:'生产量 / 计划产能',v:'12,860',u:'m³',s:'构件 8,600 · 混凝土模块 4,260',c:CY},
         {l:'产能利用率',v:'86.4',u:'%',s:'生产量 ÷ 计划产能',c:GR},
         {l:'全部工单',v:'50',u:'张',s:'待接单12 · 异常28',c:BL},
-        {l:'综合效率 OEE',v:'82.6',u:'%',s:'开动×性能×合格',c:GR}],
+        {l:'综合效率 OEE',v:'82.6',u:'%',s:'可用率×性能率×良品率',c:GR}],
       charts:[
         {h:'计划产能 vs 生产量',t:'bars2',d:{cats:MONTHS,
           series:[[1050,1080,1110,1140,1170,1200,1230,1260,1290,1320,1350,1380],
@@ -2819,7 +2826,7 @@
         {l:'设备在线率',v:'98.2',u:'%',s:'在线 162 ÷ 在册 165',c:CY},
         {l:'综合运行时长',v:'5,680',u:'h',s:'9 类设备累计',c:BL},
         {l:'无故障运行天数',v:'96',u:'天',s:'连续无故障',c:GR},
-        {l:'设备综合效率 OEE',v:'82.6',u:'%',s:'开动×性能×合格',c:GR}],
+        {l:'设备综合效率 OEE',v:'82.6',u:'%',s:'可用率×性能率×良品率',c:GR}],
       charts:[
         {h:'设备在线率',t:'deviceStatus'},
         {h:'综合运行时长',t:'runtimeDonut'},

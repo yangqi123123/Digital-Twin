@@ -96,7 +96,6 @@
   /* 任务行可点选，选中后右侧人员信息联动 */
   #taskBody tr{cursor:pointer;}
   #taskBody tr.sel td{background:rgba(111,220,234,.20)!important;}
-  #taskBody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--brand-cyan);}
   .pbar.g i{background:linear-gradient(90deg,var(--success-deep),var(--success));box-shadow:0 0 8px rgba(79,214,155,.45);}
 
   /* ---------- 当前工序 ---------- */
@@ -266,11 +265,19 @@
   .dots i{width:7px;height:7px;border-radius:50%;background:rgba(120,160,210,.35);}
   .dots i.on{background:var(--brand-cyan);box-shadow:0 0 8px var(--brand-cyan);}
 
+  /* ---------- 良品率 KPI ---------- */
+  .kpis{display:flex;gap:12px;flex:0 0 auto;margin-bottom:8px;}
+  .kpi{flex:1;border:1px solid var(--border-soft);border-radius:2px;padding:6px 12px;
+    background:linear-gradient(180deg,rgba(62,134,180,.18),rgba(12,50,76,.15));}
+  .kpi .l{font-size:12px;color:var(--text-secondary);}
+  .kpi .v{font-size:22px;font-weight:700;color:var(--brand-cyan);text-shadow:0 0 12px var(--glow);}
+  .kpi .v small{font-size:12px;color:var(--neutral);margin-left:4px;font-weight:400;}
+  .kpi.g .v{color:var(--success);text-shadow:0 0 12px rgba(79,214,155,.45);}
   /* ---------- 质量图表 ---------- */
   .chart{flex:1;min-height:0;}
   .chart svg{width:100%;height:100%;display:block;}
 
-  /* ---------- 质量与仓储分析 · 左右多图表 ---------- */
+  /* ---------- 良品率分析 ---------- */
   .qa-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:2px 16px 12px;}
   .qa-main{flex:1;min-height:0;display:grid;grid-template-columns:1.4fr .6fr;gap:12px;}
   .qa-col{display:flex;flex-direction:column;min-width:0;min-height:0;}
@@ -306,7 +313,7 @@
   .wh-cell.in .wh-v{color:var(--chart-1);}
   .wh-cell.out .wh-v{color:var(--success);}
 
-  /* ---------- 质量与仓储分析 · 时间维度 tab ---------- */
+  /* ---------- 良品率分析 · 时间维度 tab ---------- */
   .p-head .qa-period{margin-left:auto;display:flex;gap:5px;}
   .qa-period button{font-size:12px;color:var(--text-secondary);background:rgba(18,62,92,.45);
     border:1px solid var(--border-soft);border-radius:2px;padding:2px 9px;cursor:pointer;transition:all .2s;line-height:1.5;}
@@ -534,34 +541,23 @@
       </div>
 
       <div class="panel" style="flex:1 1 auto;">
-        <div class="p-head"><i class="dia"></i>质量与仓储分析
+        <div class="p-head"><i class="dia"></i>良品率分析
           <div class="qa-period" id="qaPeriod">
             <button class="on" data-p="今日">今日</button><button data-p="本周">本周</button><button data-p="本月">本月</button><button data-p="本年">本年</button>
           </div>
         </div>
-        <div class="p-body qa-body">
-          <div class="qa-main">
-            <div class="qa-col left">
-              <div class="qa-sec">质量分析</div>
-              <div class="qa-legend">
-                <span><i class="lg-plan"></i>计划产出</span>
-                <span><i class="lg-act"></i>实际产出</span>
-                <span><i class="lg-rate"></i>合格率</span>
-              </div>
-              <div class="chart" id="chart"></div>
-            </div>
-            <div class="qa-col">
-              <div class="qa-sec">仓储出入库</div>
-              <div class="wh-panel">
-                <div class="wh-donut-wrap" id="whDonut">
-                  <div class="wh-donut-mid"><b id="whStockNum">12</b><span>库存总数 / 片</span></div>
-                </div>
-                <div class="wh-right">
-                  <div class="wh-cells" id="whRow"></div>
-                </div>
-              </div>
-            </div>
+        <div class="p-body qa-body" style="display:flex;flex-direction:column;">
+          <div class="kpis">
+            <div class="kpi"><div class="l">计划产量</div><div class="v" id="kPlan">--<small>片</small></div></div>
+            <div class="kpi"><div class="l">实际产出</div><div class="v" id="kAct">--<small>片</small></div></div>
+            <div class="kpi g"><div class="l">良品率</div><div class="v" id="kRate">--<small>%</small></div></div>
           </div>
+          <div class="qa-legend">
+            <span><i class="lg-plan"></i>计划产出</span>
+            <span><i class="lg-act"></i>实际产出</span>
+            <span><i class="lg-rate"></i>良品率</span>
+          </div>
+          <div class="chart" id="chart"></div>
         </div>
       </div>
 
@@ -656,6 +652,7 @@
 </div>
 <!-- hover 数值标签放在 #stage 外，避免 transform 影响 fixed 定位 -->
 <div class="chart-tip" id="alarmChartTip"></div>
+<div class="chart-tip" id="qaChartTip"></div>
 
 <script>
 /* 颜色统一从设计令牌读取：换风格只改 :root，不改业务代码 */
@@ -850,46 +847,6 @@ document.getElementById('taskBody').addEventListener('click',e=>{
   restartPplTimer();
 });
 
-/* ================= 仓储出入库（MES 仓储管理 warehouse/mould）· 环形饼图 · 周期联动 =================
-   库存总数为当前时点快照（12 片），入库/出库数量随今日/本周/本月/本年维度切换 */
-const WH_PERIOD={
- '今日':{in:3,  out:2,  stock:12},
- '本周':{in:18, out:15, stock:12},
- '本月':{in:77, out:65, stock:12},
- '本年':{in:892,out:810,stock:12},
-};
-function renderWarehouse(p){
-  const d=WH_PERIOD[p]||WH_PERIOD['今日'], sum=d.in+d.out;
-  /* 环形饼图：当前周期入库 / 出库 占比 */
-  const R=62,CX=84,CY=84,CIR=2*Math.PI*R;
-  const inRatio=d.in/sum, outRatio=d.out/sum;
-  const inLen=CIR*inRatio, outLen=CIR*outRatio;
-  const donut=document.getElementById('whDonut');
-  if(donut){
-    const svg=`<svg viewBox="0 0 168 168" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="wdIn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.chart1}"/><stop offset="1" stop-color="${C.chart2}"/></linearGradient>
-        <linearGradient id="wdOut" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.success}"/><stop offset="1" stop-color="#2E9E78"/></linearGradient>
-      </defs>
-      <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${C.chartTrack}" stroke-width="15"/>
-      <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="url(#wdIn)" stroke-width="15"
-        stroke-dasharray="${inLen.toFixed(1)} ${(CIR-inLen).toFixed(1)}" stroke-dashoffset="0"
-        transform="rotate(-90 ${CX} ${CY})" data-tip="${p}入库：${d.in} 片 / 占比 ${(inRatio*100).toFixed(1)}%"/>
-      <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="url(#wdOut)" stroke-width="15"
-        stroke-dasharray="${outLen.toFixed(1)} ${(CIR-outLen).toFixed(1)}" stroke-dashoffset="${(-inLen).toFixed(1)}"
-        transform="rotate(-90 ${CX} ${CY})" data-tip="${p}出库：${d.out} 片 / 占比 ${(outRatio*100).toFixed(1)}%"/>
-    </svg>`;
-    /* 连同中心「库存总数」标签一起重建，避免周期切换时叠加 SVG */
-    donut.innerHTML=svg+`<div class="wh-donut-mid"><b>${d.stock}</b><span>库存总数 / 片</span></div>`;
-  }
-  const el=document.getElementById('whRow');
-  if(el){
-    el.innerHTML=`
-     <div class="wh-cell in" data-tip="${p}入库：${d.in} 片"><div class="wh-k">入库</div><div class="wh-v">${d.in}<small>片</small></div></div>
-     <div class="wh-cell out" data-tip="${p}出库：${d.out} 片"><div class="wh-k">出库</div><div class="wh-v">${d.out}<small>片</small></div></div>`;
-  }
-}
-renderWarehouse('今日');
 
 /* ================= M0 工序步骤条（4 个作业标准）+ 标准作业视图轮播 =================
    节点序列取《产品需求分析报告》§2.2「钢筋网片工作站」的 4 个作业标准；
@@ -1550,8 +1507,41 @@ document.addEventListener('pointermove',e=>{
 },true);
 document.addEventListener('pointerdown',()=>{ alarmTipEl.style.display='none'; },true);
 
-/* ================= 质量分析：计划/实际产出（柱状）+ 合格率（曲线），双纵轴，周期联动 ================= */
-/* 今日=每 2 小时 / 本周=每日 / 本月=每日 / 本年=每月；合格率：绑扎质量口径 */
+/* 良品率分析 hover 数值标签：对齐指挥大屏 .chart-tip 的「标题 + 指标行」样式 */
+const qaTipEl=document.getElementById('qaChartTip');
+function formatQaTip(raw){
+  let txt=String(raw==null?'':raw).trim(), title='', body=txt;
+  const cm=txt.match(/^【([^】]+)】\s*(.*)$/);   /* 时间标签含冒号，用【】分隔标题避免误切 */
+  if(cm){ title=cm[1].trim(); body=cm[2].trim(); }
+  const parts=body.indexOf('·')>-1 ? body.split(/\s*·\s*/)
+            : body.indexOf('/')>-1 ? body.split(/\s*\/\s*/) : [body];
+  const rows=parts.map(p=>{
+    p=p.trim(); if(!p) return '';
+    const pm=p.match(/^([^：:\d]+?)[：:]\s*(.*)$/);
+    if(pm) return `<div class="ct-row"><span class="ct-k">${tipEsc(pm[1].trim())}：</span><span class="ct-v">${tipEsc(pm[2].trim())}</span></div>`;
+    const sm=p.match(/^(\D+?)\s+([\d].*)$/);
+    if(sm) return `<div class="ct-row"><span class="ct-k">${tipEsc(sm[1].trim())}：</span><span class="ct-v">${tipEsc(sm[2].trim())}</span></div>`;
+    return `<div class="ct-row"><span class="ct-v">${tipEsc(p)}</span></div>`;
+  }).filter(Boolean).join('');
+  return (title?`<div class="ct-title">${tipEsc(title)}${rows?'：':''}</div>`:'')+rows;
+}
+document.addEventListener('pointermove',e=>{
+  const target=e.target.closest&&e.target.closest('#chart [data-tip]');
+  if(!target||alarmModal.classList.contains('open')){ qaTipEl.style.display='none'; return; }
+  qaTipEl.innerHTML=formatQaTip(target.getAttribute('data-tip'));
+  qaTipEl.style.display='block';
+  const r=target.getBoundingClientRect(),tw=qaTipEl.offsetWidth,th=qaTipEl.offsetHeight;
+  const s=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||1;
+  const gap=Math.max(4,6*s);
+  let x=r.left+r.width/2-tw/2,y=r.top-th-gap;
+  x=Math.max(6,Math.min(x,innerWidth-tw-6));
+  if(y<6) y=r.bottom+gap;
+  qaTipEl.style.left=x+'px'; qaTipEl.style.top=y+'px';
+},true);
+document.addEventListener('pointerdown',()=>{ qaTipEl.style.display='none'; },true);
+
+/* ================= 良品率分析：计划/实际产出（柱状）+ 良品率（曲线），双纵轴，周期联动 ================= */
+/* 今日=每 2 小时 / 本周=每日 / 本月=每日 / 本年=每月；良品率：本工序质量口径 */
 const Q_DATA={
  '今日':{
   labels:['00:00','02:00','04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'],
@@ -1590,50 +1580,60 @@ function renderChart(p){
   </defs>`);
   /* 轴标题 */
   g.push(`<text x="${PL}" y="${PT-12}" fill="${C.neutral}" font-size="11">数量/片</text>`);
-  g.push(`<text x="${W-PR}" y="${PT-12}" fill="${C.success}" font-size="11" text-anchor="end">合格率/%</text>`);
+  g.push(`<text x="${W-PR}" y="${PT-12}" fill="${C.success}" font-size="11" text-anchor="end">良品率/%</text>`);
   for(let i=0;i<=4;i++){
     const y=PT+ih*i/4;
     const v=Math.round(maxV*(1-i/4));
     g.push(`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="${C.line}" stroke-opacity=".22" stroke-dasharray="4 5"/>`);
-    g.push(`<text x="${PL-7}" y="${y+5}" fill="${C.neutral}" font-size="15" text-anchor="end">${v}</text>`);
+    g.push(`<text x="${PL-7}" y="${y+5}" fill="${C.neutral}" font-size="11" text-anchor="end">${v}</text>`);
     const rv=Math.round((maxR-(maxR-minR)*i/4)*10)/10;
-    g.push(`<text x="${W-PR+7}" y="${y+5}" fill="${C.success}" font-size="15">${rv}</text>`);
+    g.push(`<text x="${W-PR+7}" y="${y+5}" fill="${C.success}" font-size="11">${rv}</text>`);
   }
   plan.forEach((v,i)=>{
     const x=PL+i*bw;
     const h=ih*v/maxV, y=PT+ih-h;
-    g.push(`<rect x="${(x+bw*0.08).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.36).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="url(#pb)"><title>${labels[i]} 计划产出 ${v} 片</title></rect>`);
+    g.push(`<rect x="${(x+bw*0.08).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.36).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="url(#pb)"/>`);
   });
   act.forEach((v,i)=>{
     const x=PL+i*bw;
     const h=ih*v/maxV, y=PT+ih-h;
-    g.push(`<rect x="${(x+bw*0.54).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.36).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="url(#ab)"><title>${labels[i]} 实际产出 ${v} 片</title></rect>`);
+    g.push(`<rect x="${(x+bw*0.54).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.36).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="url(#ab)"/>`);
   });
   const pts=rate.map((v,i)=>`${(PL+i*bw+bw*0.71).toFixed(1)},${(PT+ih-ih*(v-minR)/(maxR-minR)).toFixed(1)}`).join(' ');
   g.push(`<polyline points="${pts}" fill="none" stroke="${C.success}" stroke-width="2.6"/>`);
   rate.forEach((v,i)=>{
     const cx=(PL+i*bw+bw*0.71).toFixed(1), cy=(PT+ih-ih*(v-minR)/(maxR-minR)).toFixed(1);
-    g.push(`<circle cx="${cx}" cy="${cy}" r="3" fill="${C.stage}" stroke="${C.success}" stroke-width="1.8"><title>${labels[i]} 合格率 ${v}%</title></circle>`);
+    g.push(`<circle cx="${cx}" cy="${cy}" r="3" fill="${C.stage}" stroke="${C.success}" stroke-width="1.8"/>`);
   });
   g.push(`<line x1="${PL}" y1="${PT+ih}" x2="${W-PR}" y2="${PT+ih}" stroke="${C.line}" stroke-opacity=".45"/>`);
   /* 横轴标签：按步长均匀抽样，避免拥挤 */
   labels.forEach((lb,i)=>{
     if(i%tick===0){
-      g.push(`<text x="${(PL+i*bw+bw/2).toFixed(1)}" y="${H-9}" fill="${C.neutral}" font-size="14" text-anchor="middle">${lb}</text>`);
+      g.push(`<text x="${(PL+i*bw+bw/2).toFixed(1)}" y="${H-9}" fill="${C.neutral}" font-size="11" text-anchor="middle">${lb}</text>`);
     }
   });
+  /* hover 热区：按时间列覆盖整段高度，一次显示计划/实际/良品率三项数值 */
+  labels.forEach((lb,i)=>{
+    const tip=`【${lb}】计划产出 ${plan[i]} 片 · 实际产出 ${act[i]} 片 · 良品率 ${rate[i]}%`;
+    g.push(`<rect x="${(PL+i*bw).toFixed(1)}" y="${PT}" width="${bw.toFixed(1)}" height="${ih}" fill="transparent" pointer-events="all" data-tip="${tipEsc(tip)}"/>`);
+  });
   document.getElementById('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g.join('')}</svg>`;
+  const qaTip=document.getElementById('qaChartTip'); if(qaTip) qaTip.style.display='none';
+  /* KPI 随周期联动：计划/实际为区间合计，良品率按实际产出加权 */
+  const tp=plan.reduce((a,b)=>a+b,0), ta=act.reduce((a,b)=>a+b,0);
+  const good=act.reduce((sum,v,i)=>sum+v*(rate[i]/100),0);
+  const setK=(id,val,unit)=>{const e=document.getElementById(id);if(e)e.innerHTML=val+'<small>'+unit+'</small>';};
+  setK('kPlan',tp,'片'); setK('kAct',ta,'片'); setK('kRate',ta?(good/ta*100).toFixed(2):'--','%');
 }
 renderChart('今日');
 
-/* 时间维度切换：统一驱动质量分析 + 仓储出入库 */
+/* 时间维度切换：驱动良品率分析 */
 let qaPeriod='今日';
 document.querySelectorAll('#qaPeriod button').forEach(btn=>{
   btn.addEventListener('click',()=>{
     document.querySelectorAll('#qaPeriod button').forEach(b=>b.classList.toggle('on',b===btn));
     qaPeriod=btn.dataset.p;
     renderChart(qaPeriod);
-    renderWarehouse(qaPeriod);
   });
 });
 </script>

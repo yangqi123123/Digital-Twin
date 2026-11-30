@@ -88,9 +88,14 @@
   /* 任务清单：固定行高，保证三条工单完整可见 */
   #taskBody tr{height:58px;}
   #taskBody td{padding:4px 8px;vertical-align:middle;}
-  .pbar{margin-top:4px;height:8px;border-radius:4px;background:var(--chart-track);overflow:hidden;}
-  .pbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--chart-2),var(--chart-1));
+  .pbar{position:relative;margin-top:4px;height:14px;border-radius:7px;background:var(--chart-track);overflow:hidden;}
+  .pbar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--chart-2),var(--chart-1));
     box-shadow:0 0 8px var(--glow);}
+  .pbar em{position:absolute;right:8px;top:0;font-style:normal;font-size:11px;line-height:14px;color:var(--text);
+    text-shadow:0 1px 3px rgba(0,0,0,.8);}
+  /* 任务行可点选，选中后右侧人员信息联动 */
+  #taskBody tr{cursor:pointer;}
+  #taskBody tr.sel td{background:rgba(111,220,234,.20)!important;}
   .pbar.g i{background:linear-gradient(90deg,var(--success-deep),var(--success));box-shadow:0 0 8px rgba(79,214,155,.45);}
 
   /* ---------- 当前工序 ---------- */
@@ -135,45 +140,100 @@
   .step.active{border-color:var(--brand-cyan);color:var(--text);box-shadow:0 0 18px var(--glow) inset,0 0 12px rgba(111,220,234,.25);
     background:linear-gradient(180deg,rgba(62,134,180,.45),rgba(10,45,110,.4));}
   .step.active .n{border-color:var(--brand-cyan);background:var(--brand-cyan);color:var(--on-cyan);}
-  .footbar{flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;
-    font-size:16px;color:var(--text-secondary);margin-top:12px;}
-  .footbar .nav{padding:8px 20px;border:none;border-radius:4px;color:var(--brand-cyan);}
 
-  /* ---------- 人员信息 ---------- */
-  .ppl-list{flex:1 1 auto;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;
-    align-content:start;scrollbar-width:none;-ms-overflow-style:none;}
-  .ppl-list::-webkit-scrollbar{display:none;}
-  .ppl-card{border:1px solid var(--border-soft);border-radius:2px;padding:16px;
-    background:linear-gradient(180deg,rgba(130,195,215,.10),rgba(130,195,215,.03));
-    display:flex;flex-direction:column;gap:12px;
-    animation:pplIn .5s ease-in-out both;will-change:transform,opacity;}
-  .ppl-card .pc-top{display:flex;align-items:center;gap:12px;}
-  .ppl-card .pc-avatar{width:48px;height:48px;border-radius:50%;flex:0 0 48px;
+  /* ---------- M0 作业标准步骤条 + 标准作业轮播（§2.2 墙板拼装工作站） ---------- */
+  .std-steps{flex:0 0 48px;display:flex;gap:10px;margin-bottom:10px;}
+  .std-step{flex:1;min-width:0;height:46px;border:1px solid var(--border-soft);border-radius:3px;
+    display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;cursor:pointer;
+    font-size:14px;color:var(--neutral);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:linear-gradient(180deg,rgba(18,62,92,.35),rgba(12,50,76,.2));transition:all .25s ease;}
+  .std-step .n{width:24px;height:24px;flex:0 0 24px;border-radius:50%;border:1px solid var(--border-base);
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-tertiary);}
+  .std-step:hover{border-color:rgba(111,220,234,.6);color:var(--text);}
+  .std-step.active{border-color:var(--brand-cyan);color:var(--text);font-weight:600;
+    box-shadow:0 0 16px var(--glow) inset,0 0 10px rgba(111,220,234,.22);
+    background:linear-gradient(180deg,rgba(62,134,180,.45),rgba(10,45,110,.4));}
+  .std-step.active .n{border-color:var(--brand-cyan);background:var(--brand-cyan);color:var(--on-cyan);font-weight:700;}
+  .sop-main{flex:1 1 auto;min-height:0;display:flex;gap:12px;}
+  .sop-pic{flex:0 0 45%;min-width:0;position:relative;border:1px solid var(--border-soft);border-radius:2px;
+    background:var(--bg-stage);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+  .sop-pic::after{content:"";position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 36px 3px rgba(9,38,64,.35);}
+  .sop-pic img{width:100%;height:100%;object-fit:contain;display:block;transition:opacity .35s ease;}
+  .pic-tag{position:absolute;left:10px;top:8px;z-index:2;padding:3px 10px;border-radius:2px;
+    background:rgba(9,38,64,.82);border:1px solid var(--border-base);color:var(--brand-cyan);font-size:12px;letter-spacing:.5px;}
+  .sop-detail{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;}
+  .sop-hd{flex:0 0 auto;display:flex;align-items:center;gap:10px;font-size:18px;color:var(--text);
+    border-bottom:1px solid var(--border-soft);padding-bottom:7px;}
+  .sop-hd .sop-num{flex:0 0 auto;min-width:26px;height:26px;padding:0 5px;border-radius:3px;
+    background:var(--brand-cyan);color:var(--on-cyan);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;}
+  .sop-hd .sop-counter{margin-left:auto;font-size:12px;color:var(--text-tertiary);font-weight:400;}
+  .sop-sec{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+  .sec-h{flex:0 0 auto;display:flex;align-items:center;gap:7px;font-size:16px;font-weight:600;
+    color:var(--text);padding-left:9px;border-left:3px solid var(--brand-cyan);margin-bottom:4px;}
+  .sec-h.note{border-left-color:var(--warning);}
+  .sop-sec ul{list-style:none;margin:0;padding:0 0 0 14px;overflow-y:auto;scrollbar-width:none;
+    font-size:14px;line-height:1.52;color:var(--text-secondary);}
+  .sop-sec ul::-webkit-scrollbar{display:none;}
+  .sop-sec li{position:relative;padding:1px 0 2px;}
+  .sop-sec li::before{content:"";position:absolute;left:-10px;top:10px;width:4px;height:4px;border-radius:50%;
+    background:var(--brand-cyan);opacity:.8;}
+  .sop-sec.note li::before{background:var(--warning);}
+  .sop-bottom{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-top:10px;padding-top:8px;border-top:1px solid var(--border-soft);}
+  .sop-stations{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--text-secondary);min-width:0;white-space:nowrap;}
+  .sop-stations b{color:var(--brand-cyan);font-weight:600;}
+  .sop-stations .st-sep{width:1px;height:14px;background:var(--border-base);flex:0 0 1px;}
+  .sop-nav{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+  .nav-arrow{width:24px;height:24px;border-radius:50%;border:1px solid var(--border-base);background:transparent;
+    color:var(--brand-cyan);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+  .nav-arrow:hover{background:rgba(111,220,234,.15);border-color:var(--brand-cyan);}
+  .sop-dots{display:flex;align-items:center;gap:9px;}
+  .sop-dots i{width:9px;height:9px;border-radius:50%;background:rgba(120,160,210,.38);cursor:pointer;transition:all .25s ease;}
+  .sop-dots i:hover{background:rgba(111,220,234,.75);}
+  .sop-dots i.on{width:11px;height:11px;background:var(--brand-cyan);box-shadow:0 0 8px var(--brand-cyan);}
+  @keyframes sopIn{from{opacity:.25;transform:translateX(10px);}to{opacity:1;transform:translateX(0);}}
+  .sop-in{animation:sopIn .4s ease both;}
+
+  /* ---------- 人员信息：成员+任务合成一张竖卡，纵向轮播，一页最多两张 ---------- */
+  .team-head{flex:0 0 auto;font-size:14px;color:var(--text-secondary);padding-bottom:8px;}
+  .team-head b{color:var(--brand-cyan);font-weight:600;margin:0 3px;}
+  .team-head .sep{color:var(--neutral);margin:0 11px;}
+  /* 纵向轮播视口：一页一行两张，左右排版 */
+  .roll-view{flex:1 1 auto;min-height:0;overflow:hidden;}
+  .roll-track{height:100%;transition:transform .55s cubic-bezier(.4,0,.2,1);}
+  .roll-page{height:100%;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;
+    grid-template-rows:1fr;gap:8px;align-content:start;padding:1px 8px;}
+  /* 单张卡：上成员 / 横线 / 下任务（一行两张并排） */
+  .pt-card{min-height:0;border:1px solid var(--border-soft);border-radius:2px;
+    background:linear-gradient(180deg,rgba(130,195,215,.12),rgba(62,134,180,.10));
+    display:flex;flex-direction:column;padding:12px 14px 14px;overflow:hidden;}
+  .pt-top{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+  .pt-avatar-img{width:40px;height:40px;border-radius:50%;flex:0 0 40px;object-fit:cover;
+    box-shadow:0 0 8px var(--glow);border:1px solid rgba(111,220,234,.4);}
+  .pt-avatar{width:40px;height:40px;border-radius:50%;flex:0 0 40px;
     background:linear-gradient(135deg,var(--chart-2),var(--chart-1));color:var(--on-cyan);font-weight:700;
-    display:flex;align-items:center;justify-content:center;font-size:20px;
-    box-shadow:0 0 12px var(--glow);}
-  .ppl-card .pc-avatar-img{width:48px;height:48px;border-radius:50%;flex:0 0 48px;object-fit:cover;
-    box-shadow:0 0 12px var(--glow);border:1px solid rgba(111,220,234,.4);}
-  .ppl-card .pc-info{display:flex;flex-direction:column;gap:4px;min-width:0;}
-  .ppl-card .pc-name{font-size:16px;font-weight:600;color:var(--text);line-height:1.2;}
-  .ppl-card .pc-tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
-  .ppl-card .pc-tag{font-size:12px;padding:2px 8px;border-radius:2px;color:var(--text-secondary);
-    border:1px solid var(--border-soft);}
-  .ppl-card .pc-st{font-size:12px;color:var(--info);}
-  .ppl-card .pc-bottom{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-secondary);
-    border-top:1px solid var(--border-soft);padding-top:8px;}
-  .ppl-card .pc-row{display:flex;align-items:center;gap:8px;}
-  .ppl-card .pc-bottom .k{color:var(--text-tertiary);flex:0 0 auto;}
-  .ppl-card .pc-proc{color:var(--brand-cyan);font-weight:600;}
-  .ppl-card .pc-mat{margin-left:auto;font-size:12px;color:var(--neutral);}
-  .mat{font-size:12px;color:var(--neutral);}
-  .ppl-hint{flex:0 0 auto;text-align:center;font-size:12px;color:var(--text-tertiary);letter-spacing:.5px;padding:4px 0 0;}
-  /* 人员卡片轮播切换：向上缓动缓出（每次切页重建卡片时自动重放） */
-  @keyframes pplIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
-  .ppl-card:nth-child(2){animation-delay:.06s;}
-  .ppl-hint b{color:var(--brand-cyan);font-weight:400;margin:0 4px;}
-  .headrow{font-size:12px;color:var(--text-secondary);padding:0 0 8px;display:flex;gap:12px;}
-  .headrow span{color:var(--text-secondary);}
+    display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .pt-name{font-size:16px;font-weight:600;color:var(--text);line-height:1.2;}
+  .pt-role{margin-left:auto;font-size:12px;padding:2px 9px;border-radius:2px;color:var(--brand-cyan);
+    border:1px solid rgba(111,220,234,.4);background:rgba(111,220,234,.10);flex:0 0 auto;}
+  .pt-dept{font-size:12px;color:var(--text-secondary);line-height:16px;margin-top:3px;}
+  .pt-divider{flex:0 0 auto;height:1px;margin:10px 0 9px;
+    background:linear-gradient(90deg,transparent,var(--border-base) 8%,var(--border-base) 92%,transparent);}
+  .pt-task{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding-top:2px;}
+  .pt-task-r1{display:flex;align-items:center;gap:9px;line-height:19px;}
+  .pt-proc{font-size:15px;font-weight:600;color:var(--text);}
+  .pt-st{font-size:12px;padding:1px 8px;border-radius:2px;border:1px solid var(--border-soft);}
+  .pt-st.done{color:var(--success);border-color:rgba(79,214,155,.4);background:rgba(79,214,155,.10);}
+  .pt-st.run{color:var(--info);border-color:rgba(62,134,180,.45);background:rgba(62,134,180,.12);}
+  .pt-st.wait{color:var(--warning);border-color:rgba(240,183,90,.45);background:rgba(240,183,90,.10);}
+  .pt-line{font-size:12px;line-height:16px;color:var(--neutral);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pt-line i{font-style:normal;color:var(--text-secondary);}
+  /* 轮播指示点 */
+  .ppl-dots{flex:0 0 auto;display:flex;gap:6px;justify-content:center;padding-top:5px;}
+  .ppl-dots i{width:6px;height:6px;border-radius:50%;background:rgba(120,160,210,.35);cursor:pointer;transition:all .25s;}
+  .ppl-dots i.on{width:14px;border-radius:3px;background:var(--brand-cyan);box-shadow:0 0 7px var(--brand-cyan);}
 
   /* ---------- 告警 ---------- */
   .alarm-wrap{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;}
@@ -184,15 +244,20 @@
   .alarm.crit{border-left-color:var(--danger);background:linear-gradient(90deg,rgba(255,93,108,.13),rgba(18,62,92,.18));}
   .alarm.info{border-left-color:var(--chart-2);background:linear-gradient(90deg,rgba(62,134,180,.10),rgba(18,62,92,.15));}
   .alarm.on{box-shadow:0 0 14px var(--glow);border-color:var(--brand-cyan);}
-  .alarm .r1{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);}
-  .alarm .lv{font-size:12px;padding:2px 8px;border-radius:2px;}
+  .alarm .r1{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);}
+  .alarm .lv{font-size:12px;padding:2px 8px;border-radius:2px;flex:0 0 auto;}
   .alarm .lv.crit{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
   .alarm .lv.warn{background:rgba(240,183,90,.16);color:var(--warning);border:1px solid rgba(240,183,90,.45);}
   .alarm .lv.info{background:rgba(62,134,180,.16);color:var(--info);border:1px solid rgba(62,134,180,.4);}
-  .alarm .dev{margin-left:auto;font-size:12px;color:var(--neutral);}
-  .alarm .r2{margin-top:4px;font-size:14px;color:var(--text-secondary);line-height:1.5;}
-  .alarm .r3{margin-top:4px;font-size:12px;color:var(--neutral);}
-  .alarm .pulse{position:absolute;right:10px;bottom:8px;width:7px;height:7px;border-radius:50%;
+  .alarm .no{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--brand-cyan);letter-spacing:.3px;}
+  .alarm .time{margin-left:auto;font-size:11px;color:var(--neutral);flex:0 0 auto;}
+  .alarm .r2{margin-top:5px;font-size:13px;color:var(--text-secondary);line-height:1.4;}
+  .alarm .fields{margin-top:6px;padding-top:6px;border-top:1px solid var(--border-soft);
+    display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;}
+  .alarm .fields span{font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .alarm .fields span i{font-style:normal;color:var(--neutral);margin-right:5px;}
+  .alarm .fields span b{font-weight:600;color:var(--text);}
+  .alarm .pulse{flex:0 0 auto;width:7px;height:7px;border-radius:50%;
     background:var(--danger);box-shadow:0 0 8px var(--danger);animation:bl 1s infinite;}
   .alarm .pulse.w{background:var(--warning);box-shadow:0 0 8px var(--warning);}
   @keyframes bl{0%,100%{opacity:1}50%{opacity:.25}}
@@ -200,21 +265,211 @@
   .dots i{width:7px;height:7px;border-radius:50%;background:rgba(120,160,210,.35);}
   .dots i.on{background:var(--brand-cyan);box-shadow:0 0 8px var(--brand-cyan);}
 
-  /* ---------- 良品率 ---------- */
-  .kpis{display:flex;gap:12px;margin-bottom:8px;}
-  .kpi{flex:1;border:1px solid var(--border-soft);border-radius:2px;padding:8px 12px;
+  /* ---------- 良品率 KPI ---------- */
+  .kpis{display:flex;gap:12px;flex:0 0 auto;margin-bottom:8px;}
+  .kpi{flex:1;border:1px solid var(--border-soft);border-radius:2px;padding:6px 12px;
     background:linear-gradient(180deg,rgba(62,134,180,.18),rgba(12,50,76,.15));}
   .kpi .l{font-size:12px;color:var(--text-secondary);}
-  .kpi .v{font-size:24px;font-weight:700;color:var(--brand-cyan);text-shadow:0 0 12px var(--glow);}
+  .kpi .v{font-size:22px;font-weight:700;color:var(--brand-cyan);text-shadow:0 0 12px var(--glow);}
   .kpi .v small{font-size:12px;color:var(--neutral);margin-left:4px;font-weight:400;}
   .kpi.g .v{color:var(--success);text-shadow:0 0 12px rgba(79,214,155,.45);}
-  .legend{display:flex;gap:16px;font-size:12px;color:var(--neutral);margin-bottom:4px;}
-  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;}
-  .legend .lg-plan{background:var(--chart-2);}
-  .legend .lg-act{background:var(--chart-1);}
-  .legend .lg-rate{background:var(--success);border-radius:50%;width:8px;height:8px;}
+  /* ---------- 质量图表 ---------- */
   .chart{flex:1;min-height:0;}
   .chart svg{width:100%;height:100%;display:block;}
+
+  /* ---------- 良品率分析 ---------- */
+  .qa-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:2px 16px 12px;}
+  .qa-main{flex:1;min-height:0;display:grid;grid-template-columns:1.4fr .6fr;gap:12px;}
+  .qa-col{display:flex;flex-direction:column;min-width:0;min-height:0;}
+  .qa-col.left{border-right:1px solid var(--border-soft);padding-right:12px;}
+  .qa-sec{display:flex;align-items:center;gap:7px;flex:0 0 auto;font-size:14px;font-weight:600;color:var(--text);}
+  .qa-sec::before{content:"";width:8px;height:8px;background:var(--brand-cyan);transform:rotate(45deg);flex:0 0 8px;}
+  .qa-legend{display:flex;gap:12px;font-size:11px;color:var(--neutral);flex:0 0 auto;flex-wrap:wrap;margin-top:4px;}
+  .qa-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;}
+  .qa-legend .lg-plan{background:var(--chart-2);}
+  .qa-legend .lg-act{background:var(--chart-1);}
+  .qa-legend .lg-rate{background:var(--success);border-radius:50%;width:8px;height:8px;}
+  #chart{flex:1;min-height:0;}
+  .wh-panel{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+  .wh-donut-wrap{flex:0 0 auto;display:flex;align-items:center;justify-content:center;position:relative;width:152px;height:152px;}
+  .wh-donut-wrap svg{width:152px;height:152px;display:block;}
+  .wh-donut-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;}
+  .wh-donut-mid b{display:block;font-size:26px;font-weight:700;color:var(--brand-cyan);line-height:1.1;text-shadow:0 0 12px var(--glow);}
+  .wh-donut-mid span{display:block;font-size:11px;color:var(--text-secondary);margin-top:2px;white-space:nowrap;}
+  .wh-right{width:100%;flex:1;min-height:0;display:flex;}
+  .wh-cells{width:100%;display:grid;grid-template-rows:repeat(2,32px);gap:7px;flex:0 0 auto;}
+  .wh-cell{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:0 12px;border:1px solid var(--border-soft);border-radius:2px;
+    background:linear-gradient(90deg,rgba(18,62,92,.42),rgba(18,62,92,.18));position:relative;overflow:hidden;}
+  .wh-cell::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;}
+  .wh-cell.in::after{background:var(--chart-1);box-shadow:0 0 8px var(--chart-1);}
+  .wh-cell.out::after{background:var(--success);box-shadow:0 0 8px var(--success);}
+  .wh-k{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);white-space:nowrap;}
+  .wh-k::before{content:"";width:9px;height:9px;border-radius:50%;flex:0 0 9px;}
+  .wh-cell.in .wh-k::before{background:var(--chart-1);box-shadow:0 0 6px var(--chart-1);}
+  .wh-cell.out .wh-k::before{background:var(--success);box-shadow:0 0 6px var(--success);}
+  .wh-v{font-size:17px;font-weight:700;color:var(--text);line-height:1.2;letter-spacing:.5px;white-space:nowrap;}
+  .wh-v small{font-size:11px;color:var(--neutral);font-weight:400;margin-left:2px;}
+  .wh-cell.in .wh-v{color:var(--chart-1);}
+  .wh-cell.out .wh-v{color:var(--success);}
+
+  /* ---------- 良品率分析 · 时间维度 tab ---------- */
+  .p-head .qa-period{margin-left:auto;display:flex;gap:5px;}
+  .qa-period button{font-size:12px;color:var(--text-secondary);background:rgba(18,62,92,.45);
+    border:1px solid var(--border-soft);border-radius:2px;padding:2px 9px;cursor:pointer;transition:all .2s;line-height:1.5;}
+  .qa-period button.on{color:var(--on-cyan);background:linear-gradient(135deg,var(--chart-2),var(--chart-1));
+    border-color:transparent;font-weight:600;}
+  .qa-period button:hover:not(.on){color:var(--brand-cyan);border-color:rgba(111,220,234,.5);}
+
+  /* ---------- 故障告警详情弹窗 ---------- */
+  .p-head .view-btn{margin-left:auto;font-size:13px;font-weight:400;letter-spacing:0;
+    color:var(--brand-cyan);background:rgba(111,220,234,.12);border:1px solid rgba(111,220,234,.55);
+    border-radius:2px;padding:3px 14px;cursor:pointer;transition:all .2s;}
+  .p-head .view-btn:hover{background:rgba(111,220,234,.26);box-shadow:0 0 10px var(--glow);}
+  .alarm-modal{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+    background:var(--bg-mask);backdrop-filter:blur(4px);}
+  .alarm-modal.open{display:flex;}
+  .am-panel{position:relative;width:1640px;height:930px;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,rgba(30,78,118,.98),rgba(12,44,73,.98));
+    border:1px solid var(--border-base);
+    box-shadow:0 0 60px rgba(0,0,0,.55),inset 0 0 60px rgba(111,220,234,.05);}
+  .am-panel::before,.am-panel::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--brand-cyan);}
+  .am-panel::before{left:-1px;top:-1px;border-right:0;border-bottom:0;}
+  .am-panel::after{right:-1px;bottom:-1px;border-left:0;border-top:0;}
+  .am-head{flex:0 0 58px;display:flex;align-items:center;gap:8px;padding:0 24px;
+    border-bottom:1px solid var(--border-soft);font-size:22px;font-weight:700;letter-spacing:1px;}
+  .am-head .dia{width:8px;height:8px;background:var(--brand-cyan);transform:rotate(45deg);
+    filter:drop-shadow(0 0 4px var(--glow));}
+  .am-tabs{display:flex;gap:8px;margin-left:46px;}
+  .am-tab{font-size:15px;font-weight:400;letter-spacing:0;color:var(--text-secondary);cursor:pointer;
+    padding:6px 22px;border:1px solid var(--border-soft);border-radius:2px;
+    background:rgba(18,62,92,.5);transition:all .2s;}
+  .am-tab:hover{color:var(--text);border-color:var(--border-base);}
+  .am-tab.active{color:var(--on-cyan);font-weight:600;background:var(--brand-cyan);
+    border-color:var(--brand-cyan);box-shadow:0 0 12px var(--glow);}
+  .am-close{margin-left:auto;width:32px;height:32px;font-size:22px;line-height:1;color:var(--text-secondary);
+    background:rgba(18,62,92,.6);border:1px solid var(--border-soft);border-radius:2px;cursor:pointer;}
+  .am-close:hover{color:var(--danger);border-color:var(--danger);}
+  .am-body{flex:1;min-height:0;overflow:auto;padding:16px 22px 22px;}
+  .am-body::-webkit-scrollbar{width:6px;}
+  .am-body::-webkit-scrollbar-thumb{background:rgba(111,220,234,.35);border-radius:3px;}
+  .am-view{display:none;}
+  .am-view.active{display:block;}
+  .info-tabs{display:flex;gap:8px;border-bottom:1px solid var(--border-soft);padding-bottom:10px;}
+  .info-tabs button{font-size:14px;color:var(--text-secondary);cursor:pointer;padding:7px 18px;
+    background:rgba(18,62,92,.45);border:1px solid var(--border-soft);border-radius:2px;}
+  .info-tabs button:hover{color:var(--text);border-color:var(--border-base);}
+  .info-tabs button.on{color:var(--on-cyan);font-weight:600;background:var(--brand-cyan);
+    border-color:var(--brand-cyan);box-shadow:0 0 10px var(--glow);}
+  .filter-bar{display:flex;align-items:center;gap:14px;padding:12px 2px 14px;}
+  .filter-bar label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-secondary);}
+  .filter-bar input{width:178px;height:32px;padding:0 10px;color:var(--text);font-family:inherit;font-size:13px;
+    background:rgba(9,38,64,.55);border:1px solid var(--border-soft);border-radius:2px;outline:none;}
+  .filter-bar input:focus{border-color:var(--brand-cyan);box-shadow:0 0 8px var(--glow);}
+  .filter-bar input::placeholder{color:var(--neutral);opacity:.75;}
+  .f-btn{font-size:13px;padding:6px 20px;cursor:pointer;color:var(--text-secondary);font-family:inherit;
+    background:rgba(18,62,92,.55);border:1px solid var(--border-soft);border-radius:2px;}
+  .f-btn:hover{border-color:var(--brand-cyan);color:var(--brand-cyan);}
+  .f-btn.primary{color:var(--on-cyan);font-weight:600;background:var(--brand-cyan);border-color:var(--brand-cyan);}
+  .info-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;}
+  .info-table th{height:40px;padding:0 8px;background:rgba(130,195,215,.18);color:var(--text-secondary);
+    font-weight:600;border:1px solid var(--border-soft);text-align:center;white-space:nowrap;}
+  .info-table td{height:56px;padding:5px 8px;border:1px solid var(--border-soft);
+    color:var(--text-secondary);text-align:center;vertical-align:middle;}
+  .info-table tbody tr:nth-child(even){background:rgba(255,255,255,.04);}
+  .info-table td.l{text-align:left;padding-left:12px;}
+  .info-table .cut{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .info-table .gap-low{color:var(--brand-cyan);font-weight:700;}
+  .info-table .gap-over{color:var(--success);font-weight:700;}
+  .info-table .main{display:block;font-size:14px;font-weight:600;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .info-table .sub{display:block;margin-top:3px;font-size:12px;color:var(--neutral);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .info-table .sub.cy{color:var(--brand-cyan);}
+  .lv-badge{display:inline-block;min-width:28px;padding:3px 8px;border-radius:2px;font-weight:600;
+    color:var(--brand-cyan);background:rgba(111,220,234,.15);border:1px solid rgba(111,220,234,.45);}
+  .lv-badge.mid{color:var(--success);background:rgba(79,214,155,.14);border-color:rgba(79,214,155,.42);}
+  .st-tag{display:inline-block;padding:3px 10px;border-radius:2px;font-size:12px;white-space:nowrap;}
+  .st-tag.low{background:rgba(111,220,234,.16);color:var(--brand-cyan);border:1px solid rgba(111,220,234,.45);}
+  .st-tag.over{background:rgba(79,214,155,.15);color:var(--success);border:1px solid rgba(79,214,155,.42);}
+  .st-tag.active{background:rgba(111,220,234,.16);color:var(--brand-cyan);border:1px solid rgba(111,220,234,.45);}
+  .st-tag.done{background:rgba(79,214,155,.15);color:var(--success);border:1px solid rgba(79,214,155,.42);}
+  .pager{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:14px 2px 0;}
+  .pager .pg-total{font-size:13px;color:var(--neutral);white-space:nowrap;}
+  .pager select.pg-size{height:28px;min-width:88px;padding:0 6px;font-family:inherit;font-size:12px;cursor:pointer;
+    color:var(--text);background:rgba(18,62,92,.7);border:1px solid var(--border-base);border-radius:2px;}
+  .pager select.pg-size option{background:#123A5C;color:var(--text);}
+  .pager .pg-btns{display:flex;gap:6px;align-items:center;}
+  .pager button{min-width:30px;height:28px;padding:0 8px;font-size:12px;font-family:inherit;cursor:pointer;
+    color:var(--text-secondary);background:rgba(18,62,92,.5);border:1px solid var(--border-soft);border-radius:2px;}
+  .pager button:hover:not(:disabled){color:var(--brand-cyan);border-color:var(--brand-cyan);}
+  .pager button.on{color:var(--on-cyan);font-weight:600;background:var(--brand-cyan);border-color:var(--brand-cyan);}
+  .pager button:disabled{opacity:.4;cursor:not-allowed;}
+  .pager .pg-go{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--neutral);white-space:nowrap;}
+  .pager .pg-go input{width:46px;height:28px;padding:0 6px;text-align:center;font-family:inherit;font-size:12px;
+    color:var(--text);background:rgba(18,62,92,.7);border:1px solid var(--border-base);border-radius:2px;}
+  .pager .pg-go input:focus,.pager select.pg-size:focus{outline:none;border-color:var(--brand-cyan);box-shadow:0 0 8px var(--glow);}
+  .am-card{background:rgba(9,38,64,.46);border:1px solid var(--border-soft);border-radius:2px;
+    padding:10px 14px;display:flex;flex-direction:column;min-width:0;min-height:0;}
+  .am-card h3{font-size:15px;font-weight:600;color:var(--text);letter-spacing:.5px;}
+  .am-card .sub{font-size:12px;color:var(--neutral);margin-top:2px;}
+  .am-card-hd{display:flex;align-items:center;gap:14px;flex:0 0 auto;}
+  .am-period-row{display:flex;align-items:center;gap:14px;flex:0 0 auto;padding:0 2px 12px;
+    font-size:14px;color:var(--text-secondary);}
+  .am-period-row .lb{font-weight:600;color:var(--text);}
+  .am-grid{display:grid;gap:14px;}
+  .am-r1{grid-template-columns:1.08fr .92fr;height:264px;}
+  .am-r2{grid-template-columns:1fr 1fr;height:246px;margin-top:14px;}
+  .am-r3{grid-template-columns:1fr 1fr;height:234px;margin-top:14px;}
+  .am-chart{flex:1;min-height:0;margin-top:6px;}
+  .am-chart svg{width:100%;height:100%;display:block;}
+  .am-legend{display:flex;gap:18px;align-items:center;font-size:12px;color:var(--text-secondary);margin-top:5px;}
+  .am-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;}
+  .am-legend .unit{margin-left:auto;color:var(--neutral);}
+  .am-period{display:flex;gap:5px;}
+  .am-period button{font-size:12px;color:var(--text-secondary);padding:3px 10px;cursor:pointer;
+    background:rgba(18,62,92,.55);border:1px solid var(--border-soft);border-radius:2px;}
+  .am-period button.on{color:var(--on-cyan);font-weight:600;background:var(--brand-cyan);border-color:var(--brand-cyan);}
+  .level-box{display:flex;align-items:center;gap:22px;flex:1;min-height:0;padding:0 8px 10px 0;}
+  .level-box .am-chart{width:42%;margin:0;}
+  .level-legend{flex:1;display:flex;flex-direction:column;gap:9px;font-size:13px;color:var(--text-secondary);}
+  .level-legend div{display:flex;align-items:center;gap:8px;}
+  .level-legend i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 6px currentColor;}
+  .level-legend em{font-style:normal;color:var(--brand-cyan);font-size:13px;min-width:44px;text-align:right;}
+  .level-legend b{min-width:44px;text-align:right;color:var(--text);font-size:15px;}
+  .status-list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 4px;}
+  .status-row .top{display:flex;align-items:baseline;font-size:14px;color:var(--text-secondary);}
+  .status-row .top b{margin-left:auto;font-size:19px;color:var(--text);}
+  .status-row .top small{font-size:12px;color:var(--neutral);margin-left:6px;}
+  .status-bar{height:10px;margin-top:6px;border-radius:5px;background:rgba(150,205,220,.12);overflow:hidden;}
+  .status-bar i{display:block;height:100%;border-radius:5px;box-shadow:0 0 8px currentColor;}
+  .sys-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);
+    gap:10px;margin-top:10px;flex:1;min-height:0;}
+  .sys-cell{display:flex;align-items:center;gap:10px;min-width:0;
+    border:1px solid var(--border-soft);border-radius:2px;padding:8px 12px;background:rgba(18,62,92,.35);}
+  .sys-ring{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;
+    color:var(--sc);border:2px solid var(--sc);box-shadow:0 0 12px var(--sc),inset 0 0 10px var(--sc);}
+  .sys-ring svg{width:23px;height:23px;}
+  .sys-txt{min-width:0;line-height:1.3;}
+  .sys-txt b{display:block;font-size:14px;color:var(--text);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  .sys-txt span{font-size:18px;font-weight:700;color:var(--sc);}
+
+  /* 图表 hover 数值标签（参考指挥大屏，挂在 #stage 外按 --s 缩放） */
+  .chart-tip{position:fixed;z-index:80;display:none;pointer-events:none;
+    min-width:calc(112px * var(--s,1));max-width:calc(300px * var(--s,1));
+    padding:calc(7px * var(--s,1)) calc(11px * var(--s,1));
+    border:1px solid var(--border-base);border-radius:calc(3px * var(--s,1));
+    background:rgba(8,32,56,.97);box-shadow:0 6px 18px rgba(0,0,0,.4);
+    color:var(--text);font-size:calc(12px * var(--s,1));line-height:1.5;white-space:normal;
+    font-variant-numeric:tabular-nums;}
+  .chart-tip .ct-title{color:var(--brand-cyan);font-weight:600;font-size:inherit;
+    margin-bottom:calc(3px * var(--s,1));padding-bottom:calc(3px * var(--s,1));
+    border-bottom:1px solid var(--border-soft);}
+  .chart-tip .ct-row{display:flex;justify-content:space-between;align-items:baseline;
+    gap:calc(18px * var(--s,1));line-height:1.7;}
+  .chart-tip .ct-k{color:var(--text-secondary);white-space:nowrap;}
+  .chart-tip .ct-v{color:var(--text);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
 </style>
 
 
@@ -226,137 +481,187 @@
     <div class="hd-right" data-page-node-id="GnXMNfVr5m2fvaA0zE9ng0"><div data-page-node-id="reW9k1fAJzEbLAFhJwyH43"><b id="clock" data-page-node-id="BZaHWEnFQNhJpWS2zCZdBA">16:29:00</b>　<span id="date" data-page-node-id="GUcBOBXBokV2KUgJXpTSB5">2026/10/28</span></div><div id="week" data-page-node-id="QE0xhzmnhrThUEoWobSDrC"></div></div>
   </header>
 
-  <div class="main" data-page-node-id="RVId56hSGheAmBakVjLjfM">
+  <div class="main">
     <!-- 左列 -->
-    <div class="col-left" data-page-node-id="DGFUb31Fng4cBBN9dq5uZT">
-      <div class="panel" style="flex:0 0 282px;" data-page-node-id="EOEDEUDb2pla1RGIrdXxkY">
-        <div class="p-head" data-page-node-id="3N8vEu04AM64VnXFpz79sM"><i class="dia" data-page-node-id="6gdkTIE3kmleB5UkVNUHI8"></i>工位任务清单<span class="sub" id="taskSub" data-page-node-id="Cc0m0sk2mq5hdSzxa07s1o">今日工单 3 单 · 执行中 2 单 · 前序工序已完成 33.3%</span></div>
-        <div class="p-body" data-page-node-id="NbwFbI8DdzbCwP6G3jzVhE">
-          <table data-page-node-id="BO0QlpHA1ZAr0H8vEYv3bZ">
-            <thead data-page-node-id="jWKGj9913nt9gkGDDCtFaF"><tr data-page-node-id="3gYf29YCVWxG2UiLphgqoB"><th data-page-node-id="e8nzt7QtEayYNclAD79QbM">工单编号</th><th data-page-node-id="P8IdNTAJqqDiUnaHPJ2RvO">项目名称</th><th data-page-node-id="n1">模块编号</th><th data-page-node-id="77TGoTZl9pWfw7z9cKr8B0">生产任务</th><th data-page-node-id="durCol">任务时长</th><th data-page-node-id="n2">当前工序</th><th data-page-node-id="ilYWnJUTP5eIKRgbC7E0bp">任务进度</th><th data-page-node-id="n3">模块整体完成</th><th data-page-node-id="jhJF9mKjHv1drwYkV9Cf0o">工单状态</th></tr></thead>
-            <tbody id="taskBody" data-page-node-id="U1U5PS2UeHmw1nSbAHAz9h"><tr class="">
-     <td>JD-AZ-102801</td><td>XX模块项目1028号</td><td>M-01</td><td>墙板拼装</td><td class="stage">多点焊接</td>
-     <td class="pc"><span>72%</span><div class="pbar "><i style="width:72%"></i></div></td>
-     <td class="pc"><span>45.3%</span><div class="pbar g"><i style="width:45.3%"></i></div></td>
-     <td><span class="tag t-run">执行中</span></td></tr><tr class="cur">
-     <td>JD-AZ-102802</td><td>XX模块项目1028号</td><td>M-02</td><td>墙板拼装</td><td class="stage">视觉定位</td>
-     <td class="pc"><span>30%</span><div class="pbar "><i style="width:30%"></i></div></td>
-     <td class="pc"><span>38.3%</span><div class="pbar g"><i style="width:38.3%"></i></div></td>
-     <td><span class="tag t-run">执行中</span></td></tr><tr class="">
-     <td>JD-AZ-102803</td><td>XX模块项目1028号</td><td>M-03</td><td>墙板拼装</td><td class="stage">待上料</td>
-     <td class="pc"><span>0%</span><div class="pbar "><i style="width:0%"></i></div></td>
-     <td class="pc"><span>33.3%</span><div class="pbar g"><i style="width:33.3%"></i></div></td>
-     <td><span class="tag t-wait">待执行</span></td></tr></tbody>
+    <div class="col-left">
+      <div class="panel" style="flex:0 0 282px;">
+        <div class="p-head"><i class="dia"></i>工位任务清单</div>
+        <div class="p-body">
+          <table>
+            <thead><tr><th>工单 / 产品</th><th>类型 / 产线</th><th>班组 / 接单人</th><th>计划日期 / 交期</th><th>数量 / 进度</th><th>当前工序</th><th>工单状态</th></tr></thead>
+            <tbody id="taskBody"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="panel proc" data-page-node-id="csFRx9JyHtHxiq1ZkQAf3R">
-        <div class="p-head" data-page-node-id="REinkYutx3PypJKAYEvrmR"><i class="dia" data-page-node-id="8zxe8OpZ8ID03Th4iL88He"></i>当前工序：<span id="procName" data-page-node-id="gBMfaGel07pSWOTMO1sBwQ">03 墙板整体拼装</span><span class="sub" data-page-node-id="Do9XkMeDN9EA3kZ0hgBiGL">工位 SC-01　墙板拼装工作站</span></div>
-        <div class="p-body" style="display:flex;flex-direction:column;" data-page-node-id="VtLjqGt4O9Q1WaVzWFnsKF">
-          <div class="proc-meta" data-page-node-id="Kfzyw95AlUu1AtAmZYxtwg">
-            <span data-page-node-id="NcWAsJFkIuFBmoSy8MZIJh">项目名称：<b id="projName" data-page-node-id="LD6ZIS11Nx3recFfA3yyRh">XX模块项目1028号</b></span>
-            <span data-page-node-id="pMXNkQm556qI5jHGL83BFc">模块数：<b id="procMods" data-page-node-id="efOUEDdqlIpVZ8zckscWIE">3</b></span>
-            <span class="right" data-page-node-id="vogh149iTZxJXc9i2sRErJ"><span data-page-node-id="0HZGV8wZ5QDewB5r6MxVt5">任务时长：<b id="procDur" class="ok" data-page-node-id="S3nwNQhW71E9RGxJbQLjAk">16min 23s</b></span><span data-page-node-id="waU8W2CLTQCTgNbXTJiTMV">任务进度：<b id="procProg" class="warn" data-page-node-id="xlxEl78D9ykBy8P2H3y4gO">30%</b></span></span>
+      <div class="panel proc">
+        <div class="p-head"><i class="dia"></i>作业标准：<span id="sopTitle">作业前准备作业标准</span></div>
+        <div class="p-body" style="display:flex;flex-direction:column;">
+          <div class="proc-meta">
+            <span>项目名称：<b id="projName">科创园混凝土模块办公楼</b></span>
+            <span>计划数：<b id="procMods">3</b></span>
+            <span class="right">
+              <span>计划日期：<b id="procPlanDate" class="ok">--</b></span>
+              <span>完成率：<b id="procProg" class="warn">30%</b></span>
+            </span>
           </div>
-          <div class="stage-img" data-page-node-id="ZHTh1raHhNzNA5CwAWuZMC">
-            
-            
-            
-            
-            
-            
-            <img data-page-node-id="NBm6V3KGn7kRAK8JjaRo4X" class="shot-bg" src="../assets/images/flow-3.png" alt="" aria-hidden="true" style="margin:0;padding:0;box-sizing:border-box;position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;display:block;filter:blur(26px) saturate(.7) brightness(.7);opacity:.55"><img data-page-node-id="jkUrltaRthdOF0TRJIkbf5" class="shot" src="../assets/images/flow-3.png" alt="墙板拼装工序流程图" style="margin:0;padding:0;box-sizing:border-box;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;filter:saturate(.85) contrast(1.05);transform:scale(1.02);transform-origin:center"><div data-page-node-id="0392OYJ4osWXSUzc5sfWCt" class="veil"></div><div data-page-node-id="ceKl6D5yZ0RWnYokZDmEE2" class="veil-2"></div><div data-page-node-id="HjrkpRwFHaLpNHoiqq0ga2" class="veil-3"></div><div data-page-node-id="EBhXzIPXhAmxfgCVjZ2UVB" class="veil-glow"></div><div class="ph" data-page-node-id="remuO7B6y0J1gt22uBiKA8"></div>
+          <div class="std-steps" id="stdSteps"></div>
+          <div class="sop-main">
+            <div class="sop-pic">
+              <img id="sopImg" src="../assets/images/sop-assembly-01.png" alt="作业标准图片">
+              <span class="pic-tag" id="sopPicTag">标准图片 · 人员准备</span>
+            </div>
+            <div class="sop-detail">
+              <div class="sop-hd"><span class="sop-num" id="sopNum">1</span><b id="sopName">人员准备</b><span class="sop-counter" id="sopCounter">1 / 4</span></div>
+              <div class="sop-sec"><div class="sec-h">工作要点</div><ul id="sopPoints"></ul></div>
+              <div class="sop-sec note"><div class="sec-h note">注意事项</div><ul id="sopNotes"></ul></div>
+            </div>
           </div>
-          <div class="steps" id="steps" data-page-node-id="vW99YtJy2PCRsYq1D8M1Cy"><div class="step done"><span class="n">01</span>AGV自动上料</div><div class="step done"><span class="n">02</span>墙板吊装</div><div class="step active"><span class="n">03</span>墙板整体拼装</div><div class="step "><span class="n">04</span>内外焊缝焊接</div><div class="step "><span class="n">05</span>模台带模块流出</div></div>
+          <div class="sop-bottom">
+            <div class="sop-stations"><span id="prevStation">上一站：—</span><span class="st-sep"></span><span id="nextStation">下一站：—</span></div>
+            <div class="sop-nav">
+              <button class="nav-arrow" id="sopPrev" title="上一项" aria-label="上一项">‹</button>
+              <div class="sop-dots" id="sopDots"></div>
+              <button class="nav-arrow" id="sopNext" title="下一项" aria-label="下一项">›</button>
+            </div>
+          </div>
         </div>
-        <div class="footbar" data-page-node-id="CnH56eu5AruuJ6LGaYiSDH"><span class="nav" data-page-node-id="P9zqxgnlNrjIbymAjS0Joq">上一站：墙板构件准备</span><span class="nav" data-page-node-id="cq2zAUijLqNFHg2Zgjy3TA">下一站：墙板焊接</span></div>
       </div>
     </div>
 
     <!-- 右列 -->
-    <div class="col-right" data-page-node-id="8q2AzuC1D0j6CHQ6x114cQ">
-      <!-- 人员信息 -->
-      <div class="panel" style="flex:0 0 280px;" data-page-node-id="FL4JwJ5BXVHW74DeZ5xK9m">
-        <div class="p-head" data-page-node-id="bcH7GZcAS76nIEw4Necz3U"><i class="dia" data-page-node-id="AD9b6fXjYAmVl4ocWWr34j"></i>人员信息<span class="sub" data-page-node-id="5wZaOgoHSutbYhpYOkon0O">责任班组 · 4 人</span></div>
-        <div class="p-body" style="display:flex;flex-direction:column;" data-page-node-id="j3D5oTPvJEoN3CF4H7Nn5v">
-          <div class="headrow" data-page-node-id="VMGhWzQuIJYwklEhBfVp5u" style="flex:0 0 auto;">当班班次：<span data-page-node-id="t7GA7apiiNhHbMrdwsrvir">早班 A（08:00-20:00）</span>　班组长：<span data-page-node-id="VA0QLZVWQMuq3WQ7lphjha">张乐</span>　在线：<span style="color:var(--success)" data-page-node-id="QBj2DjB7htjePY8KYDV9f8">4/4</span></div>
-          <div class="ppl-list" id="pplBody" data-page-node-id="EHWDbBIpqPcN3cdEscgkxP"></div>
-          <div class="ppl-hint" id="pplHint" data-page-node-id="pplHintNode"></div>
+    <div class="col-right">
+      <div class="panel" style="flex:0 0 282px;">
+        <div class="p-head"><i class="dia"></i>人员信息</div>
+        <div class="p-body" style="display:flex;flex-direction:column;padding:10px 12px;">
+          <div class="team-head" id="teamHead"></div>
+          <div class="roll-view"><div class="roll-track" id="rollTrack"></div></div>
+          <div class="ppl-dots" id="pplDots"></div>
         </div>
       </div>
 
-      <!-- 月度良品率 -->
-      <div class="panel" style="flex:1 1 auto;" data-page-node-id="XLUNFpSMdrxbJBQj0tCgNG">
-        <div class="p-head" data-page-node-id="J6hQrmhDFX5XPjFyfXtTHO"><i class="dia" data-page-node-id="fg1e5XZJRxMxS5EDOY45QM"></i>月度良品率<span class="sub" id="monthSub" data-page-node-id="PSWINxQXRgI99XpJ1oF146">2026 年 10 月</span></div>
-        <div class="p-body" style="display:flex;flex-direction:column;" data-page-node-id="yGwfMs4ewrTtx9oN6pzC7z">
-          <div class="kpis" data-page-node-id="szyNMPGTXsbs7AiCBsImt4">
-            <div class="kpi" data-page-node-id="vnUjOQinV2mTutglluh5ja"><div class="l" data-page-node-id="rTNiODzOV3lttGSZ1l9DVq">月度计划产量</div><div class="v" id="kPlan" data-page-node-id="2GK3K1PHGM72AqiuUm9C4q">79<small>块</small></div></div>
-            <div class="kpi" data-page-node-id="a9zEOZwtFkioBz3xxxMIjb"><div class="l" data-page-node-id="EYOyHC7RJDUCq5NitdvjR3">月度实际产出</div><div class="v" id="kAct" data-page-node-id="ZG3HE0F4Tu1X2IvzM90o9l">75<small>块</small></div></div>
-            <div class="kpi g" data-page-node-id="x8iE9iQRr1euKjAR8MVoP1"><div class="l" data-page-node-id="wQzLxTYm8HNLX3ssOW4wpM">月度良品率</div><div class="v" id="kRate" data-page-node-id="MaHNaGimbvrAsVE4qzRB6G">97.77<small>%</small></div></div>
+      <div class="panel" style="flex:1 1 auto;">
+        <div class="p-head"><i class="dia"></i>良品率分析
+          <div class="qa-period" id="qaPeriod">
+            <button class="on" data-p="今日">今日</button><button data-p="本周">本周</button><button data-p="本月">本月</button><button data-p="本年">本年</button>
           </div>
-          <div class="legend" data-page-node-id="WRh2lr5vwJwZ5z4SVO2Mnb">
-            <span data-page-node-id="MunwuBnoyx8nnxnSVJKJzS"><i class="lg-plan" data-page-node-id="Ma4wNewSr1ArGk2fayVz6D"></i>计划产出</span>
-            <span data-page-node-id="0TaXbxjvZpN1UoRBdT4XAB"><i class="lg-act" data-page-node-id="FUnD0HWQvWepknQsdlA5lm"></i>实际产出</span>
-            <span data-page-node-id="XFgu2aePjcLh3dUaU4hZft"><i class="lg-rate" data-page-node-id="xsiE7JVvoWZepBd7mNDpMz"></i>良品率</span>
-            <span style="margin-left:auto;color:var(--neutral)" data-page-node-id="dz7zytaTj6g6WqPAU4J0WH">单位：块 / %</span>
+        </div>
+        <div class="p-body qa-body" style="display:flex;flex-direction:column;">
+          <div class="kpis">
+            <div class="kpi"><div class="l">计划产量</div><div class="v" id="kPlan">--<small>片</small></div></div>
+            <div class="kpi"><div class="l">实际产出</div><div class="v" id="kAct">--<small>片</small></div></div>
+            <div class="kpi g"><div class="l">良品率</div><div class="v" id="kRate">--<small>%</small></div></div>
           </div>
-          <div class="chart" id="chart" data-page-node-id="mUxhJghL47PlFEpKW7ha5E"><svg viewBox="0 0 1180 330" preserveAspectRatio="none"></svg></div>
+          <div class="qa-legend">
+            <span><i class="lg-plan"></i>计划产出</span>
+            <span><i class="lg-act"></i>实际产出</span>
+            <span><i class="lg-rate"></i>良品率</span>
+          </div>
+          <div class="chart" id="chart"></div>
         </div>
       </div>
 
-      <!-- 故障告警 -->
-      <div class="panel" style="flex:0 0 350px;" data-page-node-id="JEjxBjqhwjTcEmcfdJ0UzL">
-        <div class="p-head" data-page-node-id="gysOEeyN2UGquxYMaT5HoV"><i class="dia" data-page-node-id="q4uVdZdxuaZIHtfQRtUMDU"></i>故障告警<span class="sub" id="alarmSub" data-page-node-id="CbHO0IXiVtDilFxRlMX1LO">自动轮播 · 共 6 条</span></div>
-        <div class="p-body" style="display:flex;flex-direction:column;" data-page-node-id="V9XVuVcNS1Clu1EpaMFbkb">
-          <div class="alarm-wrap" data-page-node-id="6HST71vkx6oyPHuTxmEUHb">
-            <div class="alarm-list" id="alarmList" data-page-node-id="GgggNWyqWpD94jPmSEIjdL"><div class="track" id="alarmTrack" data-page-node-id="Y6cjpvR4Y5T1656woEHjB4" style="transform: translateY(0px);"><div class="alarm crit">
-    <div class="r1"><span class="lv crit">紧急</span><span>视觉相机 CV-03</span><span class="dev">14:22:31</span></div>
-    <div class="r2">视觉定位相机镜头污损，识别置信度降至 82%，已触发定位偏移告警</div>
-    <div class="r3">持续时长：持续 2分18秒</div>
-    <div class="pulse w"></div>
-  </div><div class="alarm warn">
-    <div class="r1"><span class="lv warn">一般</span><span>AGV-02</span><span class="dev">14:18:07</span></div>
-    <div class="r2">AGV-02 电池电量低于 22%，预计剩余作业时间 45 分钟</div>
-    <div class="r3">持续时长：持续 6分41秒</div>
-    <div class="pulse"></div>
-  </div><div class="alarm crit">
-    <div class="r1"><span class="lv crit">紧急</span><span>机械臂 RA-01</span><span class="dev">13:56:52</span></div>
-    <div class="r2">机械臂 RA-01 J3 轴力矩超限，焊接角度偏差 3.2°，已暂停自动焊接</div>
-    <div class="r3">持续时长：持续 28分06秒</div>
-    <div class="pulse w"></div>
-  </div><div class="alarm warn">
-    <div class="r1"><span class="lv warn">一般</span><span>气路系统</span><span class="dev">13:41:20</span></div>
-    <div class="r2">气源压力波动 0.42MPa（阈值 0.45MPa），夹爪夹持稳定性下降</div>
-    <div class="r3">持续时长：持续 43分39秒</div>
-    <div class="pulse"></div>
-  </div><div class="alarm info">
-    <div class="r1"><span class="lv info">提示</span><span>物料线</span><span class="dev">13:20:05</span></div>
-    <div class="r2">连接件 C-07 库存降至 240 件，低于安全库存 300 件，建议提前补料</div>
-    <div class="r3">持续时长：持续 1小时05分</div>
-    <div class="pulse"></div>
-  </div><div class="alarm warn">
-    <div class="r1"><span class="lv warn">一般</span><span>PLC-COMM</span><span class="dev">12:58:44</span></div>
-    <div class="r2">PLC 通讯抖动，出现 2 次 120ms 数据重传，节拍波动 +0.2min</div>
-    <div class="r3">持续时长：持续 1小时27分</div>
-    <div class="pulse"></div>
-  </div></div></div>
-            <div class="dots" id="dots" data-page-node-id="Wv1bnylN1c4OYCxg0199TE"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+      <div class="panel" style="flex:0 0 330px;">
+        <div class="p-head"><i class="dia"></i>故障告警<button class="view-btn" id="alarmViewBtn">查看</button></div>
+        <div class="p-body" style="display:flex;flex-direction:column;">
+          <div class="alarm-wrap">
+            <div class="alarm-list" id="alarmList"><div class="track" id="alarmTrack"></div></div>
+            <div class="dots" id="dots"></div>
           </div>
         </div>
       </div>
-
     </div>
   </div>
  </div>
+
+<!-- 故障告警详情弹窗 -->
+<div class="alarm-modal" id="alarmModal" role="dialog" aria-modal="true" aria-label="故障告警详情">
+  <div class="am-panel">
+    <div class="am-head"><i class="dia"></i>故障告警详情
+      <div class="am-tabs">
+        <button class="am-tab active" data-tab="info">告警信息</button>
+        <button class="am-tab" data-tab="stat">告警统计</button>
+      </div>
+      <button class="am-close" id="alarmClose" aria-label="关闭" title="关闭">×</button>
+    </div>
+    <div class="am-body">
+      <div class="am-view active" id="amInfo">
+        <div class="info-tabs">
+          <button class="on" data-list="stock">安全库存预警清单</button>
+          <button data-list="iot">IOT设备告警</button>
+        </div>
+        <div class="filter-bar">
+          <label>编号<input id="fNo" type="text" placeholder="请输入编号"></label>
+          <label>名称<input id="fName" type="text" placeholder="请输入名称"></label>
+          <label>分类<input id="fCat" type="text" placeholder="请输入分类"></label>
+          <button class="f-btn primary" id="btnQuery">查询</button>
+          <button class="f-btn" id="btnReset">重置</button>
+        </div>
+        <table class="info-table">
+          <colgroup id="infoCols"></colgroup>
+          <thead><tr id="infoHead"></tr></thead>
+          <tbody id="infoBody"></tbody>
+        </table>
+        <div class="pager" id="infoPager"></div>
+      </div>
+
+      <div class="am-view" id="amStat">
+        <div class="am-period-row"><span class="lb">统计周期</span>
+          <div class="am-period" id="alarmPeriod">
+            <button class="on" data-p="今日">今日</button><button data-p="本周">本周</button><button data-p="本月">本月</button><button data-p="本年">本年</button>
+          </div>
+        </div>
+        <div class="am-grid am-r1">
+          <div class="am-card">
+            <h3>各库安全库存预警数量</h3>
+            <div class="am-legend"><span><i style="background:var(--brand-cyan)"></i>低于安全库存</span><span><i style="background:var(--success)"></i>超最高库存</span><span class="unit">单位：条</span></div>
+            <div class="am-chart" id="stockChart"></div>
+          </div>
+          <div class="am-card">
+            <h3>报警趋势</h3>
+            <div class="am-chart" id="trendChart"></div>
+          </div>
+        </div>
+        <div class="am-grid am-r2">
+          <div class="am-card">
+            <h3>告警类型分布</h3>
+            <div class="am-chart" id="typeChart"></div>
+          </div>
+          <div class="am-card">
+            <h3>告警等级</h3>
+            <div class="level-box">
+              <div class="am-chart" id="levelChart"></div>
+              <div class="level-legend" id="levelLegend"></div>
+            </div>
+          </div>
+        </div>
+        <div class="am-grid am-r3">
+          <div class="am-card">
+            <h3>告警状态分布</h3>
+            <div class="status-list" id="statusList"></div>
+          </div>
+          <div class="am-card">
+            <h3>报警系统分布</h3>
+            <div class="sys-grid" id="sysGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+</div>
+<!-- hover 数值标签放在 #stage 外，避免 transform 影响 fixed 定位 -->
+<div class="chart-tip" id="alarmChartTip"></div>
+<div class="chart-tip" id="qaChartTip"></div>
 
 <script>
 /* 颜色统一从设计令牌读取：换风格只改 :root，不改业务代码 */
 const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const C={success:cssVar('--success'),warning:cssVar('--warning'),danger:cssVar('--danger'),
   info:cssVar('--info'),neutral:cssVar('--neutral'),line:cssVar('--border-base'),
-  chart1:cssVar('--chart-1'),chart2:cssVar('--chart-2'),stage:cssVar('--bg-stage'),stage2:cssVar('--bg-stage-2')};
+  chart1:cssVar('--chart-1'),chart2:cssVar('--chart-2'),chartTrack:cssVar('--chart-track'),
+  stage:cssVar('--bg-stage'),stage2:cssVar('--bg-stage-2'),text:cssVar('--text')};
+
 /* ================= 时钟 ================= */
 const WK=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
 function tick(){
@@ -365,9 +670,6 @@ function tick(){
   clock.textContent=`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
   date.textContent=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())}`;
   week.textContent='';
-  const proj=document.getElementById('projName');
-  if(proj) proj.textContent='XX模块项目'+p(d.getMonth()+1)+p(d.getDate())+'号';
-
 }
 setInterval(tick,1000);tick();
 
@@ -378,224 +680,440 @@ function fit(){
 }
 addEventListener('resize',fit);fit();
 
-/* ================= 各工序联动数据 ================= */
-let ACTIVE_STEP = 2;   // 0-based，当前位于第 3 步：墙板整体拼装（须在 renderTasks 首次调用前声明）
-/* 每工序对应一套数据：任务指标(任务时长/任务进度/模块数)、人员当前工序与节拍、工单当前工序与进度。
-   切换当前工序(含 60s 自动切到 04)时，以下数据随工序刷新。 */
-const STEP_META=[
-  {dur:'12min 40s', prog:86, mods:3},  // 01 AGV自动上料
-  {dur:'18min 05s', prog:58, mods:3},  // 02 墙板吊装
-  {dur:'16min 23s', prog:30, mods:3},  // 03 墙板整体拼装（默认）
-  {dur:'21min 12s', prog:47, mods:2},  // 04 内外焊缝焊接
-  {dur:'14min 30s', prog:72, mods:3},  // 05 模台带模块流出
+/* ================= 各工序联动数据 =================
+   计划数/完成率/计划日期均来自 MES 工单生产监控（工单主数据 + 累计报工） */
+let ACTIVE_STEP = 2;   // 0-based，与步骤条（SOP_S）同步
+/* 人员信息：班组来自 MES 班组资源配置 platform/team
+   （班组名称 / 班组长 / 在编人数 / 班组成员：头像·姓名·部门·班组角色） */
+const TEAMS={
+ '拼装一班':{code:'TEAM-001',leader:'张乐',qty:4,members:[
+   {name:'张乐',  dept:'构件生产二部',role:'班长',avatar:'../assets/images/worker-1.png'},
+   {name:'李建国',dept:'构件生产二部',role:'组员',avatar:'../assets/images/worker-2.png'},
+   {name:'王海涛',dept:'构件生产二部',role:'组员',avatar:'../assets/images/worker-3.png'},
+   {name:'陈晓东',dept:'构件生产二部',role:'组员',avatar:'../assets/images/worker-4.png'}
+ ]},
+ '拼装二班':{code:'TEAM-002',leader:'李建国',qty:4,members:[
+   {name:'李建国',dept:'构件生产二部',role:'班长',avatar:'../assets/images/worker-2.png'},
+   {name:'刘志强',dept:'构件生产二部',role:'组员',avatar:'../assets/images/worker-3.png'},
+   {name:'赵明',  dept:'构件生产二部',role:'组员',avatar:'../assets/images/worker-4.png'},
+   {name:'孙立',  dept:'构件生产二部',role:'组员',avatar:''}
+ ]}
+};
+/* 工序执行任务：MES 工单生产监控详情 → 工艺路线 → 工序执行任务
+   （工序 / 状态 / 计划数量 / 实际报工 / 开始时间 / 结束时间） */
+const EXEC_TASKS=[
+ [ {proc:'AGV上料',status:'已完成',plan:3,report:3,start:'2026-10-27 07:20',end:'2026-10-27 07:56'},
+   {proc:'墙板吊装',status:'已完成',plan:3,report:3,start:'2026-10-27 07:56',end:'2026-10-27 08:12'},
+   {proc:'整体拼装',status:'生产中',plan:3,report:2,start:'2026-10-27 08:12',end:'—'},
+   {proc:'焊缝焊接',status:'待生产',plan:3,report:0,start:'—',end:'—'} ],
+ [ {proc:'AGV上料',status:'已完成',plan:2,report:2,start:'2026-10-27 07:20',end:'2026-10-27 07:52'},
+   {proc:'墙板吊装',status:'生产中',plan:2,report:1,start:'2026-10-27 07:52',end:'—'},
+   {proc:'整体拼装',status:'待生产',plan:2,report:0,start:'—',end:'—'},
+   {proc:'焊缝焊接',status:'待生产',plan:2,report:0,start:'—',end:'—'} ],
+ [ {proc:'AGV上料',status:'待生产',plan:3,report:0,start:'—',end:'—'},
+   {proc:'墙板吊装',status:'待生产',plan:3,report:0,start:'—',end:'—'},
+   {proc:'整体拼装',status:'待分配',plan:3,report:0,start:'—',end:'—'},
+   {proc:'焊缝焊接',status:'待分配',plan:3,report:0,start:'—',end:'—'} ]
 ];
-const WORKERS=[
-  {name:'张乐',  team:'拼装一班', shift:'早班 A', st:'SC-01', mat:'W-310 / 92%',     title:'墙板 W-310 / 已上料 92%', avatar:'../assets/images/worker-1.png'},
-  {name:'李建国',team:'拼装一班', shift:'早班 A', st:'SC-01', mat:'C-07 / 240',      title:'连接件 C-07 / 库存 240', avatar:'../assets/images/worker-2.png'},
-  {name:'王海涛',team:'拼装二班', shift:'早班 A', st:'SC-02', mat:'P-12 / 86',       title:'预埋件 P-12 / 库存 86', avatar:'../assets/images/worker-3.png'},
-  {name:'陈晓东',team:'拼装二班', shift:'早班 A', st:'SC-02', mat:'S-03 / 待补 12',  title:'密封胶 S-03 / 待补 12', avatar:'../assets/images/worker-4.png'},
-];
-/* 每工序下 4 名工人的「当前工序」与「当前节拍」(cls: ok=绿 / warn=橙) */
-const STEP_WORKER=[
-  [ {proc:'上料调度',beat:'3.8 h/块',cls:'ok'},  {proc:'AGV 送料',beat:'4.0 h/块',cls:'ok'},  {proc:'物料核验',beat:'3.6 h/块',cls:'ok'},  {proc:'待上料',beat:'4.2 h/块',cls:'warn'} ],
-  [ {proc:'吊具准备',beat:'3.7 h/块',cls:'ok'},  {proc:'墙板吊装',beat:'4.1 h/块',cls:'ok'},  {proc:'定位校正',beat:'3.9 h/块',cls:'ok'},  {proc:'待吊装',beat:'4.3 h/块',cls:'warn'} ],
-  [ {proc:'多点焊接',beat:'3.6 h/块',cls:'ok'},  {proc:'视觉定位',beat:'3.9 h/块',cls:'ok'},  {proc:'AGV 送料',beat:'4.2 h/块',cls:'warn'}, {proc:'待上料',beat:'4.0 h/块',cls:'warn'} ],
-  [ {proc:'内焊作业',beat:'3.8 h/块',cls:'ok'},  {proc:'外焊作业',beat:'4.0 h/块',cls:'ok'},  {proc:'焊缝检测',beat:'4.3 h/块',cls:'warn'}, {proc:'待焊接',beat:'4.1 h/块',cls:'warn'} ],
-  [ {proc:'模台定位',beat:'3.7 h/块',cls:'ok'},  {proc:'模块固定',beat:'3.9 h/块',cls:'ok'},  {proc:'AGV 转运',beat:'4.2 h/块',cls:'warn'}, {proc:'待流出',beat:'4.0 h/块',cls:'warn'} ],
-];
-/* 每工序下 3 张工单的「当前工序」与「任务进度」 */
+let SELECTED_TASK=0;
+/* 每作业标准下 3 张工单的「当前工序 currentProcess」与「累计报工 reportQty」 */
 const STEP_TASK=[
-  [ {stage:'AGV 上料',p:92,dur:'11min 28s'}, {stage:'AGV 上料',p:85,dur:'13min 05s'}, {stage:'AGV 上料',p:78,dur:'10min 52s'} ],
-  [ {stage:'墙板吊装',p:70,dur:'16min 40s'}, {stage:'墙板吊装',p:60,dur:'19min 22s'}, {stage:'墙板吊装',p:52,dur:'17min 11s'} ],
-  [ {stage:'多点焊接',p:72,dur:'15min 10s'}, {stage:'视觉定位',p:30,dur:'17min 45s'}, {stage:'待上料',p:0,dur:'0min 00s'}  ],
-  [ {stage:'内焊作业',p:55,dur:'19min 30s'}, {stage:'内外焊接',p:46,dur:'22min 18s'}, {stage:'外焊作业',p:38,dur:'20min 44s'} ],
-  [ {stage:'模台固定',p:80,dur:'13min 12s'}, {stage:'AGV 转运',p:72,dur:'15min 33s'}, {stage:'模台流出',p:64,dur:'14min 01s'} ],
+  [ {stage:'班前点检',done:3}, {stage:'班前点检',done:2}, {stage:'班前点检',done:2} ],
+  [ {stage:'AGV上料',done:2}, {stage:'吊环识别',done:1}, {stage:'待上料',  done:0} ],
+  [ {stage:'整体拼装',done:2}, {stage:'精调自检',done:1}, {stage:'待拼装',  done:0} ],
+  [ {stage:'外部焊接',done:3}, {stage:'内部焊接',done:1}, {stage:'待焊接',  done:1} ]
 ];
-const pplBody=document.getElementById('pplBody');
-const PPL_PER_PAGE=2;                         // 每屏展示 2 张卡片
-const PPL_PAGES=Math.ceil(WORKERS.length/PPL_PER_PAGE);
-let pplPage=0;                                // 当前轮播页（0 起）
+const rollTrack=document.getElementById('rollTrack');
+const pplDots=document.getElementById('pplDots');
+const PPL_PER_PAGE=2;   // 一页最多两张卡片
+let pplPage=0, pplPages=1, pplTimer=null;
+function statusCls(s){return s==='已完成'?'done':(s==='生产中'?'run':'wait');}
+/* 一张竖卡 = 成员信息（上）+ 横线 + 该成员对应工序执行任务（下） */
+function personTaskCardHtml(p,r){
+  const av=p? (p.avatar?`<img class="pt-avatar-img" src="${p.avatar}" alt="${p.name}">`
+                        :`<span class="pt-avatar">${p.name[0]}</span>`) : '';
+  const head=p?`<div class="pt-top">${av}<span class="pt-name">${p.name}</span><span class="pt-role">${p.role}</span></div>
+    <div class="pt-dept" title="${p.dept}">${p.dept}</div>` : '';
+  const body=r?`<div class="pt-divider"></div>
+    <div class="pt-task">
+      <div class="pt-task-r1"><span class="pt-proc" title="${r.proc}">${r.proc}</span><span class="pt-st ${statusCls(r.status)}">${r.status}</span></div>
+      <div class="pt-line"><i>计划</i> ${r.plan}　<i>实际报工</i> ${r.report}</div>
+      <div class="pt-line"><i>开始</i> ${r.start}</div>
+      <div class="pt-line"><i>结束</i> ${r.end}</div>
+    </div>`:`<div class="pt-divider"></div><div class="pt-task" style="justify-content:center;color:var(--neutral)">暂无关联任务</div>`;
+  return `<div class="pt-card">${head}${body}</div>`;
+}
+/* 随左侧选中工单联动：班组信息 + 成员·任务合成竖卡（每卡一条任务，一页两张纵向轮播） */
 function renderPersonnel(){
-  /* 人员信息以卡片列表展示；每屏仅展示 PPL_PER_PAGE 张，其余卡片 5s 自动轮播。
-     静态字段（姓名/班组/班次/工位/物料）随窗口重建；「当前工序」「当前节拍」两个工序相关字段
-     用 data-i（真实工人序号）标记，由 updatePersonnelProc() 单独更新 */
-  if(!pplBody) return;
-  const start=pplPage*PPL_PER_PAGE;
-  pplBody.innerHTML=WORKERS.slice(start,start+PPL_PER_PAGE).map((p,i)=>{
-    const realI=start+i;
-    const av=p.avatar?`<img class="pc-avatar-img" src="${p.avatar}" alt="${p.name}">`
-                     :`<span class="pc-avatar">${p.name[0]}</span>`;
-    return `<div class="ppl-card">
-      <div class="pc-top">
-        ${av}
-        <span class="pc-info">
-          <span class="pc-name">${p.name}</span>
-          <span class="pc-tags">
-            <span class="pc-tag">${p.team}</span>
-            <span class="pc-tag">${p.shift}</span>
-          </span>
-        </span>
-      </div>
-      <div class="pc-bottom">
-        <div class="pc-row"><span class="k">工位：</span><span class="pc-st">${p.st}</span></div>
-        <div class="pc-row"><span class="k">工序</span><span class="pc-proc" data-i="${realI}" data-col="proc"></span>
-          <span class="k">当前节拍</span><span data-i="${realI}" data-col="beat"></span></div>
-        <div class="pc-row"><span class="pc-mat" title="${p.title}">${p.mat}</span></div>
-      </div>
-    </div>`;
-  }).join('');
-  updatePersonnelProc();
-  const hint=document.getElementById('pplHint');
-  if(hint) hint.innerHTML=`自动轮播 · 共 ${WORKERS.length} 人（第 ${pplPage+1}/${PPL_PAGES} 组）`;
+  const task=TASKS[SELECTED_TASK];
+  const team=TEAMS[task.team];
+  if(!team) return;
+  const th=document.getElementById('teamHead');
+  if(th) th.innerHTML=`班组名称：<b>${task.team}</b><span class="sep">|</span>班组长：<b>${team.leader}</b><span class="sep">|</span>在编人员：<b>${team.qty}</b> 人`;
+  const rows=EXEC_TASKS[SELECTED_TASK]||[];
+  /* 每张卡对应一名成员 + 一条工序执行任务；成员不足时用班组长占位 */
+  const cards=rows.map((r,i)=>personTaskCardHtml(team.members[i]||team.members[0],r));
+  pplPages=Math.max(1,Math.ceil(cards.length/PPL_PER_PAGE));
+  pplPage=Math.min(pplPage,pplPages-1);
+  if(rollTrack){
+    let html='';
+    for(let pg=0;pg<pplPages;pg++){
+      html+=`<div class="roll-page">${cards.slice(pg*PPL_PER_PAGE,(pg+1)*PPL_PER_PAGE).join('')}</div>`;
+    }
+    rollTrack.innerHTML=html;
+    rollTrack.style.transform=`translateY(-${pplPage*100}%)`;
+  }
+  if(pplDots){
+    pplDots.innerHTML=Array.from({length:pplPages},(_,i)=>`<i class="${i===pplPage?'on':''}" data-pg="${i}"></i>`).join('');
+    pplDots.querySelectorAll('i').forEach(d=>d.addEventListener('click',()=>{goPplPage(Number(d.dataset.pg));restartPplTimer();}));
+  }
 }
-function updatePersonnelProc(){
-  /* 仅联动「当前工序」「当前节拍」两个字段 */
-  const w=STEP_WORKER[ACTIVE_STEP], beatColor=c=>c==='ok'?C.success:C.warning;
-  if(!pplBody) return;
-  WORKERS.forEach((p,i)=>{
-    const c=w[i];
-    const pc=pplBody.querySelector(`[data-i="${i}"][data-col="proc"]`);
-    const bt=pplBody.querySelector(`[data-i="${i}"][data-col="beat"]`);
-    if(pc) pc.textContent=c.proc;
-    if(bt){ bt.textContent=c.beat; bt.style.color=beatColor(c.cls); }
-  });
+/* 纵向轮播翻页 */
+function goPplPage(pg){
+  pplPage=(pg%pplPages+pplPages)%pplPages;
+  if(rollTrack) rollTrack.style.transform=`translateY(-${pplPage*100}%)`;
+  if(pplDots) pplDots.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===pplPage));
 }
+function restartPplTimer(){
+  if(pplTimer) clearInterval(pplTimer);
+  if(pplPages>1) pplTimer=setInterval(()=>goPplPage(pplPage+1),4000);
+}
+/* 项目名称/计划数/计划日期/完成率：随「工位任务清单」选中工单联动
+   （计划日期取工单编号中的年月日；完成率 = 该标准下该工单已完成 / 计划数） */
 function updateProcMeta(){
-  const m=STEP_META[ACTIVE_STEP];
-  const dur=document.getElementById('procDur'), prog=document.getElementById('procProg'), mods=document.getElementById('procMods');
-  if(dur) dur.textContent=m.dur;
-  if(mods) mods.textContent=m.mods;
-  if(prog){ prog.textContent=m.prog+'%'; prog.style.color=(m.prog>=60?C.success:C.warning); }
+  const t=TASKS[SELECTED_TASK];
+  const ovr=STEP_TASK[ACTIVE_STEP];
+  const done=ovr? ovr[SELECTED_TASK].done : 0;
+  const prog=Math.min(100,Math.round(done/t.qty*100));
+  const proj=document.getElementById('projName'), qty=document.getElementById('procMods');
+  const plan=document.getElementById('procPlanDate'), progEl=document.getElementById('procProg');
+  if(proj) proj.textContent=t.proj;
+  if(qty) qty.textContent=t.qty;
+  if(plan) plan.textContent=t.wo.slice(6,10)+'-'+t.plan;   /* WO-CM-20261027-012 → 2026-10-27 */
+  if(progEl){ progEl.textContent=prog+'%'; progEl.style.color=(prog>=60?C.success:C.warning); }
+}
+/* 上一站/下一站：跟随面板标题（选中的作业标准）动态显示
+   产线路线：产线起点 → 4 个作业标准 → 墙板焊接 */
+const STATION_ROUTE=['作业前准备','首面墙板吊装精拼装','其余墙板吊装整体拼装','焊缝焊接设备归位'];
+function updateStations(){
+  const prev=ACTIVE_STEP>0? STATION_ROUTE[ACTIVE_STEP-1] : '产线起点';
+  const next=ACTIVE_STEP<STATION_ROUTE.length-1? STATION_ROUTE[ACTIVE_STEP+1] : '墙板焊接';
+  const pEl=document.getElementById('prevStation'), nEl=document.getElementById('nextStation');
+  if(pEl) pEl.innerHTML='上一站：<b>'+prev+'</b>';
+  if(nEl) nEl.innerHTML='下一站：<b>'+next+'</b>';
 }
 
 /* ================= 工位任务清单 =================
-   业务口径：一个工单 = 一个模块；每个模块在本站只有一条生产任务；
-   任务进度 = 该模块在当前工作站拼装到了什么程度；
-   模块整体完成 = 到本工作站为止，该模块整体生产完成度（前序工序已完成占比 + 本站进度折算） */
-const TASK_TABLE={PRE:33.3,SHARE:16.7};   // 前序工序已完成 33.3%，本站占整体 16.7%（全流道 6 道工序）
+   字段全部取自 MES「工单生产监控 /execution/work-order」：
+   workOrderNo / projectName / productName+产线 / 班组+接单人 / 计划日期+交期 / planQty+累计报工 / currentProcess / productionStatus */
+/* 工单状态枚举（MES mes_wo_status）：待接单 / 待生产 / 生产中 / 已完成 / 异常 */
 const TASKS=[
- {seq:'01',mod:'M-01',task:'墙板拼装',stage:'多点焊接',p:72,cls:'t-run', st:'执行中',cur:false,dur:'15min 10s'},
- {seq:'02',mod:'M-02',task:'墙板拼装',stage:'视觉定位',p:30,cls:'t-run', st:'执行中',cur:true ,dur:'17min 45s'},
- {seq:'03',mod:'M-03',task:'墙板拼装',stage:'待上料',  p:0, cls:'t-wait',st:'待执行',cur:false,dur:'0min 00s'}
+ {wo:'WO-CM-20261027-007',proj:'科创园混凝土模块办公楼',prod:'墙板拼装',line:'智能产线',team:'拼装一班',owner:'张乐',plan:'10-27',due:'10-31',delay:true, qty:3},
+ {wo:'WO-CM-20261027-008',proj:'科创园混凝土模块办公楼',prod:'墙板拼装',line:'智能产线',team:'拼装二班',owner:'李建国',plan:'10-27',due:'10-31',delay:true, qty:2},
+ {wo:'WO-CM-20261028-009',proj:'混凝土模块标准厂房',   prod:'墙板拼装',line:'智能产线',team:'拼装一班',owner:'张乐',plan:'10-28',due:'11-01',delay:false,qty:3}
 ];
-function bar(pct,cls){return `<div class="pbar ${cls||''}"><i style="width:${Math.min(100,Math.max(0,pct))}%"></i></div>`;}
+function woStatus(done,qty){return done<=0?'待生产':(done>=qty?'已完成':'生产中');}
+function bar(pct,cls){const w=Math.min(100,Math.max(0,pct));return `<div class="pbar ${cls||''}"><i style="width:${w}%"></i><em>${w}%</em></div>`;}
 function renderTasks(){
-  const now=new Date(),pad=n=>String(n).padStart(2,'0');
-  const mmdd=pad(now.getMonth()+1)+pad(now.getDate());
-  const proj='XX模块项目'+mmdd+'号';
   const ovr=STEP_TASK[ACTIVE_STEP];
-  taskBody.innerHTML=TASKS.map((t,i)=>{
-    const p=ovr? ovr[i].p : t.p;
+  const tb=document.getElementById('taskBody');
+  tb.innerHTML=TASKS.map((t,i)=>{
+    const done=ovr? ovr[i].done : 0;
+    const p=Math.round(done/t.qty*100);
     const stage=ovr? ovr[i].stage : t.stage;
-    const dur=ovr? ovr[i].dur : (t.dur||'--');
-    const st = p<=0?'待执行':(p>=100?'已完成':'执行中');
-    const cls = p<=0?'t-wait':(p>=100?'t-ok':'t-run');
-    const overall=(TASK_TABLE.PRE+TASK_TABLE.SHARE*p/100).toFixed(1);
-    return `<tr class="${t.cur?'cur':''}">
-     <td>JD-AZ-${mmdd}${t.seq}</td><td>${proj}</td><td>${t.mod}</td><td>${t.task}</td><td>${dur}</td><td class="stage">${stage}</td>
-     <td class="pc"><span>${p}%</span>${bar(p)}</td>
-     <td class="pc"><span>${overall}%</span>${bar(overall,'g')}</td>
+    const st = woStatus(done,t.qty);
+    const cls = done<=0?'t-wait':(done>=t.qty?'t-ok':'t-run');
+    return `<tr class="${i===SELECTED_TASK?'sel':''}" data-task="${i}">
+     <td style="text-align:left"><b style="color:var(--info)">${t.wo}</b><br><span style="font-size:12px">${t.proj}</span></td>
+     <td>${t.prod}<br><span style="font-size:12px">${t.line}</span></td>
+     <td>${t.team}<br><span style="font-size:12px">${t.owner}</span></td>
+     <td>${t.plan}<br><span style="font-size:12px;color:${t.delay?'var(--danger)':'var(--neutral)'}">交期 ${t.due}${t.delay?' 已延期':''}</span></td>
+     <td class="pc"><span>计划 ${t.qty} 件 · 已完成 ${done} 件</span>${bar(p)}</td>
+     <td class="stage">${stage}</td>
      <td><span class="tag ${cls}">${st}</span></td></tr>`;
   }).join('');
-  const execCount=TASKS.reduce((n,t,i)=>{const p=ovr?ovr[i].p:t.p; return n+((p>0&&p<100)?1:0);},0);
-  document.getElementById('taskSub').textContent=`今日工单 ${TASKS.length} 单 · 执行中 ${execCount} 单 · 前序工序已完成 ${TASK_TABLE.PRE}%`;
 }
 renderTasks();
-
-/* ================= 工序步骤 ================= */
-/* 当前工序：墙板拼装工作站主工序为「墙板整体拼装」(第 3 步)。
-   每步可配实拍图 ../assets/images/flow-N.png（N=1~5）；未配图的步骤自动显示占位图，后续补全即可。
-   ACTIVE_STEP 已在上方「各工序联动数据」处声明。 */
-const STEPS=[
-  {n:'01', name:'AGV自动上料',   img:'../assets/images/flow-1.png'},
-  {n:'02', name:'墙板吊装',       img:'../assets/images/flow-2.png'},
-  {n:'03', name:'墙板整体拼装',   img:'../assets/images/flow-3.png'},
-  {n:'04', name:'内外焊缝焊接',   img:'../assets/images/flow-4.png'},
-  {n:'05', name:'模台带模块流出', img:'../assets/images/flow-5.png'},
-];
-/* 占位图：未提供实拍图时显示 */
-function placeholder(name){
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${C.stage}"/><stop offset="1" stop-color="${C.stage2}"/></linearGradient></defs>
-    <rect width="100%" height="100%" fill="url(#g)"/>
-    <g fill="none" stroke="rgba(111,220,234,.18)" stroke-width="1">
-      <path d="M0 560 H1200 M0 140 H1200"/></g>
-    <text x="600" y="330" fill="rgba(111,220,234,.55)" font-size="34" font-family="sans-serif" text-anchor="middle">工序图待补</text>
-    <text x="600" y="392" fill="rgba(233,243,249,.92)" font-size="46" font-family="sans-serif" text-anchor="middle" font-weight="bold">${name}</text>
-  </svg>`;
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-}
-const shotEl=document.querySelector('.stage-img .shot');
-const shotBg=document.querySelector('.stage-img .shot-bg');
-function setStageImage(){
-  const s=STEPS[ACTIVE_STEP];
-  const src=s.img? s.img : placeholder(s.n+' '+s.name);
-  if(shotEl) shotEl.src=src;
-  if(shotBg) shotBg.src=src;
-}
-function renderSteps(){
-  steps.innerHTML=STEPS.map((s,i)=>{
-    const cls=i<ACTIVE_STEP?'done':(i===ACTIVE_STEP?'active':'');
-    return `<div class="step ${cls}" data-step="${i}"><span class="n">${s.n}</span>${s.name}</div>`;
-  }).join('');
-  /* 点击工序按钮 → 切换对应工艺图 */
-  steps.querySelectorAll('.step').forEach(el=>{
-    el.addEventListener('click',()=>{
-      const i=parseInt(el.getAttribute('data-step'),10);
-      setActiveStep(i);
-      scheduleReset();
-    });
-  });
-}
-const procNameEl=document.getElementById('procName');
-function setActiveStep(i){
-  ACTIVE_STEP=i;
-  renderSteps();
-  setStageImage();
-  if(procNameEl) procNameEl.textContent=STEPS[ACTIVE_STEP].n+' '+STEPS[ACTIVE_STEP].name;
-  updatePersonnelProc();
-  updateProcMeta();
+/* 选中左侧工单 → 项目信息 / 人员信息 联动 */
+document.getElementById('taskBody').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-task]');
+  if(!tr) return;
+  SELECTED_TASK=Number(tr.dataset.task);
+  pplPage=0;
   renderTasks();
+  updateProcMeta();
+  renderPersonnel();
+  restartPplTimer();
+});
+
+/* ================= M0 工序步骤条（4 个作业标准）+ 标准作业视图轮播 =================
+   节点序列取《产品需求分析报告》§2.2「墙板拼装工作站」的 4 个作业标准；
+   每条作业过程含工作要点 / 标准图片 / 注意事项，5s 自动轮播，点击圆点或左右箭头切换。 */
+const SOP_STANDARDS=[
+ {name:'作业前准备作业标准',items:[
+  {name:'人员准备',img:'../assets/images/sop-assembly-01.png',fit:'contain',
+   points:[
+    '1.1 操作人员需持证上岗（刷面识别），未刷卡或未授权人员禁止启动设备。',
+    '1.2 熟悉 KBK 桁架、机械臂、AGV 操作规范。',
+    '1.3 经过专项工序培训，掌握拼装基准对位公差标准。',
+    '1.4 穿戴劳保服、防滑手套、防护鞋。'],
+   notes:[
+    '来料状态：无。动作标准：穿戴规范。质量标准：培训合格上岗。',
+    '异常处理：具备处理异常能力。安全事项：熟知安全知识。',
+    '设备保养：定期检查保养。'],
+   params:[['持证上岗','100%'],['基准对位','已培训'],['劳保用品','齐全']]},
+  {name:'设备准备(一)',img:'../assets/images/sop-assembly-02.png',fit:'contain',
+   points:[
+    '2.1 KBK 桁架：检查轨道固定牢固、行走小车滑动顺畅、制动器灵敏有效，无卡顿、异响、变形。',
+    '2.2 机械手臂：开机回零，检查运动轨迹、伺服电机、夹具夹紧功能，确认无报警、限位正常。'],
+   notes:[
+    '动作标准：检查各轴和机器人运行是否正常。',
+    '质量标准：运行顺畅、制动器灵敏有效，无卡顿、异响、变形。',
+    '异常处理：上报专业技术人员处理。安全事项：检查设备状态。',
+    '设备保养：定期检查保养。'],
+   params:[['KBK 桁架','运行顺畅'],['机械臂回零','正常'],['制动器','灵敏']]},
+  {name:'设备准备(二)',img:'../assets/images/sop-assembly-03.jpg',fit:'contain',
+   points:[
+    '2.3 重载 AGV：检查电量充足、导航轨迹无遮挡、避障传感器正常、升降承载平台无变形。',
+    '2.4 线边区工装：清理作业台面，检查定位工装基准面无磨损、锁紧机构灵活、安全防护装置完好。'],
+   notes:[
+    '质量标准：运行正常。异常处理：由专业技术人员解决。',
+    '安全事项：检查设备状态。设备保养：定期检测保养。'],
+   params:[['AGV 电量','充足'],['避障传感器','正常'],['工装基准面','完好']]},
+  {name:'物料与环境准备',img:'../assets/images/sop-assembly-04.png',fit:'contain',
+   points:[
+    '3.1 核对拼装零部件型号、规格、数量，确认物料无变形、磕碰、尺寸偏差。',
+    '3.2 清理作业区域杂物，保证 AGV 通行通道、机械臂运动空间、KBK 作业范围无遮挡。'],
+   notes:[
+    '来料状态：检查墙板放置是否正确。动作标准：方向正确。',
+    '质量标准：墙板放置正确。异常处理：由专业技术人员解决。',
+    '安全事项：检查设备状态。设备保养：定期检测保养。'],
+   params:[['零部件型号','一致'],['墙板放置','方向正确'],['作业区','无遮挡']]}
+ ]},
+ {name:'首面墙板吊装和精拼装作业标准',items:[
+  {name:'开机初始化',img:'../assets/images/sop-assembly-05.png',fit:'contain',
+   points:[
+    '1.1 依次开启设备总电源、控制系统电源、AGV 调度系统、机械臂控制系统、KBK 桁架控制系统。',
+    '1.2 设备自检无故障报警后，完成各机构回零复位，等待作业指令。'],
+   notes:[
+    '来料状态：物料已经到位。动作标准：先开电源，检查无障碍物、无故障后复位设备。',
+    '质量标准：工作区域无障碍物、设备无异常报警。',
+    '异常处理：移除障碍物，处理异常报警。安全事项：检查有无障碍物和异常报警。',
+    '设备保养：定期检查线路是否老化，开关是否正常。'],
+   params:[['系统自检','无故障'],['机构回零','已完成'],['作业区','无障碍物']]},
+  {name:'AGV自动上料',img:'../assets/images/sop-assembly-06.png',fit:'contain',
+   points:[
+    '2.1 调度重载 AGV 行驶至墙板存放库区，搭载单/双墙板及专用载具。',
+    '2.2 按预设轨迹自动行驶至设备线边作业区，精准对位后完成卸料、定位，AGV 复位调取其他物料。'],
+   notes:[
+    '来料状态：检查墙板方向、位置是否正确。动作标准：方向正确。',
+    '质量标准：停靠位置准确。异常处理：由专业技术人员解决。',
+    '安全事项：AGV 运行、对接上料过程，人员严禁进入 AGV 行驶及对接区域。',
+    '设备保养：定期检查保养。'],
+   params:[['载具搭载','到位'],['停靠位置','准确'],['AGV 轨迹','无遮挡']]},
+  {name:'自动识别和吊装',img:'../assets/images/sop-assembly-07.png',fit:'contain',
+   points:[
+    '3.1 吊环识别相机机构移动至墙板吊环上方，下降至视野范围尺寸后拍照识别吊环精准位置。',
+    '3.2 吊钩移动至抓取位后自动抓取吊环。',
+    '3.3 相机拍照检测吊钩抓取无误后开始吊起墙板（异常时设备报警人工分析处理）。'],
+   notes:[
+    '来料状态：墙板在 AGV 上方向、位置正确。动作标准：吊装机构升降正常，吊钩开合正常。',
+    '质量标准：墙板识别和吊起正常。异常处理：由专业技术人员解决。',
+    '安全事项：吊装过程中禁止人员入内。设备保养：定期检查保养。'],
+   params:[['吊环识别','精准'],['吊钩抓取','无误'],['吊装状态','平稳']]},
+  {name:'首面拼装与自检确认',img:'../assets/images/sop-assembly-08.png',fit:'contain',
+   points:[
+    '4.1 吊起墙板后移到内定位基准面。',
+    '4.2 墙板外侧推压机构移动到推压位；外侧定位机构下降，磁吸打开。',
+    '4.3 推压机构伸出调整墙板，内检测机构反馈检测数据完成拼装调整。'],
+   notes:[
+    '来料状态：墙板已吊起移到粗定位。动作标准：吊装移动平稳。',
+    '质量标准：拼装正常。异常处理：由专业技术人员解决。',
+    '安全事项：吊装过程中禁止人员入内。设备保养：定期检查保养。'],
+   params:[['内定位基准面','到位'],['推压机构','正常'],['自检确认','完成']]}
+ ]},
+ {name:'其余墙板吊装和整体拼装作业标准',items:[
+  {name:'其余墙板拼装(一)',img:'../assets/images/sop-assembly-09.png',fit:'contain',
+   points:[
+    '1.1 AGV 料架墙板来料，精准对位后定位停稳。',
+    '1.2 吊环识别相机机构拍照识别吊环精准位置，吊钩自动抓取吊环。',
+    '1.3 相机拍照检测吊钩抓取无误后吊起墙板，移到内定位基准面。',
+    '1.4 墙板外侧推压机构移动到推压位。'],
+   notes:[
+    '来料状态：墙板在 AGV 上方向、位置正确。动作标准：吊装机构升降正常，吊钩开合正常。',
+    '质量标准：墙板识别和吊起正常。异常处理：由专业技术人员解决。',
+    '安全事项：吊装过程中禁止人员入内。设备保养：定期检查保养。'],
+   params:[['来料对位','精准'],['吊环识别','完成'],['推压机构','推压位']]},
+  {name:'其余墙板拼装(二)',img:'../assets/images/sop-assembly-10.png',fit:'contain',
+   points:[
+    '2.1 AGV 料架墙板来料，精准对位后定位停稳。',
+    '2.2 吊环识别、吊钩抓取、拍照确认后吊起墙板。',
+    '2.3 吊起墙板后移到内定位基准面，外侧推压机构移动到推压位。'],
+   notes:[
+    '动作标准：吊装机构升降正常，吊钩开合正常。质量标准：墙板识别和吊起正常。',
+    '异常处理：由专业技术人员解决。安全事项：吊装过程中禁止人员入内。',
+    '设备保养：定期检查保养。'],
+   params:[['墙板吊装','正常'],['内定位','到位'],['外侧推压','到位']]},
+  {name:'整体拼装与精调(一)',img:'../assets/images/sop-assembly-11.png',fit:'contain',
+   points:[
+    '3.1 外侧定位机构下降，磁吸打开。',
+    '3.2 外侧推压机构伸出推压调整墙板，内检测机构反馈检测数据。',
+    '3.3 根据检测数据智能分析，驱动外侧推压机构调整推压行程完成拼装。'],
+   notes:[
+    '来料状态：四面墙板已吊装完成。动作标准：吊装机构、内定位机构、压紧装置移动正常。',
+    '质量标准：拼装调整正常。异常处理：由专业技术人员解决。',
+    '安全事项：吊装过程中禁止人员入内。设备保养：定期检查保养。'],
+   params:[['墙板吊装','四面完成'],['拼装调整','正常'],['检测反馈','实时']]},
+  {name:'整体拼装与精调(二)',img:'../assets/images/sop-assembly-12.png',fit:'contain',
+   points:[
+    '4.1 外侧定位机构下降，磁吸打开。',
+    '4.2 外侧推压机构伸出推压调整墙板，内检测机构反馈检测数据。',
+    '4.3 根据检测数据智能分析驱动推压行程调整，并完成尺寸检查。'],
+   notes:[
+    '来料状态：四面墙板移到粗拼装位。动作标准：吊装机构、内定位机构、压紧装置移动正常、尺寸检查正常。',
+    '质量标准：拼装调整正常。异常处理：由专业技术人员解决。',
+    '安全事项：吊装过程中禁止人员入内。设备保养：定期检查保养。'],
+   params:[['拼装调整','正常'],['尺寸检查','正常'],['精调完成','确认']]}
+ ]},
+ {name:'焊缝焊接和设备归位作业标准',items:[
+  {name:'墙板外部焊缝焊接',img:'../assets/images/sop-assembly-13.png',fit:'contain',
+   points:[
+    '1.1 焊接升降平台移动到模块焊缝合适位置。',
+    '1.2 人工焊接外侧焊缝，焊接完成后平台移动到下一焊缝处。',
+    '1.3 外侧 3 条焊缝焊接完成，焊接升降平台移出。'],
+   notes:[
+    '来料状态：四面墙板拼装已完成。动作标准：人工焊接。',
+    '质量标准：焊缝符合焊接要求标准。异常处理：由专业技术人员解决。',
+    '安全事项：穿戴安全头盔、防护罩等。设备保养：定期检查保养。'],
+   params:[['外侧焊缝','3 条'],['焊接质量','合格'],['焊接平台','移出']]},
+  {name:'墙板内部焊缝焊接',img:'../assets/images/sop-assembly-14.png',fit:'contain',
+   points:[
+    '2.1 焊接机械手移动到内焊缝上方。',
+    '2.2 焊缝识别系统自动识别焊缝精准位置。',
+    '2.3 焊枪移到焊缝处焊接，焊接完成后机械手回初始位。'],
+   notes:[
+    '来料状态：四面墙板拼装已完成。动作标准：自动焊接。',
+    '质量标准：焊缝符合焊接要求标准。异常处理：由专业技术人员解决。',
+    '安全事项：禁止人员入内。设备保养：定期检查保养。'],
+   params:[['焊缝识别','自动'],['焊接方式','自动焊接'],['机械手','回初始位']]},
+  {name:'定位机构回初始位',img:'../assets/images/sop-assembly-15.png',fit:'contain',
+   points:[
+    '3.1 内侧长、宽定位机构退回到初始位。',
+    '3.2 外侧推压机构退回到初始位。',
+    '3.3 升降机构上升到初始位。'],
+   notes:[
+    '来料状态：拼装焊接完成。动作标准：自动按程序设定回位。',
+    '质量标准：回位正常无报警。异常处理：由专业技术人员解决。',
+    '安全事项：禁止人员入内。设备保养：定期检查保养。'],
+   params:[['内侧定位机构','回初始位'],['外侧推压机构','回初始位'],['升降机构','上升到初始位']]},
+  {name:'模台带模块流出',img:'../assets/images/sop-assembly-16.png',fit:'contain',
+   points:[
+    '4.1 确认下一工位轨道无异物、无模台。',
+    '4.2 调度模台和模块按照预设轨迹自动驶出设备作业区。'],
+   notes:[
+    '来料状态：墙板拼装焊接完成。动作标准：下一工位轨道上无异物、无模台，启动出料程序。',
+    '质量标准：模台带模块正常出料。异常处理：卡料找专业技术人员处理。',
+    '安全事项：需保证轨道畅通，设备不干涉。设备保养：日常检查维护。'],
+   params:[['下一工位','轨道畅通'],['流出状态','平稳'],['工作站','待机']]}
+ ]}
+];
+let SOP_S=0,SOP_I=0,sopTimer=null;
+function renderSopSteps(){
+  const el=document.getElementById('stdSteps');
+  if(!el) return;
+  el.innerHTML=SOP_STANDARDS.map((s,i)=>`<div class="std-step ${i===SOP_S?'active':''}" data-s="${i}" title="${s.name}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${s.name}</span></div>`).join('');
+  el.querySelectorAll('.std-step').forEach(n=>n.addEventListener('click',()=>showSop(+n.dataset.s,0,true)));
 }
-/* 当前工序（默认回到的目标）：03 墙板整体拼装 */
-const DEFAULT_STEP = 2;
-let resetTimer=null;
-function scheduleReset(){
-  if(resetTimer) clearTimeout(resetTimer);
-  resetTimer=setTimeout(()=>setActiveStep(DEFAULT_STEP),60000);
+function renderSopView(){
+  const std=SOP_STANDARDS[SOP_S],it=std.items[SOP_I];
+  const img=document.getElementById('sopImg');
+  if(img){
+    img.style.opacity=0;
+    img.style.objectFit=it.fit||'contain';
+    img.style.objectPosition=it.pos||'center';
+    img.alt='标准图片 · '+it.name;
+    img.onload=()=>{img.style.opacity=1;};
+    img.src=it.img;
+    setTimeout(()=>{img.style.opacity=1;},260);
+  }
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  set('sopPicTag','标准图片 · '+it.name);
+  set('sopName',it.name);
+  set('sopNum',(it.name.match(/^\d+/)?it.name.match(/^\d+/)[0]:String(SOP_I+1)));
+  set('sopCounter',(SOP_I+1)+' / '+std.items.length);
+  set('sopTitle',std.name);
+  const pts=document.getElementById('sopPoints'),nts=document.getElementById('sopNotes');
+  if(pts) pts.innerHTML=it.points.map(p=>`<li>${p}</li>`).join('');
+  if(nts) nts.innerHTML=it.notes.map(n=>`<li>${n}</li>`).join('');
+  const dots=document.getElementById('sopDots');
+  if(dots){
+    dots.innerHTML=std.items.map((x,i)=>`<i class="${i===SOP_I?'on':''}" data-i="${i}" title="${x.name}"></i>`).join('');
+    dots.querySelectorAll('i').forEach(d=>d.addEventListener('click',()=>showSop(SOP_S,+d.dataset.i,true)));
+  }
+  const detail=document.querySelector('.sop-detail');
+  if(detail){detail.classList.remove('sop-in');void detail.offsetWidth;detail.classList.add('sop-in');}
 }
-renderSteps();
-setStageImage();
-if(procNameEl) procNameEl.textContent=STEPS[ACTIVE_STEP].n+' '+STEPS[ACTIVE_STEP].name;
-renderPersonnel();
-/* 人员卡片 5s 自动轮播（每屏 2 张，循环展示其余卡片） */
-setInterval(()=>{ pplPage=(pplPage+1)%PPL_PAGES; renderPersonnel(); },5000);
+function showSop(s,i,manual){
+  SOP_S=s;ACTIVE_STEP=s;   /* 步骤条与任务清单共用同一标准索引 */
+  const len=SOP_STANDARDS[s].items.length;
+  SOP_I=(i%len+len)%len;
+  renderSopSteps();renderSopView();
+  renderTasks();updateProcMeta();updateStations();   /* 步骤条切换 → 任务进度/项目信息/上一站下一站联动 */
+  if(manual) restartSopTimer();
+}
+function restartSopTimer(){
+  if(sopTimer) clearInterval(sopTimer);
+  sopTimer=setInterval(()=>showSop(SOP_S,SOP_I+1,false),5000);
+}
+const prevBtn=document.getElementById('sopPrev'),nextBtn=document.getElementById('sopNext');
+if(prevBtn) prevBtn.addEventListener('click',()=>showSop(SOP_S,SOP_I-1,true));
+if(nextBtn) nextBtn.addEventListener('click',()=>showSop(SOP_S,SOP_I+1,true));
+
+renderSopSteps();
+renderSopView();
+restartSopTimer();
 updateProcMeta();
+updateStations();
+renderPersonnel();
+restartPplTimer();
 renderTasks();
-/* 初始不自动跳转：等待用户点击工序按钮，点击后 60 秒自动回到当前工序 */
 
-
-/* ================= 告警轮播 ================= */
+/* ================= 告警轮播 =================
+   统一字段：告警级别 / 告警编号 / 告警描述 / 告警类型 / 告警设备 / 触发条件 / 告警值 / 告警时间
+   MES 库存预警两种类型：低于安全库存、超最高库存（safeStock 与最高库存阈值）；
+   IOT 告警取自「告警管理-告警记录」。不展示 MES/IOT/质量等来源徽标文案 */
 const ALARMS=[
- {lv:'crit',lvt:'紧急',dev:'视觉相机 CV-03',t:'视觉定位相机镜头污损，识别置信度降至 82%，已触发定位偏移告警',time:'14:22:31',d:'持续 2分18秒',p:1},
- {lv:'warn',lvt:'一般',dev:'AGV-02',t:'AGV-02 电池电量低于 22%，预计剩余作业时间 45 分钟',time:'14:18:07',d:'持续 6分41秒',p:0},
- {lv:'crit',lvt:'紧急',dev:'机械臂 RA-01',t:'机械臂 RA-01 J3 轴力矩超限，焊接角度偏差 3.2°，已暂停自动焊接',time:'13:56:52',d:'持续 28分06秒',p:1},
- {lv:'warn',lvt:'一般',dev:'气路系统',t:'气源压力波动 0.42MPa（阈值 0.45MPa），夹爪夹持稳定性下降',time:'13:41:20',d:'持续 43分39秒',p:0},
- {lv:'info',lvt:'提示',dev:'物料线',t:'连接件 C-07 库存降至 240 件，低于安全库存 300 件，建议提前补料',time:'13:20:05',d:'持续 1小时05分',p:0},
- {lv:'warn',lvt:'一般',dev:'PLC-COMM',t:'PLC 通讯抖动，出现 2 次 120ms 数据重传，节拍波动 +0.2min',time:'12:58:44',d:'持续 1小时27分',p:0}
+ {lv:'crit',lvt:'高',no:'ALM-260917-042',type:'阈值告警',dev:'ST-MC-08 WS8-VIS-01',
+  cond:'视觉定位置信度 < 90% 持续 30 秒',value:'82%',time:'2026-09-17 14:22:31',
+  desc:'视觉定位相机镜头污损，识别置信度降至 82%，已触发定位偏移告警'},
+ {lv:'warn',lvt:'一般',no:'WK-260924-001',type:'低于安全库存',dev:'五金仓 · 连接件 C-07',
+  cond:'当前库存 < 安全库存 300 件',value:'240 件',time:'2026-11-24 14:05:22',
+  desc:'连接件 C-07 余量低于安全库存，建议提前补料'},
+ {lv:'crit',lvt:'高',no:'ALM-260917-043',type:'状态告警',dev:'ST-MC-08 墙板拼装',
+  cond:'系统上报/上位机 · 机械臂 J3 轴力矩超限停机',value:'力矩超限',time:'2026-09-17 13:56:52',
+  desc:'机械臂 J3 轴力矩超限，焊接角度偏差 3.2°，已暂停自动焊接'},
+ {lv:'warn',lvt:'中',no:'ALM-260917-041',type:'趋势告警',dev:'ST-MC-08 WS8-PRS-01',
+  cond:'气源压力 < 0.45MPa 且波动上升',value:'0.42 MPa',time:'2026-09-17 13:41:20',
+  desc:'气源压力波动趋势异常，夹爪夹持稳定性下降'},
+ {lv:'info',lvt:'一般',no:'WK-260924-002',type:'超最高库存',dev:'五金仓 · 定位工装',
+  cond:'当前库存 > 最高库存 120 件',value:'135 件',time:'2026-11-24 11:32:10',
+  desc:'定位工装超出最高库存，建议暂停入库'}
 ];
 const track=document.getElementById('alarmTrack'),dots=document.getElementById('dots');
 function cardHtml(a){
   return `<div class="alarm ${a.lv}">
-    <div class="r1"><span class="lv ${a.lv}">${a.lvt}</span><span>${a.dev}</span><span class="dev">${a.time}</span></div>
-    <div class="r2">${a.t}</div>
-    <div class="r3">持续时长：${a.d}</div>
-    <div class="pulse ${a.lv==='crit'?'w':''}" style="${a.lv==='crit'?`background:${C.danger};box-shadow:0 0 8px ${C.danger};`:''}"></div>
+    <div class="r1"><span class="lv ${a.lv}">${a.lvt}</span><span class="no">${a.no}</span>
+      <span class="pulse ${a.lv==='crit'?'':'w'}"></span><span class="time">${a.time}</span></div>
+    <div class="r2">${a.desc}</div>
+    <div class="fields">
+      <span title="${a.type}"><i>告警类型</i><b>${a.type}</b></span>
+      <span title="${a.dev}"><i>告警设备</i><b>${a.dev}</b></span>
+      <span title="${a.cond}"><i>触发条件</i><b>${a.cond}</b></span>
+      <span title="${a.value}"><i>告警值</i><b>${a.value}</b></span>
+    </div>
   </div>`;
 }
 function render(){
-  /* 还原之前的轮播：整列渲染全部告警，每 4s 整体前移一条（滚动窗口），底栏高度由面板高度决定可见条数 */
   const start=curIdx%ALARMS.length;
   const ordered=[...ALARMS.slice(start),...ALARMS.slice(0,start)];
   track.innerHTML=ordered.map(cardHtml).join('');
@@ -604,77 +1122,498 @@ function render(){
 }
 let curIdx=0;
 render();
-setInterval(()=>{
-  curIdx=(curIdx+1)%ALARMS.length;
-  render();
-},4000);
+setInterval(()=>{ curIdx=(curIdx+1)%ALARMS.length; render(); },4000);
 
-/* ================= 月度良品率图 ================= */
-const DAYS=30;
-/* 计划产量：每天 2~3 块；实际产出：个别日期欠产 1 块；良品率：质量口径，独立序列 */
-const plan=[3,2,3,3,2,3,2,3,3,2,3,3,2,3,3,2,3,2,3,3,2,3,3,2,3,2,3,3,2,3];
-const act =[3,2,3,3,2,2,2,3,3,2,3,3,1,3,3,2,3,2,3,2,2,3,3,2,3,2,3,2,2,3];
-const rate=[97.20,98.60,96.40,99.10,97.80,95.30,98.20,96.90,99.00,97.50,
-            97.60,98.10,94.80,99.20,97.30,98.50,96.70,97.90,99.10,98.00,
-            96.30,97.40,98.80,95.60,99.00,97.20,98.30,96.80,97.60,98.90];
-function renderChart(){
-  const W=1180,H=330,PL=46,PR=42,PT=18,PB=30;
+/* ================= 故障告警详情弹窗：告警信息 / 告警统计 =================
+   统计周期（今日/本周/本月/本年）对弹窗内所有指标生效 */
+const alarmModal=document.getElementById('alarmModal');
+const AB='#6FDCEA',AG='#4FD69B',AB2='#3E86B4',AG2='#2E9E72',AG3='#9BE8CD';
+const tipEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const MATS=[
+ {id:'YCL-QB-WB-0001',n:'预制墙板',c:'生产原材料',s:'标准模块墙板',w:'墙板存放库区'},
+ {id:'GCL-QB-LJ-0002',n:'连接件 C-07',c:'工程材料',s:'拼装连接件',w:'五金机电仓'},
+ {id:'GCL-QB-YJM-0003',n:'预埋件 P-12',c:'工程材料',s:'墙板预埋',w:'五金机电仓'},
+ {id:'GCL-QB-MJ-0004',n:'吊环',c:'工程材料',s:'墙板吊装',w:'五金机电仓'},
+ {id:'YCL-QB-HFJ-0005',n:'密封胶 S-03',c:'生产原材料',s:'拼缝密封',w:'地材仓'}
+];
+const WH_NAMES=['墙板存放库区','五金机电仓','地材仓','生产常用物料仓','模具仓','成品堆场'];
+const TYPE_NAMES=['阈值告警','趋势告警','状态告警','离线告警','AI识别告警'];
+const LEVEL_NAMES=['高级告警','中级告警','低级告警'];
+const SYS_NAMES=['工作站','能源系统','立体仓库','安防监控','信息网络'];
+const SYS_ICONS={
+ work:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+ energy:'<path d="M13 2 4 13h7l-1 9 9-12h-7l1-8z"/>',
+ store:'<path d="M3 9 12 4l9 5v10l-9 5-9-5V9z"/><path d="M3 9l9 5 9-5M12 14v10"/>',
+ security:'<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5l-8-3z"/>',
+ network:'<circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7v4M12 11 6 17M12 11l6 6"/>',
+ total:'<path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/>'
+};
+const SYS_KEYS=['work','energy','store','security','network','total'];
+const PERIOD_DATA={
+ '今日':{
+  values:[['60 m³',80,'缺 20','low'],['200 m²',50,'超 20','over'],['320 个',100,'超 20','over'],['30 套',45,'缺 15','low'],['8 吨',12,'缺 4','low']],
+  stock:[[5,1],[2,3],[8,0],[1,2],[0,4],[3,1]],
+  trend:{max:10,labels:['00:00','04:00','08:00','12:00','16:00','20:00','24:00'],
+    values:[1.5,2.9,4.9,5.5,4.3,4.1,5.2,6.7,7.2,6.5,6.3,7.4,8.0,8.2,8.0,8.6,8.4,8.7]},
+  types:[3,1,2,3,2],levels:[3,5,3],status:[7,4],systems:[3,2,2,2,2]
+ },
+ '本周':{
+  values:[['52 m³',80,'缺 28','low'],['185 m²',50,'超 15','over'],['410 个',100,'超 30','over'],['26 套',45,'缺 19','low'],['6 吨',12,'缺 6','low']],
+  stock:[[12,4],[6,8],[18,2],[4,5],[1,9],[8,3]],
+  trend:{max:40,labels:['周一','周二','周三','周四','周五','周六','周日'],values:[18,26,14,33,22,12,9]},
+  types:[8,5,7,8,6],levels:[10,14,10],status:[21,13],systems:[9,7,6,6,6]
+ },
+ '本月':{
+  values:[['44 m³',80,'缺 36','low'],['160 m²',50,'超 10','over'],['380 个',100,'超 40','over'],['22 套',45,'缺 23','low'],['5 吨',12,'缺 7','low']],
+  stock:[[28,12],[18,20],[36,6],[12,14],[4,22],[18,9]],
+  trend:{max:100,labels:['1日','5日','10日','15日','20日','25日','30日'],values:[42,58,36,74,52,66,48]},
+  types:[24,15,18,17,12],levels:[26,34,26],status:[52,34],systems:[24,17,15,15,15]
+ },
+ '本年':{
+  values:[['36 m³',80,'缺 44','low'],['140 m²',50,'超 5','over'],['350 个',100,'超 55','over'],['18 套',45,'缺 27','low'],['3 吨',12,'缺 9','low']],
+  stock:[[72,30],[45,52],[88,15],[30,36],[10,55],[45,22]],
+  trend:{max:280,labels:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+    values:[120,162,104,186,138,212,154,232,178,204,150,246]},
+  types:[70,42,51,48,34],levels:[72,96,77],status:[148,97],systems:[68,46,45,43,43]
+ }
+};
+let alarmPeriod='今日',detailRendered=false;
+
+/* 告警信息：安全库存预警清单 / IOT设备告警（筛选 + 分页固定在列表下方） */
+const IOT_ALARMS=[
+ {lv:'高',no:'ALM-260917-042',name:'视觉定位置信度不足',dev:'视觉检测',sys:'ST-MC-08 · WS8-VIS-01',
+  type:'阈值告警',cond:'视觉定位置信度 < 90% 持续 30 秒',src:'系统上报 · 传感器',
+  value:'82%',time:'2026-09-17 14:22:31',status:'活动'},
+ {lv:'高',no:'ALM-260917-043',name:'机械臂 J3 轴力矩超限',dev:'墙板拼装',sys:'ST-MC-08 · 墙板拼装',
+  type:'状态告警',cond:'设备运行状态/上位机报警：机械臂 J3 轴力矩超限停机',src:'系统上报 · 上位机',
+  value:'3.2° 偏差',time:'2026-09-17 13:56:52',status:'活动'},
+ {lv:'中',no:'ALM-260917-041',name:'气源压力波动趋势异常',dev:'压力监测',sys:'ST-MC-08 · WS8-PRS-01',
+  type:'趋势告警',cond:'气源压力 < 0.45MPa 且波动上升',src:'系统上报 · 传感器',
+  value:'0.42 MPa',time:'2026-09-17 13:41:20',status:'活动'},
+ {lv:'一般',no:'WK-260924-001',name:'连接件 C-07 余量低于安全库存',dev:'连接件 C-07',sys:'五金机电仓 · 连接件 C-07',
+  type:'低于安全库存',cond:'当前库存 < 安全库存 300 件',src:'MES 库存预警',
+  value:'240 件',time:'2026-11-24 14:05:22',status:'活动'},
+ {lv:'一般',no:'WK-260924-002',name:'定位工装超出最高库存',dev:'定位工装',sys:'五金机电仓 · 定位工装',
+  type:'超最高库存',cond:'当前库存 > 最高库存 120 件',src:'MES 库存预警',
+  value:'135 件',time:'2026-11-24 11:32:10',status:'已分布'}
+];
+const INFO_SIZE_OPTIONS=[5,10,15,20,50];
+let infoPageSize=5;
+let infoList='stock',infoPage=1,infoFilters={no:'',name:'',cat:''};
+const STOCK_COLS=[14,10,9,15,13,9,9,9,12],IOT_COLS=[7,18,15,27,12,13,8];
+function stockRowHtml(m,v){
+  const low=v[3]==='low';
+  const tip=`${m.n}：物料编号 ${m.id} / 在库 ${v[0]} / 安全库存 ${v[1]} / 缺口 ${v[2]} / 状态 ${low?'低于安全库存':'超储'}`;
+  return `<tr data-tip="${tipEsc(tip)}"><td class="l"><span class="cut" title="${m.id}">${m.id}</span></td>
+    <td>${m.n}</td><td>${m.c}</td><td><span class="cut" title="${m.s}">${m.s}</span></td><td>${m.w}</td>
+    <td>${v[0]}</td><td>${v[1]}</td><td class="${low?'gap-low':'gap-over'}">${v[2]}</td>
+    <td><span class="st-tag ${low?'low':'over'}">${low?'低于安全库存':'超储'}</span></td></tr>`;
+}
+function iotRowHtml(a){
+  const tip=`${a.no}：${a.name} / 设备 ${a.dev} · ${a.sys} / 类型 ${a.type} / 触发条件 ${a.cond} / 实际值 ${a.value} / 发生时间 ${a.time} / 告警状态 ${a.status}`;
+  return `<tr data-tip="${tipEsc(tip)}">
+    <td><span class="lv-badge ${a.lv==='中'||a.lv==='一般'?'mid':''}">${a.lv}</span></td>
+    <td class="l"><span class="main">${a.no}</span><span class="sub">${a.name}</span></td>
+    <td class="l"><span class="main">${a.dev}</span><span class="sub">${a.sys}</span></td>
+    <td class="l"><span class="main">${a.type}</span><span class="sub">${a.cond}</span><span class="sub cy">${a.src}</span></td>
+    <td><b style="color:var(--text)">${a.value}</b></td><td>${a.time}</td>
+    <td><span class="st-tag ${a.status==='活动'?'active':'done'}">${a.status}</span></td></tr>`;
+}
+function infoRows(){
+  const f=infoFilters,has=(s,q)=>!q||String(s).toLowerCase().includes(q);
+  if(infoList==='stock'){
+    const d=PERIOD_DATA[alarmPeriod];
+    return MATS.map((m,i)=>({m,v:d.values[i]})).filter(o=>
+      has(o.m.id,f.no)&&has(o.m.n,f.name)&&has(o.m.c,f.cat));
+  }
+  return IOT_ALARMS.filter(a=>has(a.no,f.no)&&has(a.name,f.name)&&has(a.type,f.cat));
+}
+function renderInfoView(){
+  const rows=infoRows(),pages=Math.max(1,Math.ceil(rows.length/infoPageSize));
+  if(infoPage>pages) infoPage=pages;
+  const stock=infoList==='stock';
+  document.getElementById('infoCols').innerHTML=(stock?STOCK_COLS:IOT_COLS).map(w=>`<col style="width:${w}%">`).join('');
+  document.getElementById('infoHead').innerHTML=(stock
+    ?['物料编号','名称','分类','规格','仓库','在库','安全库存','缺口','状态']
+    :['等级','告警编号 / 名称','设备 / 所属系统','类型 / 触发条件','实际值','发生时间','告警状态']
+  ).map(h=>`<th>${h}</th>`).join('');
+  const view=rows.slice((infoPage-1)*infoPageSize,infoPage*infoPageSize);
+  document.getElementById('infoBody').innerHTML=view.length
+    ? view.map(o=>stock?stockRowHtml(o.m,o.v):iotRowHtml(o)).join('')
+    : `<tr><td colspan="${stock?9:7}" style="height:120px;color:var(--neutral)">暂无匹配数据</td></tr>`;
+  // 分页：共 N 条 · 每页条数下拉 · 页码(含上/下页) · 前往输入
+  let pg=`<span class="pg-total">共 ${rows.length} 条</span>`;
+  pg+=`<select class="pg-size" id="pgSize" aria-label="每页条数">${INFO_SIZE_OPTIONS.map(n=>`<option value="${n}" ${n===infoPageSize?'selected':''}>${n}条/页</option>`).join('')}</select>`;
+  pg+=`<span class="pg-btns">`;
+  pg+=`<button data-page="prev" ${infoPage===1?'disabled':''}>‹</button>`;
+  for(let i=1;i<=pages;i++) pg+=`<button data-page="${i}" class="${i===infoPage?'on':''}">${i}</button>`;
+  pg+=`<button data-page="next" ${infoPage===pages?'disabled':''}>›</button>`;
+  pg+=`</span>`;
+  pg+=`<span class="pg-go">前往 <input type="number" id="pgGo" min="1" max="${pages}" value="${infoPage}"> 页</span>`;
+  document.getElementById('infoPager').innerHTML=pg;
+}
+document.querySelectorAll('.info-tabs button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.info-tabs button').forEach(b=>b.classList.toggle('on',b===btn));
+    infoList=btn.dataset.list;infoPage=1;
+    document.getElementById('alarmChartTip').style.display='none';
+    renderInfoView();
+  });
+});
+document.getElementById('btnQuery').addEventListener('click',()=>{
+  infoFilters={no:document.getElementById('fNo').value.trim().toLowerCase(),
+    name:document.getElementById('fName').value.trim(),
+    cat:document.getElementById('fCat').value.trim()};
+  infoPage=1;renderInfoView();
+});
+document.getElementById('btnReset').addEventListener('click',()=>{
+  ['fNo','fName','fCat'].forEach(id=>{document.getElementById(id).value='';});
+  infoFilters={no:'',name:'',cat:''};infoPage=1;renderInfoView();
+});
+const infoPagerEl=document.getElementById('infoPager');
+infoPagerEl.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-page]');if(!b||b.disabled) return;
+  const pages=Math.max(1,Math.ceil(infoRows().length/infoPageSize));
+  if(b.dataset.page==='prev') infoPage=Math.max(1,infoPage-1);
+  else if(b.dataset.page==='next') infoPage=Math.min(pages,infoPage+1);
+  else infoPage=parseInt(b.dataset.page,10);
+  renderInfoView();
+});
+// 每页条数切换：回到第 1 页重算
+infoPagerEl.addEventListener('change',e=>{
+  if(e.target.id!=='pgSize') return;
+  infoPageSize=parseInt(e.target.value,10)||5; infoPage=1; renderInfoView();
+});
+// 前往指定页：回车或失焦生效，越界自动收敛
+function gotoInputPage(el){
+  const pages=Math.max(1,Math.ceil(infoRows().length/infoPageSize));
+  let v=parseInt(el.value,10); if(!isNaN(v)){ infoPage=Math.max(1,Math.min(pages,v)); renderInfoView(); }
+}
+infoPagerEl.addEventListener('keydown',e=>{
+  if(e.target.id==='pgGo'&&e.key==='Enter') gotoInputPage(e.target);
+});
+infoPagerEl.addEventListener('blur',e=>{
+  if(e.target.id==='pgGo') gotoInputPage(e.target);
+},true);
+
+/* 各库安全库存预警数量 */
+function renderStockWarn(p){
+  const data=PERIOD_DATA[p].stock,W=760,H=210,PL=40,PR=14,PT=26,PB=28;
+  const iw=W-PL-PR,ih=H-PT-PB,gw=iw/6;
+  const peak=Math.max(...data.map(d=>Math.max(d[0],d[1])));
+  const max=Math.max(10,Math.ceil(peak*1.12/5)*5),step=max/5;
+  const g=[];
+  for(let i=0;i<=5;i++){
+    const y=PT+ih*i/5;
+    g.push(`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="${C.line}" stroke-opacity=".28"/>`);
+    g.push(`<text x="${PL-8}" y="${y+4}" fill="${C.neutral}" font-size="12" text-anchor="end">${Math.round(max-i*step)}</text>`);
+  }
+  data.forEach((d,i)=>{
+    const cx=PL+gw*i+gw/2;
+    [[d[0],AB,-15,'低于安全库存'],[d[1],AG,7,'超最高库存']].forEach(([v,color,dx,label])=>{
+      const h=ih*v/max,x=cx+dx-10,y=PT+ih-h;
+      if(v>0){
+        g.push(`<rect x="${x}" y="${y}" width="20" height="${h}" rx="2" fill="${color}" fill-opacity=".92"/>`);
+        g.push(`<text x="${cx+dx}" y="${y-5}" fill="${color}" font-size="12" font-weight="600" text-anchor="middle">${v}</text>`);
+        g.push(`<rect x="${x}" y="${y}" width="20" height="${h}" rx="2" fill="transparent" pointer-events="all" data-tip="${tipEsc(WH_NAMES[i]+'：'+label+' '+v+' 条')}"/>`);
+      }
+    });
+    const tip=`${WH_NAMES[i]}：低于安全库存 ${d[0]} 条 / 超最高库存 ${d[1]} 条`;
+    g.push(`<rect x="${PL+gw*i}" y="${PT}" width="${gw}" height="${ih}" fill="transparent" pointer-events="all" data-tip="${tipEsc(tip)}"/>`);
+    g.push(`<text x="${cx}" y="${H-8}" fill="${C.neutral}" font-size="12" text-anchor="middle">${WH_NAMES[i]}</text>`);
+  });
+  g.push(`<line x1="${PL}" y1="${PT+ih}" x2="${W-PR}" y2="${PT+ih}" stroke="${C.line}" stroke-opacity=".5"/>`);
+  document.getElementById('stockChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g.join('')}</svg>`;
+}
+
+/* 报警趋势 */
+function smoothLine(pts){
+  let d=`M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<pts.length-1;i++){
+    const [x1,y1]=pts[i],[x2,y2]=pts[i+1],mx=((x1+x2)/2).toFixed(1);
+    d+=` C ${mx} ${y1.toFixed(1)}, ${mx} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
+  return d;
+}
+function renderTrend(p){
+  const t=PERIOD_DATA[p].trend,W=760,H=210,PL=48,PR=16,PT=18,PB=30;
+  const iw=W-PL-PR,ih=H-PT-PB,n=t.values.length,base=PT+ih;
+  const pts=t.values.map((v,i)=>[PL+iw*i/(n-1),base-ih*v/t.max]);
+  const path=smoothLine(pts),g=[`<defs><linearGradient id="trFill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="${AB}" stop-opacity=".42"/><stop offset="1" stop-color="${AB}" stop-opacity=".02"/></linearGradient></defs>`];
+  for(let i=0;i<=2;i++){
+    const y=PT+ih*i/2;
+    g.push(`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="${C.line}" stroke-opacity=".3" stroke-dasharray="5 5"/>`);
+    g.push(`<text x="${PL-10}" y="${y+4}" fill="${C.neutral}" font-size="12" text-anchor="end">${t.max-i*t.max/2}</text>`);
+  }
+  g.push(`<text x="${PL+8}" y="${PT+2}" fill="${C.neutral}" font-size="11">单位（次）</text>`);
+  g.push(`<path d="${path} L ${pts[n-1][0].toFixed(1)} ${base} L ${pts[0][0].toFixed(1)} ${base} Z" fill="url(#trFill)"/>`);
+  g.push(`<path d="${path}" fill="none" stroke="${AB}" stroke-width="2.6" style="filter:drop-shadow(0 0 5px rgba(111,220,234,.5))"/>`);
+  g.push(`<circle cx="${pts[n-1][0].toFixed(1)}" cy="${pts[n-1][1].toFixed(1)}" r="3.5" fill="${AG}" stroke="${C.stage}" stroke-width="1.5"/>`);
+  t.labels.forEach((label,i)=>{
+    const x=PL+iw*i/(t.labels.length-1);
+    g.push(`<text x="${x.toFixed(1)}" y="${H-9}" fill="${C.neutral}" font-size="11" text-anchor="middle">${label}</text>`);
+  });
+  pts.forEach((pt,i)=>{
+    const li=Math.round(i/(n-1)*(t.labels.length-1));
+    g.push(`<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="12" fill="transparent" pointer-events="all"
+      data-tip="${tipEsc(t.labels[li]+'：告警 '+t.values[i]+' 次')}"/>`);
+  });
+  g.push(`<line x1="${PL}" y1="${base}" x2="${W-PR}" y2="${base}" stroke="${C.line}" stroke-opacity=".5"/>`);
+  document.getElementById('trendChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g.join('')}</svg>`;
+}
+
+/* 告警类型分布 */
+function renderTypes(p){
+  const data=PERIOD_DATA[p].types,W=640,H=170,PL=82,PR=54,PT=8,PB=24,iw=W-PL-PR;
+  const row=(H-PT-PB)/TYPE_NAMES.length,colors=[AB,AB2,AG,AG2,AG3],g=[];
+  for(let i=0;i<=4;i++){
+    const x=PL+iw*i/4;
+    g.push(`<line x1="${x}" y1="${PT}" x2="${x}" y2="${H-PB}" stroke="${C.line}" stroke-opacity=".25"/>`);
+    g.push(`<text x="${x}" y="${H-7}" fill="${C.neutral}" font-size="11" text-anchor="middle">${Math.round(Math.max(...data)/4*i)}</text>`);
+  }
+  TYPE_NAMES.forEach((name,i)=>{
+    const v=data[i],y=PT+row*i+row/2-7;
+    g.push(`<text x="${PL-10}" y="${y+11}" fill="${C.text}" font-size="13" text-anchor="end">${name}</text>`);
+    g.push(`<rect x="${PL}" y="${y}" width="${iw}" height="14" rx="2" fill="rgba(150,205,220,.10)"/>`);
+    g.push(`<rect x="${PL}" y="${y}" width="${iw*v/Math.max(...data)}" height="14" rx="2" fill="${colors[i]}"/>`);
+    g.push(`<text x="${PL+iw*v/Math.max(...data)+7}" y="${y+12}" fill="${C.text}" font-size="12">${v} 条</text>`);
+    g.push(`<rect x="${PL}" y="${y-3}" width="${iw}" height="20" fill="transparent" pointer-events="all"
+      data-tip="${tipEsc(name+'：'+v+' 条')}"/>`);
+  });
+  document.getElementById('typeChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g.join('')}</svg>`;
+}
+
+/* 告警等级 */
+function renderLevels(p){
+  const data=PERIOD_DATA[p].levels,total=data.reduce((s,v)=>s+v,0);
+  const W=190,H=170,cx=86,cy=85,r=46,sw=14,circ=2*Math.PI*r;
+  let acc=0;const g=[`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(150,205,220,.12)" stroke-width="${sw}"/>`];
+  const colors=[AB,AG,AB2];
+  data.forEach((v,i)=>{
+    const len=circ*v/total;
+    g.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${colors[i]}" stroke-width="${sw}"
+      stroke-dasharray="${(len-3).toFixed(1)} ${(circ-len+3).toFixed(1)}"
+      stroke-dashoffset="${(-acc).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"
+      pointer-events="all" data-tip="${tipEsc(LEVEL_NAMES[i]+'：'+v+' 条 · '+(v/total*100).toFixed(1)+'%')}"/>`);
+    acc+=len;
+  });
+  g.push(`<text x="${cx}" y="${cy-2}" fill="${C.text}" font-size="20" font-weight="700" text-anchor="middle">${total}</text>`);
+  g.push(`<text x="${cx}" y="${cy+17}" fill="${C.neutral}" font-size="11" text-anchor="middle">告警总数</text>`);
+  document.getElementById('levelChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g.join('')}</svg>`;
+  document.getElementById('levelLegend').innerHTML=LEVEL_NAMES.map((n,i)=>
+    `<div data-tip="${tipEsc(n+'：'+data[i]+' 条 · '+(data[i]/total*100).toFixed(1)+'%')}">
+      <i style="background:${colors[i]};color:${colors[i]}"></i>${n}
+      <em>${(data[i]/total*100).toFixed(1)}%</em><b>${data[i]} 条</b></div>`).join('');
+}
+
+/* 告警状态分布 */
+function renderStatus(p){
+  const data=PERIOD_DATA[p].status,total=data[0]+data[1];
+  const rows=[{n:'活动',v:data[0],c:AB},{n:'已分布',v:data[1],c:AG}];
+  document.getElementById('statusList').innerHTML=rows.map(d=>
+    `<div class="status-row" data-tip="${tipEsc(d.n+'：'+d.v+' 条 · '+(d.v/total*100).toFixed(1)+'%')}">
+      <div class="top">${d.n}<b>${d.v}<small>条 · ${(d.v/total*100).toFixed(1)}%</small></b></div>
+      <div class="status-bar"><i style="width:${d.v/total*100}%;background:${d.c};color:${d.c}"></i></div></div>`).join('');
+}
+
+/* 报警系统分布：系统名称用 mock 文案 */
+function renderSystems(p){
+  const data=PERIOD_DATA[p].systems,total=data.reduce((s,v)=>s+v,0);
+  const cells=[...SYS_NAMES.map((n,i)=>({n,v:data[i],icon:SYS_KEYS[i],c:i%2?AG:AB})),
+               {n:'告警合计',v:total,icon:'total',c:AG}];
+  document.getElementById('sysGrid').innerHTML=cells.map(s=>
+    `<div class="sys-cell" style="--sc:${s.c}" data-tip="${tipEsc(s.n+'：'+s.v+' 条')}">
+      <div class="sys-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+        stroke-linecap="round" stroke-linejoin="round">${SYS_ICONS[s.icon]}</svg></div>
+      <div class="sys-txt"><b>${s.n}</b><span>${s.v}</span></div></div>`).join('');
+}
+
+function renderAlarmDetail(p){
+  alarmPeriod=p;
+  renderInfoView();renderStockWarn(p);renderTrend(p);renderTypes(p);renderLevels(p);renderStatus(p);renderSystems(p);
+}
+function openAlarmModal(){
+  alarmModal.classList.add('open');
+  if(!detailRendered){ renderAlarmDetail(alarmPeriod); detailRendered=true; }
+}
+function closeAlarmModal(){ alarmModal.classList.remove('open'); document.getElementById('alarmChartTip').style.display='none'; }
+document.getElementById('alarmViewBtn').addEventListener('click',openAlarmModal);
+document.getElementById('alarmClose').addEventListener('click',closeAlarmModal);
+alarmModal.addEventListener('click',e=>{ if(e.target===alarmModal) closeAlarmModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeAlarmModal(); });
+document.querySelectorAll('.am-tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.am-tab').forEach(b=>b.classList.toggle('active',b===btn));
+    document.getElementById('amInfo').classList.toggle('active',btn.dataset.tab==='info');
+    document.getElementById('amStat').classList.toggle('active',btn.dataset.tab==='stat');
+    document.getElementById('alarmChartTip').style.display='none';
+  });
+});
+document.querySelectorAll('#alarmPeriod button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#alarmPeriod button').forEach(b=>b.classList.toggle('on',b===btn));
+    renderAlarmDetail(btn.dataset.p);
+  });
+});
+
+/* hover 数值标签：参考指挥大屏 .chart-tip，锚定命中元素正上方 */
+const alarmTipEl=document.getElementById('alarmChartTip');
+function formatAlarmTip(raw){
+  let txt=String(raw==null?'':raw).trim();
+  const cm=txt.match(/^([^：:]+)[：:]\s*(.*)$/);
+  if(!cm) return `<div class="ct-row"><span class="ct-v">${tipEsc(txt)}</span></div>`;
+  const rows=cm[2].split(/\s*(?:·|\/)\s*/).map(p=>{
+    const pm=p.trim().match(/^([^：:\d]+?)[：:]\s*(.*)$/);
+    return pm?`<div class="ct-row"><span class="ct-k">${tipEsc(pm[1])}：</span><span class="ct-v">${tipEsc(pm[2])}</span></div>`
+             :`<div class="ct-row"><span class="ct-v">${tipEsc(p.trim())}</span></div>`;
+  }).join('');
+  return `<div class="ct-title">${tipEsc(cm[1])}</div>`+rows;
+}
+document.addEventListener('pointermove',e=>{
+  const target=e.target.closest&&e.target.closest('[data-tip]');
+  if(!target||!alarmModal.classList.contains('open')){ alarmTipEl.style.display='none'; return; }
+  alarmTipEl.innerHTML=formatAlarmTip(target.getAttribute('data-tip'));
+  alarmTipEl.style.display='block';
+  const r=target.getBoundingClientRect(),tw=alarmTipEl.offsetWidth,th=alarmTipEl.offsetHeight;
+  const s=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||1;
+  const gap=Math.max(4,6*s);
+  let x=r.left+r.width/2-tw/2,y=r.top-th-gap;
+  x=Math.max(6,Math.min(x,innerWidth-tw-6));
+  if(y<6) y=r.bottom+gap;
+  alarmTipEl.style.left=x+'px'; alarmTipEl.style.top=y+'px';
+},true);
+document.addEventListener('pointerdown',()=>{ alarmTipEl.style.display='none'; },true);
+
+/* 良品率分析 hover 数值标签：对齐指挥大屏 .chart-tip 的「标题 + 指标行」样式 */
+const qaTipEl=document.getElementById('qaChartTip');
+function formatQaTip(raw){
+  let txt=String(raw==null?'':raw).trim(), title='', body=txt;
+  const cm=txt.match(/^【([^】]+)】\s*(.*)$/);   /* 时间标签含冒号，用【】分隔标题避免误切 */
+  if(cm){ title=cm[1].trim(); body=cm[2].trim(); }
+  const parts=body.indexOf('·')>-1 ? body.split(/\s*·\s*/)
+            : body.indexOf('/')>-1 ? body.split(/\s*\/\s*/) : [body];
+  const rows=parts.map(p=>{
+    p=p.trim(); if(!p) return '';
+    const pm=p.match(/^([^：:\d]+?)[：:]\s*(.*)$/);
+    if(pm) return `<div class="ct-row"><span class="ct-k">${tipEsc(pm[1].trim())}：</span><span class="ct-v">${tipEsc(pm[2].trim())}</span></div>`;
+    const sm=p.match(/^(\D+?)\s+([\d].*)$/);
+    if(sm) return `<div class="ct-row"><span class="ct-k">${tipEsc(sm[1].trim())}：</span><span class="ct-v">${tipEsc(sm[2].trim())}</span></div>`;
+    return `<div class="ct-row"><span class="ct-v">${tipEsc(p)}</span></div>`;
+  }).filter(Boolean).join('');
+  return (title?`<div class="ct-title">${tipEsc(title)}${rows?'：':''}</div>`:'')+rows;
+}
+document.addEventListener('pointermove',e=>{
+  const target=e.target.closest&&e.target.closest('#chart [data-tip]');
+  if(!target||alarmModal.classList.contains('open')){ qaTipEl.style.display='none'; return; }
+  qaTipEl.innerHTML=formatQaTip(target.getAttribute('data-tip'));
+  qaTipEl.style.display='block';
+  const r=target.getBoundingClientRect(),tw=qaTipEl.offsetWidth,th=qaTipEl.offsetHeight;
+  const s=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||1;
+  const gap=Math.max(4,6*s);
+  let x=r.left+r.width/2-tw/2,y=r.top-th-gap;
+  x=Math.max(6,Math.min(x,innerWidth-tw-6));
+  if(y<6) y=r.bottom+gap;
+  qaTipEl.style.left=x+'px'; qaTipEl.style.top=y+'px';
+},true);
+document.addEventListener('pointerdown',()=>{ qaTipEl.style.display='none'; },true);
+
+/* ================= 良品率分析：计划/实际产出（柱状）+ 良品率（曲线），双纵轴，周期联动 ================= */
+/* 今日=每 2 小时 / 本周=每日 / 本月=每日 / 本年=每月；良品率：本工序质量口径 */
+const Q_DATA={
+ '今日':{
+  labels:['00:00','02:00','04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'],
+  plan:[0,0,0,1,2,2,3,2,2,1,1,0], act:[0,0,0,1,2,1,3,2,1,1,1,0],
+  rate:[95.2,96.0,94.6,97.1,98.0,96.4,95.8,97.2,96.1,98.1,95.4,96.6]},
+ '本周':{
+  labels:['周一','周二','周三','周四','周五','周六','周日'],
+  plan:[19,18,20,18,19,15,10], act:[18,18,19,17,18,13,9],
+  rate:[96.5,97.2,95.8,96.9,97.5,95.2,96.8]},
+ '本月':{
+  labels:Array.from({length:30},(_,i)=>String(i+1).padStart(2,'0')),
+  plan:[3,2,3,3,2,3,2,3,3,2,3,3,2,3,3,2,3,2,3,3,2,3,3,2,3,2,3,3,2,3],
+  act:[3,2,3,3,2,2,2,3,3,2,3,3,1,3,3,2,3,2,3,2,2,3,3,2,3,2,3,2,2,3],
+  rate:[96.2,97.4,95.8,98.1,96.6,94.3,97.2,96.1,98.0,96.5,
+        96.9,97.6,93.8,98.2,96.4,97.8,96.1,97.2,98.1,97.0,
+        95.6,96.7,98.0,94.9,98.0,96.4,97.5,96.1,96.9,98.2]},
+ '本年':{
+  labels:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+  plan:[72,75,70,78,80,76,74,79,77,75,73,81], act:[70,74,68,77,79,74,72,78,76,73,71,79],
+  rate:[96.8,97.1,95.6,97.5,98.0,96.3,95.9,97.4,96.6,97.8,96.2,97.6]},
+};
+function renderChart(p){
+  const d=Q_DATA[p]||Q_DATA['本月'];
+  const labels=d.labels, plan=d.plan, act=d.act, rate=d.rate, N=labels.length;
+  /* viewBox 比例需接近左列实际容器，避免文字被横向压扁；字号相应放大 */
+  const W=460,H=280,PL=42,PR=40,PT=30,PB=30;
   const iw=W-PL-PR, ih=H-PT-PB;
-  const maxV=Math.max(...plan)+1;
+  const maxV=Math.max(...plan,1)+1;
   const minR=90, maxR=100;
-  const bw=iw/DAYS;
+  const bw=iw/N;
+  const tick=Math.max(1,Math.ceil(N/7));   /* 横轴标签抽样步长 */
   const g=[];
   g.push(`<defs>
    <linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.chart2}" stop-opacity=".95"/><stop offset="1" stop-color="${C.chart2}" stop-opacity=".28"/></linearGradient>
    <linearGradient id="ab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.chart1}" stop-opacity="1"/><stop offset="1" stop-color="${C.chart1}" stop-opacity=".3"/></linearGradient>
-   <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.chart1}" stop-opacity=".28"/><stop offset="1" stop-color="${C.chart1}" stop-opacity="0"/></linearGradient>
   </defs>`);
-  // 网格 + Y 轴
+  /* 轴标题 */
+  g.push(`<text x="${PL}" y="${PT-12}" fill="${C.neutral}" font-size="11">数量/片</text>`);
+  g.push(`<text x="${W-PR}" y="${PT-12}" fill="${C.success}" font-size="11" text-anchor="end">良品率/%</text>`);
   for(let i=0;i<=4;i++){
     const y=PT+ih*i/4;
     const v=Math.round(maxV*(1-i/4));
     g.push(`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="${C.line}" stroke-opacity=".22" stroke-dasharray="4 5"/>`);
-    g.push(`<text x="${PL-8}" y="${y+4}" fill="${C.neutral}" font-size="12" text-anchor="end">${v}</text>`);
+    g.push(`<text x="${PL-7}" y="${y+5}" fill="${C.neutral}" font-size="11" text-anchor="end">${v}</text>`);
     const rv=Math.round((maxR-(maxR-minR)*i/4)*10)/10;
-    g.push(`<text x="${W-PR+8}" y="${y+4}" fill="${C.success}" font-size="12">${rv}%</text>`);
+    g.push(`<text x="${W-PR+7}" y="${y+5}" fill="${C.success}" font-size="11">${rv}</text>`);
   }
-  // 柱
   plan.forEach((v,i)=>{
     const x=PL+i*bw;
     const h=ih*v/maxV, y=PT+ih-h;
-    const aw=bw*0.34, pw=bw*0.34;
-    g.push(`<rect x="${x+bw*0.10}" y="${y}" width="${pw}" height="${h}" rx="1.5" fill="url(#pb)"/>`);
+    g.push(`<rect x="${(x+bw*0.08).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.36).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="url(#pb)"/>`);
   });
   act.forEach((v,i)=>{
     const x=PL+i*bw;
     const h=ih*v/maxV, y=PT+ih-h;
-    const aw=bw*0.34;
-    g.push(`<rect x="${x+bw*0.52}" y="${y}" width="${aw}" height="${h}" rx="1.5" fill="url(#ab)"/>`);
+    g.push(`<rect x="${(x+bw*0.54).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.36).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="url(#ab)"/>`);
   });
-  // 良品率折线
-  const pts=rate.map((v,i)=>`${(PL+i*bw+bw*0.69).toFixed(1)},${(PT+ih-ih*(v-minR)/(maxR-minR)).toFixed(1)}`).join(' ');
-  g.push(`<polyline points="${pts}" fill="none" stroke="${C.success}" stroke-width="2.4"/>`);
+  const pts=rate.map((v,i)=>`${(PL+i*bw+bw*0.71).toFixed(1)},${(PT+ih-ih*(v-minR)/(maxR-minR)).toFixed(1)}`).join(' ');
+  g.push(`<polyline points="${pts}" fill="none" stroke="${C.success}" stroke-width="2.6"/>`);
   rate.forEach((v,i)=>{
-    const cx=(PL+i*bw+bw*0.69).toFixed(1), cy=(PT+ih-ih*(v-minR)/(maxR-minR)).toFixed(1);
+    const cx=(PL+i*bw+bw*0.71).toFixed(1), cy=(PT+ih-ih*(v-minR)/(maxR-minR)).toFixed(1);
     g.push(`<circle cx="${cx}" cy="${cy}" r="3" fill="${C.stage}" stroke="${C.success}" stroke-width="1.8"/>`);
   });
-  // X 轴
-  for(let i=0;i<DAYS;i++){
-    if(i%3===0||i===DAYS-1){
-      g.push(`<text x="${(PL+i*bw+bw/2).toFixed(1)}" y="${H-10}" fill="${C.neutral}" font-size="11" text-anchor="middle">${i+1}</text>`);
-    }
-  }
   g.push(`<line x1="${PL}" y1="${PT+ih}" x2="${W-PR}" y2="${PT+ih}" stroke="${C.line}" stroke-opacity=".45"/>`);
-  g.push(`<text x="${PL}" y="${H-10}" fill="${C.neutral}" font-size="11">日</text>`);
-  g.push(`<text x="${W-PR}" y="${H-10}" fill="${C.neutral}" font-size="11" text-anchor="end">10 月</text>`);
+  /* 横轴标签：按步长均匀抽样，避免拥挤 */
+  labels.forEach((lb,i)=>{
+    if(i%tick===0){
+      g.push(`<text x="${(PL+i*bw+bw/2).toFixed(1)}" y="${H-9}" fill="${C.neutral}" font-size="11" text-anchor="middle">${lb}</text>`);
+    }
+  });
+  /* hover 热区：按时间列覆盖整段高度，一次显示计划/实际/良品率三项数值 */
+  labels.forEach((lb,i)=>{
+    const tip=`【${lb}】计划产出 ${plan[i]} 片 · 实际产出 ${act[i]} 片 · 良品率 ${rate[i]}%`;
+    g.push(`<rect x="${(PL+i*bw).toFixed(1)}" y="${PT}" width="${bw.toFixed(1)}" height="${ih}" fill="transparent" pointer-events="all" data-tip="${tipEsc(tip)}"/>`);
+  });
   document.getElementById('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g.join('')}</svg>`;
+  const qaTip=document.getElementById('qaChartTip'); if(qaTip) qaTip.style.display='none';
+  /* KPI 随周期联动：计划/实际为区间合计，良品率按实际产出加权 */
+  const tp=plan.reduce((a,b)=>a+b,0), ta=act.reduce((a,b)=>a+b,0);
+  const good=act.reduce((sum,v,i)=>sum+v*(rate[i]/100),0);
+  const setK=(id,val,unit)=>{const e=document.getElementById(id);if(e)e.innerHTML=val+'<small>'+unit+'</small>';};
+  setK('kPlan',tp,'片'); setK('kAct',ta,'片'); setK('kRate',ta?(good/ta*100).toFixed(2):'--','%');
 }
-renderChart();
-const tp=plan.reduce((a,b)=>a+b,0), ta=act.reduce((a,b)=>a+b,0);
-const good=act.reduce((s,v,i)=>s+v*(rate[i]/100),0);
-kPlan.innerHTML=tp.toLocaleString()+'<small>块</small>';
-kAct.innerHTML=ta.toLocaleString()+'<small>块</small>';
-kRate.innerHTML=(good/ta*100).toFixed(2)+'<small>%</small>';
+renderChart('今日');
+
+/* 时间维度切换：驱动良品率分析 */
+let qaPeriod='今日';
+document.querySelectorAll('#qaPeriod button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#qaPeriod button').forEach(b=>b.classList.toggle('on',b===btn));
+    qaPeriod=btn.dataset.p;
+    renderChart(qaPeriod);
+  });
+});
 </script>
 
 
