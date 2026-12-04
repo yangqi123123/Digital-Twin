@@ -2267,11 +2267,11 @@
       {ic:'qaoverall',v:'99.1',dec:1,u:'%',l:'成品合格率'},
       {ic:'qabad',v:'68',u:'件',l:'不良品数量'},
       {ic:'qarecheck',v:'42',u:'件',l:'待复检产品'},
-      {ic:'qaloss',wide:true,html:`<span data-count="1.2" data-dec="1">0</span><small>%</small> <span style="color:var(--text-tertiary)">/</span> <span data-count="0.8" data-dec="1">0</span><small>%</small>`,l:'良品率'}
+      {ic:'qaloss',wide:true,v:'1.2',dec:1,u:'%',l:'良品率'}
     ];
     return `<div class="km-grid">${items.map((it,i)=>`
       <div class="lc-item fade-up${it.wide?' km-wide':''}" style="animation-delay:${i*45}ms;--accent:${[CY,GR,BL,'#2E9C74','#7FA8BF'][i]}"
-        data-tip="${tipEsc(it.l+'：'+(it.v!=null?it.v+(it.u||''):'成品1.2% / 物料0.8%'))}">
+        data-tip="${tipEsc(it.l+'：'+(it.v!=null?it.v+(it.u||''):''))}">
         <div class="lc-icon">${lcIcon(it.ic)}</div>
         <div class="lc-data">
           <div class="lc-v">${it.html||`<span data-count="${it.v}" data-dec="${it.dec||0}">0</span><small>${it.u}</small>`}</div>
