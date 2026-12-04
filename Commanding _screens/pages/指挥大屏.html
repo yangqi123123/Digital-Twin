@@ -345,21 +345,21 @@
   .mc .mc-v small{font-size:11px;color:var(--text-secondary);font-weight:400;margin-left:2px;}
   .mc .mc-l{font-size:11px;color:var(--text-secondary);margin-top:1px;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;}
-  /* 工厂产能：发光立方体（日产能）+ 右侧三行指标 */
-  .cap-body{display:flex;align-items:center;gap:8px;flex:1;min-height:0;}
-  .cap-hero{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-  .cap-hero .ch-num{font-size:18px;font-weight:700;color:#fff;line-height:1;font-variant-numeric:tabular-nums;}
-  .cap-hero .ch-cube{width:78px;height:62px;display:block;}
-  .cap-hero .ch-label{font-size:11px;color:#dce8f5;white-space:nowrap;line-height:1.2;}
-  .cap-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;justify-content:center;}
-  .cap-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px;}
-  .cap-row .cr-l{font-size:11px;color:#dce8f5;white-space:nowrap;}
-  .cap-row .cr-v{font-size:16px;font-weight:700;color:#fff;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;}
-  .cap-row .cr-v small{font-size:10px;color:#8aa6c0;font-weight:400;margin-left:2px;}
-  .cap-row.util .cr-v{color:var(--brand-cyan);}
-  .cap-util-bar{height:6px;border-radius:3px;background:rgba(9,38,64,.6);overflow:hidden;margin-top:1px;}
-  .cap-util-bar i{display:block;height:100%;width:86.4%;border-radius:3px;
-    background:linear-gradient(90deg,#1e88c7,var(--brand-cyan));box-shadow:0 0 8px var(--glow-primary);}
+  /* 工厂产能：左侧日产能独立 + 右侧（上：月/总产能，下：产能利用率柱状图） */
+  .capboard{flex:1;min-height:0;display:flex;flex-direction:row;gap:6px;}
+  .cb-hero{flex:0 0 27%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;
+    border-right:1px solid rgba(111,220,234,.18);}
+  .cb-hero .cb-num{font-size:22px;font-weight:700;color:#fff;line-height:1;font-variant-numeric:tabular-nums;}
+  .cb-hero .cb-cube{width:44px;height:34px;display:block;margin:2px 0;}
+  .cb-hero .cb-label{font-size:10px;color:#dce8f5;white-space:nowrap;line-height:1.1;}
+  .cap-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .capboard-top{flex:0 0 38px;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center;}
+  .cb-metric{display:flex;flex-direction:column;align-items:center;min-width:0;justify-content:center;}
+  .cb-metric .cb-mv{font-size:15px;font-weight:700;color:#fff;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .cb-metric .cb-mv small{font-size:9px;color:#8aa6c0;font-weight:400;margin-left:1px;}
+  .cb-metric .cb-ml{font-size:9px;color:#dce8f5;margin-top:2px;white-space:nowrap;}
+  .capboard-chart{flex:1;min-height:0;}
+  .capboard-chart svg{width:100%;height:100%;display:block;}
   /* 订单概况：六边形 + 斜纹对比条 */
   .ord-body{display:flex;align-items:center;gap:10px;flex:1;min-height:0;}
   .hex-wrap{flex:0 0 84px;height:96px;position:relative;}
@@ -419,8 +419,10 @@
     font-variant-numeric:tabular-nums;letter-spacing:.2px;}
   .lc-l{font-size:10px;line-height:1.2;color:var(--text-primary);margin-top:1px;letter-spacing:.3px;}
 
-  /* 智慧物流：三指标卡 + 配送状态分段条（替代原曲线） */
+  /* 智慧物流：三指标卡 + 配送及时率/计划执行率双柱状图 */
   .lg-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;}
+  .lg-chart{flex:1;min-height:0;display:flex;padding-top:2px;}
+  .lg-chart svg{width:100%;height:100%;display:block;}
   .lg-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:0 0 auto;}
   .lg-kpi{min-width:0;padding:5px 7px;border:1px solid var(--border-card-inner);
     border-left:3px solid var(--accent,var(--brand-blue));border-radius:2px;background:rgba(9,38,64,.3);}
@@ -456,16 +458,35 @@
   .ld-di{flex:1;min-height:0;display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--text-secondary);
     border-bottom:1px dashed rgba(150,205,220,.12);}
   .ld-di b{font-size:11px;color:var(--text-primary);font-variant-numeric:tabular-nums;}
-  /* 物流明细四指标：两列两排铺满（参考绿色低碳图标形式） */
-  .ld-logi-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:6px;align-items:stretch;}
-  .ld-logi{display:flex;align-items:center;gap:8px;padding:6px 12px;min-width:0;border:1px solid var(--border-card-inner);
-    border-radius:3px;background:var(--gradient-card);}
-  .ld-logi .li-ic{width:34px;height:34px;flex:0 0 34px;filter:drop-shadow(0 2px 3px rgba(3,20,38,.5));}
-  .ld-logi .li-ic svg{width:100%;height:100%;display:block;}
-  .ld-logi .li-d{min-width:0;}
-  .ld-logi .li-v{font-size:16px;line-height:1.1;font-weight:700;color:var(--accent,var(--brand-cyan));font-variant-numeric:tabular-nums;white-space:nowrap;}
-  .ld-logi .li-v small{font-size:10px;font-weight:400;color:var(--text-secondary);margin-left:2px;}
-  .ld-logi .li-l{font-size:10px;color:var(--text-secondary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* 发货进度：环形整体进度 + 重量VS体积 + 各项目进度整合 */
+  .sp-wrap{height:100%;display:flex;flex-direction:column;gap:4px;min-height:0;}
+  .sp-top{flex:0 0 52px;display:flex;gap:8px;align-items:center;border:1px solid var(--border-card-inner);border-radius:3px;background:rgba(13,53,87,.35);padding:2px 8px;}
+  .sp-ring{flex:0 0 50px;height:50px;display:flex;align-items:center;justify-content:center;}
+  .sp-ring svg{width:52px;height:52px;}
+  .sp-metrics{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .sp-mhead{font-size:9px;color:var(--text-secondary);letter-spacing:.3px;}
+  .sp-mrow{display:flex;align-items:center;gap:5px;height:17px;}
+  .sp-mlab{font-size:9px;color:var(--text-secondary);width:38px;flex:0 0 38px;}
+  .sp-mval{font-size:11px;font-weight:700;color:var(--brand-cyan);font-variant-numeric:tabular-nums;width:68px;flex:0 0 68px;}
+  .sp-mval small{font-size:9px;font-weight:400;color:var(--text-secondary);}
+  .sp-mbar{flex:1;height:6px;background:var(--chart-track);border-radius:2px;overflow:hidden;}
+  .sp-mbar i{display:block;height:100%;border-radius:2px;}
+  .sp-list{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+  .sp-lhead,.sp-lrow{display:grid;grid-template-columns:minmax(0,1.5fr) 36px minmax(0,.9fr) 34px 84px;align-items:center;gap:4px;padding:0 3px;}
+  .sp-lhead{flex:0 0 13px;font-size:9px;color:var(--text-tertiary);border-bottom:1px solid var(--border-soft);}
+  .sp-viewport{flex:1;min-height:0;overflow:hidden;position:relative;}
+  .sp-viewport::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(180deg,transparent,rgba(8,26,44,.92));pointer-events:none;}
+  .sp-track{animation:spRoll 14s linear infinite;}
+  .sp-viewport:hover .sp-track{animation-play-state:paused;}
+  @keyframes spRoll{from{transform:translateY(0)}to{transform:translateY(-144px)}}
+  .sp-lrow{height:18px;flex:0 0 18px;font-size:10px;line-height:1;color:var(--text-primary);border-bottom:1px solid rgba(150,205,220,.07);}
+  .sp-lrow:hover{background:rgba(111,220,234,.06);}
+  .sp-name{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sp-ratio{font-size:9px;font-variant-numeric:tabular-nums;color:var(--text-secondary);text-align:center;}
+  .sp-bar{height:6px;background:var(--chart-track);border-radius:2px;overflow:hidden;}
+  .sp-bar i{display:block;height:100%;border-radius:2px;}
+  .sp-pct{font-size:9px;text-align:right;font-variant-numeric:tabular-nums;color:var(--brand-cyan);font-weight:600;}
+  .sp-wv{text-align:right;font-size:8px;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;}
 
   /* 质量管控详情专用 */
   /* 待复检分析：物料分类 × 状态数量矩阵 */
@@ -1809,27 +1830,90 @@
       </div>`).join('')}</div>`;
   }
 
-  /* ---- 智慧物流：三指标 + 配送状态分段条（无曲线） ---- */
+  /* ---- 工厂产能：上排三指标 + 产能利用率柱状图（1-6月） ---- */
+  function capacityBody(){
+    const util=[86.4,88.2,85.6,90.4,89.1,92.6];
+    const w=520,h=176,L=34,R=6,T=24,B=20,plotW=w-L-R,plotH=h-T-B;
+    const yOf=v=>T+plotH-(v-70)/30*plotH;
+    const step=plotW/6, bw=Math.max(8,step*0.34);
+    let s=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
+    s+=`<rect x="${L}" y="4" width="8" height="8" fill="${CY}"/><text x="${L+11}" y="12" fill="#BFD4E2" font-size="9">产能利用率</text>`;
+    [70,80,90,100].forEach(v=>{
+      const yy=yOf(v);
+      s+=`<line x1="${L}" y1="${yy.toFixed(1)}" x2="${w-R}" y2="${yy.toFixed(1)}" stroke="rgba(150,205,220,.13)" stroke-dasharray="3 3"/>`;
+      s+=`<text x="${L-4}" y="${(yy+3).toFixed(1)}" fill="#7FA8BF" font-size="8" text-anchor="end">${v}%</text>`;
+    });
+    util.forEach((v,i)=>{
+      const cx=L+i*step+step/2, y=yOf(v);
+      s+=`<rect class="bar-anim" x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(T+plotH-y).toFixed(1)}" rx="1" fill="${CY}" style="animation-delay:${i*45}ms" data-tip="${tipEsc((i+1)+'月 · 产能利用率：'+v+'%')}"/>`;
+      s+=`<text x="${cx.toFixed(1)}" y="${h-5}" fill="#7FA8BF" font-size="8" text-anchor="middle">${i+1}月</text>`;
+    });
+    s+=`</svg>`;
+    return `<div class="capboard">
+      <div class="cb-hero">
+        <div class="cb-num"><span data-count="620">0</span></div>
+        <svg class="cb-cube" viewBox="0 0 120 96" aria-label="日产能立方体" role="img">
+          <defs>
+            <linearGradient id="cubeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fbfe8"/><stop offset="1" stop-color="#1a6aa8"/></linearGradient>
+            <linearGradient id="cubeL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b6ea8"/><stop offset="1" stop-color="#0c3f6e"/></linearGradient>
+            <linearGradient id="cubeR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123f6c"/><stop offset="1" stop-color="#082b50"/></linearGradient>
+            <radialGradient id="cubeCore" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#eafcff"/><stop offset="45%" stop-color="#7fe6f5"/><stop offset="1" stop-color="#2aa7d8"/></radialGradient>
+            <linearGradient id="cubeRing" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2aa7d8" stop-opacity="0"/><stop offset="50%" stop-color="#6fdcea" stop-opacity=".9"/><stop offset="1" stop-color="#2aa7d8" stop-opacity="0"/></linearGradient>
+            <linearGradient id="cubeBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8feaf5" stop-opacity="0"/><stop offset="55%" stop-color="#6fdcea" stop-opacity=".28"/><stop offset="100%" stop-color="#bff6ff" stop-opacity=".72"/></linearGradient>
+          </defs>
+          <polygon points="52,62 68,62 74,2 46,2" fill="url(#cubeBeam)"/>
+          <polygon points="57,62 63,62 66,6 54,6" fill="url(#cubeBeam)" opacity=".7"/>
+          <ellipse cx="60" cy="82" rx="46" ry="10" fill="none" stroke="url(#cubeRing)" stroke-width="1.4"/>
+          <ellipse cx="60" cy="82" rx="34" ry="7" fill="none" stroke="url(#cubeRing)" stroke-width="1" opacity=".5"/>
+          <polygon points="60,44 100,62 60,80 20,62" fill="url(#cubeTop)" stroke="#6fdcea" stroke-width=".8"/>
+          <polygon points="20,62 60,80 60,92 20,74" fill="url(#cubeL)" stroke="#3f97cc" stroke-width=".5"/>
+          <polygon points="60,80 100,62 100,74 60,92" fill="url(#cubeR)" stroke="#3f97cc" stroke-width=".5"/>
+          <polygon points="60,53 74,62 60,71 46,62" fill="url(#cubeCore)"/>
+        </svg>
+        <div class="cb-label">日产能(件)</div>
+      </div>
+      <div class="cap-right">
+        <div class="capboard-top">
+          <div class="cb-metric"><div class="cb-mv"><span data-count="12860" data-fmt="comma">0</span><small>m³</small></div><div class="cb-ml">月产能</div></div>
+          <div class="cb-metric"><div class="cb-mv"><span data-count="150100" data-fmt="comma">0</span><small>m³</small></div><div class="cb-ml">总产能</div></div>
+        </div>
+        <div class="capboard-chart">${s}</div>
+      </div>
+    </div>`;
+  }
+
+  /* ---- 智慧物流：三指标 + 配送及时率/计划执行率双柱状图 ---- */
   function logisticsBody(){
+    /* 12月配送及时率与计划执行率，Y轴 70%~100% */
+    const ontime=[86,88,85,90,89,91,87,92,90,93,91,96.4];
+    const exec  =[82,85,84,87,86,89,85,90,88,91,89,92.8];
+    const w=520,h=176,L=34,R=6,T=24,B=20,plotW=w-L-R,plotH=h-T-B;
+    const yOf=v=>T+plotH-(v-70)/30*plotH;
+    const step=plotW/12, bw=Math.max(5,step*0.3);
+    let s=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
+    s+=`<rect x="${L}" y="4" width="8" height="8" fill="${CY}"/><text x="${L+11}" y="12" fill="#BFD4E2" font-size="9">配送及时率</text>`;
+    s+=`<rect x="${L+92}" y="4" width="8" height="8" fill="${GR}"/><text x="${L+103}" y="12" fill="#BFD4E2" font-size="9">计划执行率</text>`;
+    [70,80,90,100].forEach(v=>{
+      const yy=yOf(v);
+      s+=`<line x1="${L}" y1="${yy.toFixed(1)}" x2="${w-R}" y2="${yy.toFixed(1)}" stroke="rgba(150,205,220,.13)" stroke-dasharray="3 3"/>`;
+      s+=`<text x="${L-4}" y="${(yy+3).toFixed(1)}" fill="#7FA8BF" font-size="8" text-anchor="end">${v}%</text>`;
+    });
+    MONTHS.forEach((m,i)=>{
+      const cx=L+i*step+step/2;
+      const x1=cx-bw-1.5, x2=cx+1.5;
+      const y1=yOf(ontime[i]), y2=yOf(exec[i]);
+      s+=`<rect class="bar-anim" x="${x1.toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${(T+plotH-y1).toFixed(1)}" fill="${CY}" style="animation-delay:${i*35}ms" data-tip="${tipEsc(m+' · 配送及时率：'+ontime[i]+'%')}"/>`;
+      s+=`<rect class="bar-anim" x="${x2.toFixed(1)}" y="${y2.toFixed(1)}" width="${bw.toFixed(1)}" height="${(T+plotH-y2).toFixed(1)}" fill="${GR}" style="animation-delay:${i*35+60}ms" data-tip="${tipEsc(m+' · 计划执行率：'+exec[i]+'%')}"/>`;
+      s+=`<text x="${cx.toFixed(1)}" y="${h-5}" fill="#7FA8BF" font-size="8" text-anchor="middle">${m}</text>`;
+    });
+    s+=`</svg>`;
     return `<div class="lg-body">
       <div class="lg-kpis">
-        <div class="lg-kpi" data-tip="在途：36 单"><div class="lgv"><span data-count="36">0</span><small>单</small></div><div class="lgl">在途</div></div>
+        <div class="lg-kpi" data-tip="计划发数量：1,796 单"><div class="lgv"><span data-count="1796" data-fmt="comma">0</span><small>单</small></div><div class="lgl">计划发数量</div></div>
+        <div class="lg-kpi" data-tip="已发数量：1,756 单"><div class="lgv"><span data-count="1756" data-fmt="comma">0</span><small>单</small></div><div class="lgl">已发数量</div></div>
         <div class="lg-kpi" data-tip="配送及时率：96.4%"><div class="lgv"><span data-count="96.4" data-dec="1">0</span><small>%</small></div><div class="lgl">配送及时率</div></div>
-        <div class="lg-kpi" data-tip="平均配送公里：42.6 km"><div class="lgv"><span data-count="42.6" data-dec="1">0</span><small>km</small></div><div class="lgl">平均配送公里</div></div>
       </div>
-      <div class="lg-flow">
-        <div class="lg-flowhead"><span>配送计划执行率</span><b><span data-count="92.8" data-dec="1">0</span>%</b></div>
-        <div class="lg-bar">
-          <i data-w="93.9" style="background:linear-gradient(90deg,${BL},${CY})" data-tip="已配送：1,756 单"></i>
-          <i data-w="1.9" style="background:${BL}" data-tip="在途：36 单"></i>
-          <i data-w="0.2" style="background:${RD}" data-tip="逾期：4 单"></i>
-        </div>
-        <div class="lg-legend">
-          <span><i style="background:${CY}"></i>已配送 1,756</span>
-          <span><i style="background:${BL}"></i>在途 36</span>
-          <span><i style="background:${RD}"></i>逾期 4</span>
-        </div>
-      </div>
+      <div class="lg-chart">${s}</div>
     </div>`;
   }
 
@@ -1933,29 +2017,36 @@
     });
     return s+`</svg>`;
   }
-  /* 4 库位齐套执行：围绕库位占用/齐套下钻，标题改为"库位齐套执行" */
+  /* 4 发货状态VS物流进度：左侧发货单状态分布，右侧物流追踪签收进度 */
   function lgStorageKit(){
-    const zones=[
-      ['原料库区','占用 428','可用 96'],['半成品库','占用 312','可用 78'],
-      ['成品库区','占用 386','可用 64'],['冷链库区','占用 204','可用 82'],
-      ['呆滞库区','占用 88','可用 46'],['外协库区','占用 130','可用 36']
+    /* 发货单列表：待质检3 / 待出库1 / 待签收5 / 已签收1（共10单，已发运6单） */
+    const ship=[
+      ['待质检','3 单','30.0%',OR],
+      ['待出库','1 单','10.0%',BL],
+      ['待签收','5 单','50.0%',CY],
+      ['已签收','1 单','10.0%',GR],
+      ['发货单合计','10 单','已发运 6 单',CY]
     ];
-    const kits=[
-      ['齐套工单','已齐套 1,024'],['欠料工单','欠料 96'],
-      ['待齐套','待齐套 132'],['缺料品类','缺料 24 类'],
-      ['齐套准确率','98.2%'],['齐套及时率','94.6%']
+    /* 物流追踪：待签收5 / 已签收3（共8单，签收率37.5%） */
+    const logi=[
+      ['待签收','5 单','62.5%',CY],
+      ['已签收','3 单','37.5%',GR],
+      ['在途运输','8 单','100%',BL],
+      ['签收完成','3 单','37.5%',GR],
+      ['发运单合计','8 单','已签 3 单',CY]
     ];
+    const col=(title,rows)=>`<div class="ld-dcol">
+      <div class="ld-di" style="flex:0 0 auto;font-size:9.5px;font-weight:600;color:#BFD4E2;border-bottom:1px solid var(--border-soft);padding-bottom:3px"><span>${title}</span></div>
+      ${rows.map(z=>`<div class="ld-di"><span><i style="display:inline-block;width:6px;height:6px;border-radius:1px;background:${z[3]};margin-right:5px"></i>${z[0]}</span><b>${z[1]} · ${z[2]}</b></div>`).join('')}
+    </div>`;
     return `<div class="ld-drill">
       <div class="ld-drill-top">
-        <div class="ld-dm" style="--accent:${CY}"><div class="dm-h"><span>库位占用率</span><b>74.6<small style="font-size:10px">%</small></b></div>
-          <div class="lg-bar" style="margin-top:5px"><i data-w="74.6" style="background:linear-gradient(90deg,${CY},${GR})"></i></div></div>
-        <div class="ld-dm" style="--accent:${GR}"><div class="dm-h"><span>齐套工单率</span><b>88.5<small style="font-size:10px">%</small></b></div>
-          <div class="lg-bar" style="margin-top:5px"><i data-w="88.5" style="background:linear-gradient(90deg,${GR},${CY})"></i></div></div>
+        <div class="ld-dm" style="--accent:${CY}"><div class="dm-h"><span>发货完成率</span><b>60.0<small style="font-size:10px">%</small></b></div>
+          <div class="lg-bar" style="margin-top:5px"><i data-w="60" style="background:linear-gradient(90deg,${CY},${GR})"></i></div></div>
+        <div class="ld-dm" style="--accent:${GR}"><div class="dm-h"><span>物流签收率</span><b>37.5<small style="font-size:10px">%</small></b></div>
+          <div class="lg-bar" style="margin-top:5px"><i data-w="37.5" style="background:linear-gradient(90deg,${GR},${CY})"></i></div></div>
       </div>
-      <div class="ld-drill-list">
-        <div class="ld-dcol">${zones.map((z,i)=>`<div class="ld-di"><span><i style="display:inline-block;width:6px;height:6px;border-radius:1px;background:${CY};margin-right:5px"></i>${z[0]} · ${z[1]}</span><b>${z[2]}</b></div>`).join('')}</div>
-        <div class="ld-dcol">${kits.map((k,i)=>`<div class="ld-di"><span><i style="display:inline-block;width:6px;height:6px;border-radius:1px;background:${i%2?GR:CY};margin-right:5px"></i>${k[0]}</span><b>${k[1]}</b></div>`).join('')}</div>
-      </div>
+      <div class="ld-drill-list">${col('发货状态 · 发货单 10',ship)}${col('物流进度 · 发运单 8',logi)}</div>
     </div>`;
   }
   /* 5 在途配送趋势：12月不同物流状态堆叠面积（在途/配送中/待签收/逾期） */
@@ -1998,26 +2089,51 @@
     });
     return s+`</svg>`;
   }
-  /* 6 物流明细：绿色低碳式四指标卡（车次/件数/成本/单趟成本） */
+  /* 6 发货进度：整合发货计划表 + 发货进度环形图（已发/总交付物 · 重量VS体积） */
   function lgLogisticsDetail(){
-    const items=[
-      ['trips','8','车','发运总车次',CY],
-      ['pieces','13','件','发运总件数',GR],
-      ['cost','17,550.00','元','运输总成本',CY],
-      ['avgcost','2,193.75','元/车','平均单趟成本',GR]
+    /* 项目：[名称, 已发, 总交付物, 重量t, 体积m³] */
+    const P=[
+      ['广船ZZ产业园',        1,18, 64.50,110.80],
+      ['花都ZZ公寓',          7,16, 36.36, 59.04],
+      ['深汕ZZ工厂',          3, 7, 28.31, 55.68],
+      ['广州ZZ基地一次',      0, 6, 77.68,120.15],
+      ['佛山ZZ产业园',        3, 9, 48.84, 22.02],
+      ['广州XXX二期',         1, 4, 55.81, 23.26],
+      ['中建ZZ中心',          0, 4, 24.82, 14.46],
+      ['麓湖ZZ中学实验楼',    0, 3, 55.95, 23.33]
     ];
-    return `<div class="ld-logi-grid">${items.map(([ic,v,u,l,c],i)=>`
-      <div class="ld-logi fade-up" style="--accent:${c};animation-delay:${i*55}ms">
-        <div class="li-ic">${lcIcon(ic)}</div>
-        <div class="li-d">
-          <div class="li-v"><span data-count="${v.replace(/,/g,'')}" data-dec="${v.includes('.')?2:0}" data-fmt="${v.includes(',')?'comma':''}">0</span><small>${u}</small></div>
-          <div class="li-l">${l}</div>
+    const sent=P.reduce((a,r)=>a+r[1],0), total=P.reduce((a,r)=>a+r[2],0);
+    const wt=P.reduce((a,r)=>a+r[3],0), vol=P.reduce((a,r)=>a+r[4],0);
+    const mmax=Math.max(wt,vol);
+    const rowHTML=r=>{
+      const pct=r[1]/r[2]*100;
+      return `<div class="sp-lrow" data-tip="${tipEsc(r[0]+'：已发 '+r[1]+' / 总交付物 '+r[2]+' · 进度 '+pct.toFixed(1)+'% · 重量 '+r[3]+'t / 体积 '+r[4]+'m³')}">
+        <span class="sp-name">${r[0]}</span>
+        <span class="sp-ratio">${r[1]}/${r[2]}</span>
+        <span class="sp-bar"><i style="width:${pct.toFixed(1)}%;background:${pct>=40?GR:CY}"></i></span>
+        <span class="sp-pct">${pct.toFixed(1)}%</span>
+        <span class="sp-wv">${r[3].toFixed(2)}t / ${r[4].toFixed(2)}m³</span>
+      </div>`;
+    };
+    const rows=P.map(rowHTML).join('');
+    return `<div class="sp-wrap">
+      <div class="sp-top fade-up">
+        <div class="sp-ring">${donut(sent/total*100,CY,(sent/total*100).toFixed(1)+'%',sent+'/'+total+' 件',88)}</div>
+        <div class="sp-metrics">
+          <div class="sp-mhead">重量 VS 体积 · 项目合计</div>
+          <div class="sp-mrow"><span class="sp-mlab">总重量</span><span class="sp-mval">${wt.toFixed(2)}<small> t</small></span><span class="sp-mbar"><i class="meter-anim" style="width:${(wt/mmax*100).toFixed(1)}%;background:linear-gradient(90deg,${BL},${CY})"></i></span></div>
+          <div class="sp-mrow"><span class="sp-mlab">总体积</span><span class="sp-mval">${vol.toFixed(2)}<small> m³</small></span><span class="sp-mbar"><i class="meter-anim" style="width:${(vol/mmax*100).toFixed(1)}%;background:linear-gradient(90deg,${GR},${CY})"></i></span></div>
         </div>
-      </div>`).join('')}</div>`;
+      </div>
+      <div class="sp-list">
+        <div class="sp-lhead"><span>项目名称</span><span style="text-align:center">已发/总</span><span>发货进度</span><span style="text-align:right">进度</span><span style="text-align:right">重量 / 体积</span></div>
+        <div class="sp-viewport"><div class="sp-track">${rows}${rows}</div></div>
+      </div>
+    </div>`;
   }
 
   /* ================= 质量管控详情 六模块 ================= */
-  /* 1 一次/整体合格率：双饼图 */
+  /* 1 一次/成品合格率：双饼图 */
   function qaPassPies(){
     return `<div class="pie-pair">
       <div class="pp-unit fade-up">
@@ -2026,8 +2142,8 @@
         <div class="pp-val">合格 12,960 / 检验 13,388 件</div>
       </div>
       <div class="pp-unit fade-up" style="animation-delay:90ms">
-        <div class="pp-name">整体合格率</div>
-        ${pieDonut(99.1,GR,'99.1%','整体合格率')}
+        <div class="pp-name">成品合格率</div>
+        ${pieDonut(99.1,GR,'99.1%','成品合格率')}
         <div class="pp-val">一次 + 复检 · 目标 99%</div>
       </div>
     </div>`;
@@ -2148,10 +2264,10 @@
   function qaDetailGrid(){
     const items=[
       {ic:'qaonce',v:'96.8',dec:1,u:'%',l:'首次检验合格率'},
-      {ic:'qaoverall',v:'99.1',dec:1,u:'%',l:'整体合格率'},
+      {ic:'qaoverall',v:'99.1',dec:1,u:'%',l:'成品合格率'},
       {ic:'qabad',v:'68',u:'件',l:'不良品数量'},
       {ic:'qarecheck',v:'42',u:'件',l:'待复检产品'},
-      {ic:'qaloss',wide:true,html:`<span data-count="1.2" data-dec="1">0</span><small>%</small> <span style="color:var(--text-tertiary)">/</span> <span data-count="0.8" data-dec="1">0</span><small>%</small>`,l:'质量损失（成品/物料）'}
+      {ic:'qaloss',wide:true,html:`<span data-count="1.2" data-dec="1">0</span><small>%</small> <span style="color:var(--text-tertiary)">/</span> <span data-count="0.8" data-dec="1">0</span><small>%</small>`,l:'良品率'}
     ];
     return `<div class="km-grid">${items.map((it,i)=>`
       <div class="lc-item fade-up${it.wide?' km-wide':''}" style="animation-delay:${i*45}ms;--accent:${[CY,GR,BL,'#2E9C74','#7FA8BF'][i]}"
@@ -2192,49 +2308,9 @@
   /* ---- 运营分析 8 模块数据（聚焦型布局，减少拥挤） ---- */
   const MONTHS=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
   const OPS = [
-    /* 1 工厂产能：发光立方体（日产能）+ 月产能/总产能/产能利用率 三行指标 */
+    /* 1 工厂产能：上排日产能立方体/月产能/总产能 + 产能利用率柱状图 */
     { title:'工厂产能', accent:CY, detail:'capacity', focus:true,
-      body:`
-        <div class="cap-body">
-          <div class="cap-hero">
-            <div class="ch-num"><span data-count="620">0</span></div>
-            <svg class="ch-cube" viewBox="0 0 120 96" aria-label="日产能立方体" role="img">
-              <defs>
-                <linearGradient id="cubeTop" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#4fbfe8"/><stop offset="1" stop-color="#1a6aa8"/></linearGradient>
-                <linearGradient id="cubeL" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#1b6ea8"/><stop offset="1" stop-color="#0c3f6e"/></linearGradient>
-                <linearGradient id="cubeR" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#123f6c"/><stop offset="1" stop-color="#082b50"/></linearGradient>
-                <radialGradient id="cubeCore" cx="50%" cy="50%" r="50%">
-                  <stop offset="0" stop-color="#eafcff"/><stop offset="45%" stop-color="#7fe6f5"/><stop offset="1" stop-color="#2aa7d8"/></radialGradient>
-                <linearGradient id="cubeRing" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stop-color="#2aa7d8" stop-opacity="0"/><stop offset="50%" stop-color="#6fdcea" stop-opacity=".9"/>
-                  <stop offset="1" stop-color="#2aa7d8" stop-opacity="0"/></linearGradient>
-                <linearGradient id="cubeBeam" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#8feaf5" stop-opacity="0"/>
-                  <stop offset="55%" stop-color="#6fdcea" stop-opacity=".28"/>
-                  <stop offset="100%" stop-color="#bff6ff" stop-opacity=".72"/></linearGradient>
-              </defs>
-              <!-- 从底座向上的发光光束（先绘制，置于立方体之后） -->
-              <polygon points="52,62 68,62 74,2 46,2" fill="url(#cubeBeam)"/>
-              <polygon points="57,62 63,62 66,6 54,6" fill="url(#cubeBeam)" opacity=".7"/>
-              <ellipse cx="60" cy="82" rx="46" ry="10" fill="none" stroke="url(#cubeRing)" stroke-width="1.4"/>
-              <ellipse cx="60" cy="82" rx="34" ry="7" fill="none" stroke="url(#cubeRing)" stroke-width="1" opacity=".5"/>
-              <polygon points="60,44 100,62 60,80 20,62" fill="url(#cubeTop)" stroke="#6fdcea" stroke-width=".8"/>
-              <polygon points="20,62 60,80 60,92 20,74" fill="url(#cubeL)" stroke="#3f97cc" stroke-width=".5"/>
-              <polygon points="60,80 100,62 100,74 60,92" fill="url(#cubeR)" stroke="#3f97cc" stroke-width=".5"/>
-              <polygon points="60,53 74,62 60,71 46,62" fill="url(#cubeCore)"/>
-            </svg>
-            <div class="ch-label">日产能(件)</div>
-          </div>
-          <div class="cap-info">
-            <div class="cap-row"><span class="cr-l">月产能</span><span class="cr-v"><span data-count="12460" data-fmt="comma">0</span><small>m³</small></span></div>
-            <div class="cap-row"><span class="cr-l">总产能</span><span class="cr-v"><span data-count="150300" data-fmt="comma">0</span><small>m³</small></span></div>
-            <div class="cap-row util"><span class="cr-l">产能利用率</span><span class="cr-v"><span data-count="86.4" data-dec="1">0</span><small>%</small></span></div>
-            <div class="cap-util-bar"><i></i></div>
-          </div>
-        </div>` },
+      body:capacityBody() },
     /* 2 工厂订单：六边形项目数 + 构件/混凝土模块 方量双斜纹柱对比 */
     { title:'工厂订单', accent:GR, focus:true,
       body:`
@@ -2378,10 +2454,10 @@
 
   /* ---- 工厂概况数据 ---- */
   const FAC_TILES = [
-    {lbl:'占地面积',v:'237',u:'亩',sub:'新厂157 + 老厂80',c:CY},
+    {lbl:'占地面积',v:'237',u:'亩',sub:'一车间157 + 二车间80',c:CY},
     {lbl:'建筑面积',v:'18.6',u:'万 m²',sub:'生产车间及配套',c:BL},
-    {lbl:'产线数量',v:'17',u:'条',sub:'新厂11 + 老厂构件6',c:GR},
-    {lbl:'订单量',v:'186',u:'个',sub:'执行48 · 完成138',c:GR}
+    {lbl:'产线数量',v:'17',u:'条',sub:'一车间11 + 二车间构件6',c:GR},
+    {lbl:'交付量',v:'186',u:'个',sub:'执行48 · 完成138',c:GR}
   ];
   const factoryHTML = () => `
     <div class="fac-hero">${FAC_TILES.map((t,i)=>`
@@ -2396,8 +2472,8 @@
         <div class="p-head"><i class="dia"></i>工厂人数</div>
         <div class="card-body">
           <div class="kpi-pair k3">
-            <div><div class="v"><span data-count="88">0</span><small>人</small></div><div class="k">新厂人数</div></div>
-            <div><div class="v"><span data-count="40">0</span><small>人</small></div><div class="k">老厂人数</div></div>
+            <div><div class="v"><span data-count="88">0</span><small>人</small></div><div class="k">一车间人数</div></div>
+            <div><div class="v"><span data-count="40">0</span><small>人</small></div><div class="k">二车间人数</div></div>
           </div>
           <div class="viz-row" style="align-items:center;justify-content:center;gap:24px">
             ${donut(29.7,CY,'128','员工总数',128)}
@@ -2434,7 +2510,7 @@
               <div class="fs-row"><span class="fs-nm">很满意</span><div class="fs-track"><i class="fs-fill" style="background:${CY};width:86.2%"></i></div><span class="fs-val" style="color:${CY}">86.2%</span></div>
               <div class="fs-row"><span class="fs-nm">满意</span><div class="fs-track"><i class="fs-fill" style="background:${GR};width:12.4%"></i></div><span class="fs-val" style="color:${GR}">12.4%</span></div>
               <div class="fs-row"><span class="fs-nm">待改进</span><div class="fs-track"><i class="fs-fill" style="background:${RD};width:1.4%"></i></div><span class="fs-val" style="color:${RD}">1.4%</span></div>
-              <div class="fs-stars">★★★★★ <span style="margin-left:6px">年度调研 NPS 82 · 较去年 <b style="color:${GR}">+3.2</b></span></div>
+              <div class="fs-stars">★★★★★ <span style="margin-left:6px">年度调研 · 较去年 <b style="color:${GR}">+3.2</b></span></div>
             </div>
           </div>
         </div></div>
@@ -2838,10 +2914,10 @@
       kpis:[
         {l:'首次检验合格率',v:'96.8',u:'%',s:'不含复检合格品',c:CY},
         {l:'待复检产品',v:'42',u:'件',s:'隔离 / 复检后隔离',c:GR},
-        {l:'整体合格率',v:'99.1',u:'%',s:'一次+复检 ÷ 总数',c:GR},
+        {l:'成品合格率',v:'99.1',u:'%',s:'一次+复检 ÷ 总数',c:GR},
         {l:'交付完成率',v:'94.6',u:'%',s:'按周统计',c:BL}],
       charts:[
-        {h:'首次 / 整体合格率',n:'双饼图',t:'qaPassPies'},
+        {h:'首次 / 成品合格率',n:'双饼图',t:'qaPassPies'},
         {h:'待复检分析',n:'物料分类 × 状态',t:'qaRecheck'},
         {h:'合格率趋势',n:'物料分类 · 件',t:'qaPassTrend'},
         {h:'生产经营',n:'成品 / 物料 · 万元',t:'qaOperation'},
@@ -2852,16 +2928,16 @@
         {l:'配送准时率',v:'96.4',u:'%',s:'准时单数 ÷ 总单数',c:CY},
         {l:'配送计划执行率',v:'92.8',u:'%',s:'已配送 ÷ 计划配送',c:BL},
         {l:'库位占用率',v:'74.6',u:'%',s:'占用 ÷ 总库位',c:CY},
-        {l:'齐套工单率',v:'88.5',u:'%',s:'齐套 ÷ 工单总数',c:GR},
+        {l:'发货进度',v:'88.5',u:'%',s:'已发 ÷ 计划发数量',c:GR},
         {l:'执行项目数',v:'48',u:'个',s:'在执行配送项目',c:CY},
         {l:'交付量',v:'1,240',u:'件',s:'本期累计交付',c:BL}],
       charts:[
         {h:'配送计划 vs 已配送',n:'本年12个月 · 单',t:'lgPlanDeliver'},
         {h:'配送计划执行',n:'本年12个月 · 状态数量',t:'lgPlanStatus'},
         {h:'准时率 + 执行率',n:'签收数量 · 单',t:'lgRateSign'},
-        {h:'库位齐套执行',n:'库位占用 / 齐套下钻',t:'lgStorageKit'},
+        {h:'发货状态VS物流进度',n:'发货单状态 / 物流签收进度',t:'lgStorageKit'},
         {h:'在途配送趋势',n:'本年12个月 · 状态',t:'lgTransitTrend'},
-        {h:'物流明细',n:'本期汇总',t:'lgLogisticsDetail'}]}
+        {h:'发货进度',n:'已发/总交付物 · 重量VS体积',t:'lgLogisticsDetail'}]}
   };
 
   function detailChartHTML(c,i){

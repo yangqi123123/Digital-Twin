@@ -249,6 +249,13 @@
   .alarm .lv.crit{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
   .alarm .lv.warn{background:rgba(240,183,90,.16);color:var(--warning);border:1px solid rgba(240,183,90,.45);}
   .alarm .lv.info{background:rgba(62,134,180,.16);color:var(--info);border:1px solid rgba(62,134,180,.4);}
+  .alarm .lv.low{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
+  .alarm .lv.over{background:rgba(79,214,155,.16);color:var(--success);border:1px solid rgba(79,214,155,.4);}
+  .alarm.stock.low{border-left-color:var(--danger);background:linear-gradient(90deg,rgba(255,93,108,.10),rgba(18,62,92,.18));}
+  .alarm.stock.over{border-left-color:var(--success);background:linear-gradient(90deg,rgba(79,214,155,.10),rgba(18,62,92,.18));}
+  .alarm .mat-name{font-size:14px;font-weight:600;color:var(--text);}
+  .alarm .fields b.gap-low{color:var(--danger);}
+  .alarm .fields b.gap-over{color:var(--success);}
   .alarm .no{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--brand-cyan);letter-spacing:.3px;}
   .alarm .time{margin-left:auto;font-size:11px;color:var(--neutral);flex:0 0 auto;}
   .alarm .r2{margin-top:5px;font-size:13px;color:var(--text-secondary);line-height:1.4;}
@@ -508,7 +515,7 @@
           <div class="std-steps" id="stdSteps"></div>
           <div class="sop-main">
             <div class="sop-pic">
-              <img id="sopImg" src="../assets/images/sop-personnel.png" alt="作业标准图片">
+              <img id="sopImg" src="../assets/images/sop-primer-01.png" alt="作业标准图片">
               <span class="pic-tag" id="sopPicTag">标准图片 · 人员准备</span>
             </div>
             <div class="sop-detail">
@@ -850,11 +857,9 @@ document.getElementById('taskBody').addEventListener('click',e=>{
 /* ================= M0 工序步骤条（4 个作业标准）+ 标准作业视图轮播 =================
    节点序列取《产品需求分析报告》§2.2「墙面底漆喷涂工作站」的 4 个作业标准；
    每条作业过程含工作要点 / 标准图片 / 注意事项，5s 自动轮播，点击圆点或左右箭头切换。 */
-const IMG_3D='../assets/images/sop-equipment-3d.png';
-const IMG_TOP='../assets/images/sop-layout-top.png';
 const SOP_STANDARDS=[
  {name:'作业前准备作业标准',items:[
-  {name:'人员准备',img:'../assets/images/sop-personnel.png',fit:'contain',
+  {name:'人员准备',img:'../assets/images/sop-primer-01.png',fit:'contain',
    points:[
     '1.1 操作人员需持证上岗（刷面识别），未刷卡或未授权人员禁止启动设备。',
     '1.2 熟悉龙门桁架、6 轴机械臂、SCARA 机械臂、AGV 等操作规范。',
@@ -865,7 +870,7 @@ const SOP_STANDARDS=[
     '熟悉急停按钮位置和操作；发生异常时立即停机并清理。',
     '严禁未穿戴完整防护用品进入作业区域。'],
    params:[['持证上岗','100%'],['专项培训','已通过'],['防护用品','齐全']]},
-  {name:'设备准备(一)',img:IMG_3D,fit:'cover',pos:'28% 50%',
+  {name:'设备准备(一)',img:'../assets/images/sop-primer-02.png',fit:'cover',pos:'28% 50%',
    points:[
     '2.1 喷涂房：检查通风与除尘系统、设备与电气安全、联动卷帘联动情况。',
     '2.2 龙门桁架：机械结构检查、电气与控制系统检查、安全装置检查、空载试运行。',
@@ -875,7 +880,7 @@ const SOP_STANDARDS=[
     '检查各轴限位开关、安全门、急停按钮功能正常；检查料罐液位。',
     '检查视觉系统标定状态。'],
    params:[['通风除尘','正常'],['桁架空载','无报警'],['视觉标定','正常']]},
-  {name:'设备准备(二)',img:IMG_TOP,fit:'cover',pos:'50% 50%',
+  {name:'设备准备(二)',img:'../assets/images/sop-primer-03.png',fit:'cover',pos:'50% 50%',
    points:[
     '2.4 喷涂执行末端：检查是否堵塞。',
     '2.5 底漆自动上料系统：检查上料装置、桶装底漆夹具结构及磨损情况，检查运动轨迹、伺服电机、夹具夹紧功能，确认无报警、限位正常。',
@@ -885,7 +890,7 @@ const SOP_STANDARDS=[
     '安全事项：喷涂房模台进出卷帘打开前机械臂自动伸至最高处、人行安全门打开时设备自动断电停机。',
     '喷涂执行末端堵塞时须先清理再开机。'],
    params:[['喷涂末端','无堵塞'],['上料系统','正常'],['MES 通讯','正常']]},
-  {name:'物料与环境准备',img:'../assets/images/sop-process-1.png',fit:'contain',
+  {name:'物料与环境准备',img:'../assets/images/sop-primer-04.png',fit:'contain',
    points:[
     '3.1 确认工作站安全围栏内无人员、无工具、无杂物遗留。',
     '3.2 检查各急停按钮是否处于释放状态，安全门锁是否闭合。',
@@ -897,7 +902,7 @@ const SOP_STANDARDS=[
    params:[['安全围栏','闭合'],['急停按钮','已释放'],['通道','清空']]}
  ]},
  {name:'喷涂作业准备工序作业标准',items:[
-  {name:'开机前准备',img:'../assets/images/sop-process-1.png',fit:'contain',
+  {name:'开机前准备',img:'../assets/images/sop-primer-05.png',fit:'contain',
    points:[
     '1.1 确认工作站安全围栏内无人员、无工具、无杂物遗留。',
     '1.2 检查各急停按钮处于释放状态，安全门锁闭合。',
@@ -911,7 +916,7 @@ const SOP_STANDARDS=[
     '严禁短接或屏蔽安全联锁装置。',
     '开机前确认模台轨道上无其他模台或障碍物。'],
    params:[['气源压力','0.5~0.7MPa'],['底漆料位','≥30%'],['废料桶','≤80%']]},
-  {name:'封闭房开启、模台就位',img:'../assets/images/sop-binding-1.png',fit:'contain',
+  {name:'封闭房开启、模台就位',img:'../assets/images/sop-primer-06.png',fit:'contain',
    points:[
     '2.1 卷帘门开启过程中，观察门体运行是否平稳，有无卡滞异响。',
     '2.2 模台进入过程中，通过监控摄像头观察盒子是否有倾斜、偏移。',
@@ -924,7 +929,7 @@ const SOP_STANDARDS=[
     '如遇模台定位失败，应手动操作退出后重新进入，严禁强行锁定。',
     '卷帘门运行时如遇异响或卡滞，立即按下急停，排查机械故障。'],
    params:[['定位精度','±20mm'],['HMI','模台就位'],['封闭房','密封']]},
-  {name:'视觉扫描和喷涂方案规划',img:IMG_TOP,fit:'cover',pos:'50% 52%',
+  {name:'视觉扫描和喷涂方案规划',img:'../assets/images/sop-primer-07.png',fit:'cover',pos:'50% 52%',
    points:[
     '3.1 视觉扫描前，确认站内照明充足，墙面无明显反光或阴影干扰。',
     '3.2 视觉定位成功率≥99.5%，定位失败时自动重试，连续 3 次失败触发报警。',
@@ -937,7 +942,7 @@ const SOP_STANDARDS=[
     '如盒子型号与 BIM 模型不匹配，应停止作业，核实工单信息。',
     '墙面存在明显缺陷（大面积空鼓、裂缝）时，应人工评估是否适合喷涂。'],
    params:[['定位成功率','≥99.5%'],['补偿阈值','±10mm'],['方案确认','操作工确认']]},
-  {name:'底漆上料与底漆搅拌',img:'../assets/images/sop-process-2.jpg',fit:'contain',
+  {name:'底漆上料与底漆搅拌',img:'../assets/images/sop-primer-08.png',fit:'contain',
    points:[
     '4.1 底漆配比严格按产品说明书执行（底漆:水），配比误差控制在 ±2% 以内。',
     '4.2 搅拌时间不少于 5 分钟，确保底漆充分搅拌均匀，无结块、无沉淀。',
@@ -953,7 +958,7 @@ const SOP_STANDARDS=[
    params:[['配比误差','≤±2%'],['搅拌时间','≥5min'],['使用时限','2 小时内']]}
  ]},
  {name:'整体喷涂作业标准',items:[
-  {name:'底漆供料',img:'../assets/images/sop-process-3.jpg',fit:'contain',
+  {name:'底漆供料',img:'../assets/images/sop-primer-09.png',fit:'contain',
    points:[
     '1.1 供料压力根据底漆粘度和喷涂厚度调整，一般控制在 10~20MPa。',
     '1.2 供料流量调节范围 1~10L/min，匹配喷涂效率。',
@@ -967,7 +972,7 @@ const SOP_STANDARDS=[
     '严禁在供料系统运行时拆卸管路接头。',
     '当料位低于阈值时触发补料请求应及时补料。'],
    params:[['供料压力','10~20MPa'],['供料流量','1~10L/min'],['过滤器','每班检查']]},
-  {name:'底漆喷涂',img:'../assets/images/sop-placement-2.png',fit:'contain',
+  {name:'底漆喷涂',img:'../assets/images/sop-primer-10.png',fit:'contain',
    points:[
     '2.1 喷涂顺序：从长墙向短墙逐排喷涂，从底至顶（程序自动规划、人工确认）。',
     '2.2 喷涂干膜厚度 30~50μm，单遍按约 40μm 控制。',
@@ -979,7 +984,7 @@ const SOP_STANDARDS=[
    notes:[
     '堵枪污染墙面时应立即人工停机检查设备并处理墙面污染，避免污染更多墙面。'],
    params:[['干膜厚度','30~50μm'],['喷枪距离','30~50cm'],['走枪速度','0.3~0.8m/s']]},
-  {name:'喷涂质量控制',img:'../assets/images/sop-process-4.png',fit:'contain',
+  {name:'喷涂质量控制',img:'../assets/images/sop-primer-11.png',fit:'contain',
    points:[
     '3.1 搭接宽度控制在 10~20cm，过窄易漏底，过宽易堆积。',
     '3.2 搭接区域走枪速度提高 10~20%，减少底漆堆积。',
@@ -992,7 +997,7 @@ const SOP_STANDARDS=[
     '搭接缝出现明显接茬痕迹时，调整搭接宽度和走枪速度。',
     '严禁为追求覆盖率而过度搭接，导致墙面厚度不均。'],
    params:[['搭接宽度','10~20cm'],['搭接精度','≤±5mm'],['色差','ΔE≤1.5']]},
-  {name:'喷涂系统清洗',img:'../assets/images/sop-placement-4.png',fit:'contain',
+  {name:'喷涂系统清洗',img:'../assets/images/sop-primer-12.png',fit:'contain',
    points:[
     '4.1 清洗用水量一般为 5~10L/次，根据管路长度和底漆残留量调整。',
     '4.2 清洗压力与喷涂压力相当，确保管路内壁冲洗干净。',
@@ -1007,7 +1012,7 @@ const SOP_STANDARDS=[
    params:[['清洗用水','5~10L/次'],['废料桶','≤80%'],['每日清洗','下班前']]}
  ]},
  {name:'环境净化和设备归位作业标准',items:[
-  {name:'环境净化',img:IMG_TOP,fit:'cover',pos:'50% 50%',
+  {name:'环境净化',img:'../assets/images/sop-primer-13.png',fit:'cover',pos:'50% 50%',
    points:[
     '1.1 底漆喷涂及系统清洗完成后，自动启动供/排风系统，进行站内空气置换净化。',
     '1.2 净化过程中监测漆雾颗粒和粉尘含量，排放口颗粒物浓度≤10mg/m³，漆雾收集效率≥95%。',
@@ -1017,7 +1022,7 @@ const SOP_STANDARDS=[
     '净化期间严禁人员进入封闭房，进入前须停机并确认空气质量达标。',
     '定期检查、清洗或更换空气过滤装置，检查风机及风道运行状态。'],
    params:[['净化时间','≥2min'],['颗粒物','≤10mg/m³'],['收集效率','≥95%']]},
-  {name:'定位机构回初始位',img:'../assets/images/sop-placement-4.png',fit:'contain',
+  {name:'定位机构回初始位',img:'../assets/images/sop-primer-14.png',fit:'contain',
    points:[
     '2.1 确认喷涂、清洗、净化作业全部完成，喷涂执行末端已停至安全位置。',
     '2.2 桁架 X/Y 轴移动至待命位，Z1/Z2 轴提升至最高处并锁定，机械臂回零。',
@@ -1027,7 +1032,7 @@ const SOP_STANDARDS=[
     '模台解锁失败时，人工检查定位夹紧装置，排除故障后重新执行，严禁强行拖拽模台。',
     '复位作业期间严禁人员进入工作站内部，确认急停按钮、安全门联锁功能正常。'],
    params:[['桁架','待命位'],['Z1/Z2','最高处锁定'],['模台解锁','到位']]},
-  {name:'喷涂房开启',img:'../assets/images/sop-placement-3.png',fit:'contain',
+  {name:'喷涂房开启',img:'../assets/images/sop-primer-15.png',fit:'contain',
    points:[
     '3.1 确认环境净化完成、站内空气质量达标，桁架及机械臂已提升至高处锁定。',
     '3.2 确认模台已解锁，出口方向卷帘门自动开启，观察门体运行是否平稳、有无卡滞异响。',
@@ -1037,7 +1042,7 @@ const SOP_STANDARDS=[
     '卷帘门运行期间严禁人员站立于门体下方或进出通道，严禁手扶门体。',
     '定期检查卷帘门导轨、驱动电机、限位开关及门体密封条。'],
    params:[['空气质量','达标'],['卷帘门','开启到位'],['出口通道','畅通']]},
-  {name:'模台带模块流出',img:'../assets/images/sop-binding-3.png',fit:'contain',
+  {name:'模台带模块流出',img:'../assets/images/sop-primer-16.png',fit:'contain',
    points:[
     '4.1 重载 AGV 与模台对接，牵引搭载模块盒子的模台匀速流出工作站，进入下一工序（底漆晾干）。',
     '4.2 流出过程中通过监控摄像头观察盒子是否有倾斜、偏移，确认无碰撞剐蹭。',
@@ -1117,10 +1122,10 @@ renderTasks();
 const ALARMS=[
  {lv:'warn',lvt:'一般',no:'WK-260924-001',type:'低于安全库存',dev:'底漆仓 · 桶装底漆',
   cond:'当前库存 < 安全库存 20 桶',value:'16 桶',time:'2026-11-24 14:05:22',
-  desc:'桶装底漆余量低于安全库存，建议提前补料'},
+  desc:'桶装底漆余量低于安全库存，建议提前补料',matNo:'YCL-QM-DQ-0001',matName:'桶装底漆',matCat:'生产原材料',stock:'16 桶',safe:'20 桶',gap:'缺 4 桶'},
  {lv:'warn',lvt:'一般',no:'WK-260924-002',type:'超最高库存',dev:'五金仓 · 喷嘴备件',
   cond:'当前库存 > 最高库存 120 件',value:'135 件',time:'2026-11-24 11:32:10',
-  desc:'喷嘴备件超出最高库存，建议暂停入库'},
+  desc:'喷嘴备件超出最高库存，建议暂停入库',matNo:'GCL-QM-PZ-0002',matName:'喷嘴备件',matCat:'工程材料',stock:'135 件',safe:'120 件',gap:'超 15 件'},
  {lv:'crit',lvt:'高',no:'ALM-260917-043',type:'状态告警',dev:'ST-MC-07 墙面底漆喷涂',
   cond:'系统上报/上位机 · 喷枪堵塞停机',value:'堵枪停机',time:'2026-09-17 14:20:31',
   desc:'喷枪堵塞停机，底漆喷涂作业暂停'},
@@ -1133,6 +1138,22 @@ const ALARMS=[
 ];
 const track=document.getElementById('alarmTrack'),dots=document.getElementById('dots');
 function cardHtml(a){
+  /* 安全库存预警：按 MES 安全库存预警清单八字段展示 */
+  if(a.type==='低于安全库存'||a.type==='超最高库存'){
+    const low=a.type==='低于安全库存';
+    return `<div class="alarm stock ${low?'low':'over'}">
+      <div class="r1"><span class="lv ${low?'low':'over'}">${a.type}</span><span class="no">${a.matNo}</span>
+        <span class="time">${a.time}</span></div>
+      <div class="r2 mat-name">${a.matName}</div>
+      <div class="fields">
+        <span title="分类"><i>分类</i><b>${a.matCat}</b></span>
+        <span title="在库"><i>在库</i><b>${a.stock}</b></span>
+        <span title="安全库存"><i>安全库存</i><b>${a.safe}</b></span>
+        <span title="缺口"><i>缺口</i><b class="${low?'gap-low':'gap-over'}">${a.gap}</b></span>
+      </div>
+    </div>`;
+  }
+  /* IOT 设备告警：保留通用八字段 */
   return `<div class="alarm ${a.lv}">
     <div class="r1"><span class="lv ${a.lv}">${a.lvt}</span><span class="no">${a.no}</span>
       <span class="pulse ${a.lv==='crit'?'':'w'}"></span><span class="time">${a.time}</span></div>

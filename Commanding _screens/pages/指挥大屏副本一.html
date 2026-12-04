@@ -2082,7 +2082,7 @@
     </div>`;
   }
 
-  /* ===== 物流运输详情：装车 / 发货计划 / 发货进度 / 发货状态 / 物流进度 / 运出成本 ===== */
+  /* ===== 物流运输详情：装车 / 发货计划 / 发货进度 / 发货状态 / 物流进度 / 运输成本 ===== */
   /* 1 装车车次/交付物：4指标卡 + 12月分组柱 */
   function lgLoadTrip(){
     const trips=[26,28,31,27,33,30,35,32,37,34,39,43];
@@ -2148,24 +2148,25 @@
       {n:'广州XX保障房',p:5.6},{n:'花都YY人才公寓',p:43.8},{n:'东莞ZZ工业厂房',p:42.9},
       {n:'佛山ZZ产业园',p:0},{n:'佛山ZZ产业园·二批次',p:33.3},{n:'珠海HD医院',p:33.3},
       {n:'中山LL数据中心',p:0},{n:'肇庆ZH中学实验楼',p:0}];
-    const w=520,h=200,cx=62,cy=100,r=38,ir=26,pct=22.4;
+    const w=520,h=200,cx=48,cy=112,r=32,pct=22.4;
     let s=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
-    s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(150,205,220,.14)" stroke-width="11"/>`;
     const circ=2*Math.PI*r;
-    s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${CY}" stroke-width="11" stroke-linecap="round"
+    s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(150,205,220,.14)" stroke-width="9"/>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${CY}" stroke-width="9" stroke-linecap="round"
       stroke-dasharray="${(circ*pct/100).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>`;
-    s+=`<text x="${cx}" y="${cy+1}" fill="#EAF6FF" font-size="19" font-weight="700" text-anchor="middle">${pct}%</text>`;
-    s+=`<text x="${cx}" y="${cy+17}" fill="#7FA8BF" font-size="8.5" text-anchor="middle">整体进度</text>`;
-    s+=`<text x="${cx}" y="${cy+32}" fill="#9fc4d8" font-size="8" text-anchor="middle">15 / 67 件</text>`;
-    const L=126,R=44,T=22,rowH=(h-T-12)/rows.length,barW=w-L-R;
-    s+=`<text x="${L}" y="12" fill="#9fc4d8" font-size="9">项目整体进度 · 已发 / 总交付物</text>`;
+    s+=`<text x="${cx}" y="${cy+3}" fill="#EAF6FF" font-size="16" font-weight="700" text-anchor="middle">${pct}%</text>`;
+    s+=`<text x="${cx}" y="${cy+18}" fill="#7FA8BF" font-size="7.5" text-anchor="middle">整体进度</text>`;
+    s+=`<text x="${cx}" y="${cy+30}" fill="#9fc4d8" font-size="7.5" text-anchor="middle">15 / 67 件</text>`;
+    const L=94,R=12,T=24,PR=46,rowH=(h-T-10)/rows.length,barW=w-L-R-PR;
+    s+=`<text x="${L}" y="13" fill="#9fc4d8" font-size="9">项目整体进度 · 已发 / 总交付物</text>`;
     rows.forEach((row,i)=>{
-      const yy=T+i*rowH+2,bh=Math.max(5,rowH-5);
-      s+=`<text x="${L-6}" y="${(yy+bh/2+3).toFixed(1)}" fill="#BFD4E2" font-size="8.3" text-anchor="end">${row.n}</text>`;
-      s+=`<rect x="${L}" y="${yy.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" fill="rgba(150,205,220,.12)"/>`;
-      if(row.p>0) s+=`<rect class="bar-anim" x="${L}" y="${yy.toFixed(1)}" width="${(barW*row.p/50).toFixed(1)}" height="${bh.toFixed(1)}" fill="${row.p>=40?GR:row.p>=20?CY:OR}" fill-opacity=".85" style="animation-delay:${i*40}ms"
+      const yy=T+i*rowH,nameY=yy+6,barY=yy+9,bh=Math.max(6,rowH-11);
+      const col=row.p>=40?GR:row.p>=20?CY:OR;
+      s+=`<text x="${L}" y="${nameY.toFixed(1)}" fill="#BFD4E2" font-size="8">${row.n}</text>`;
+      s+=`<rect x="${L}" y="${barY.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" fill="rgba(150,205,220,.12)"/>`;
+      if(row.p>0) s+=`<rect class="bar-anim" x="${L}" y="${barY.toFixed(1)}" width="${(barW*row.p/50).toFixed(1)}" height="${bh.toFixed(1)}" fill="${col}" fill-opacity=".85" style="animation-delay:${i*40}ms"
         data-tip="${tipEsc(row.n+' · 整体进度 '+row.p+'%')}"/>`;
-      s+=`<text x="${w-4}" y="${(yy+bh/2+3).toFixed(1)}" fill="${row.p>=40?GR:CY}" font-size="9" font-weight="700" text-anchor="end">${row.p}%</text>`;
+      s+=`<text x="${w-4}" y="${(barY+bh-1).toFixed(1)}" fill="${col}" font-size="9" font-weight="700" text-anchor="end">${row.p}%</text>`;
     });
     return s+`</svg>`;
   }
@@ -2233,7 +2234,7 @@
     });
     return s+`</svg>`;
   }
-  /* 6 运出成本：总成本环比同比 + 平均单趟成本 · 柱折组合 */
+  /* 6 运输成本：总成本环比同比 + 平均单趟成本 · 柱折组合 */
   function lgCostOut(){
     const cost=[1.42,1.55,1.48,1.63,1.58,1.72,1.66,1.81,1.74,1.88,1.80,1.97];
     const avg=[2180,2215,2248,2202,2264,2250,2308,2276,2332,2298,2346,2193.75];
@@ -2567,9 +2568,9 @@
     /* 6 物流运输：5仓可发运库存数量 + 本年12个月趋势 */
     { title:'物流运输', accent:GR, detail:'logistics', focus:true, body:logisticsBody() },
     /* 7 绿色低碳：总用电/总用水/综合能源成本/折合碳排放 4指标 */
-    { title:'绿色低碳', accent:CY, detail:'carbon', focus:true, body:lowCarbonGrid() },
+    { title:'绿色低碳', accent:CY, focus:true, body:lowCarbonGrid() },
     /* 8 安全生产：各库安全库存预警数量（次） */
-    { title:'安全生产', accent:GR, detail:'safety', focus:true, body:safetyStockBody() }
+    { title:'安全生产', accent:GR, focus:true, body:safetyStockBody() }
   ];
 
   function opsCard(m,i){
@@ -3803,7 +3804,7 @@
         {h:'折合碳排放',n:'排放量折线 + 减排量柱 · 双轴',t:'lcCarbonTrend'},
         {h:'能源结构',n:'电力/天然气/水/其他 · 环形',t:'lcEnergyMix'},
         {h:'节能成效',n:'4项目标达成率 · 进度条',t:'lcSavingTarget'}]},
-    logistics:{title:'物流运输详情',sub:'装车车次 · 发货计划 · 发货进度 · 发货状态 · 物流进度 · 运出成本',
+    logistics:{title:'物流运输详情',sub:'装车车次 · 发货计划 · 发货进度 · 发货状态 · 物流进度 · 运输成本',
       kpis:[
         {l:'装车车次',v:'43',u:'车',s:'当期装车方案合计',c:CY},
         {l:'交付物总数',v:'57',u:'件',s:'当期发运交付物',c:GR},
@@ -3817,7 +3818,7 @@
         {h:'发货进度',n:'整体进度环 + 项目进度排行',t:'lgShipProgress'},
         {h:'发货状态',n:'待质检 / 待签收 / 已签收 · 12月堆叠面积',t:'lgShipStatus'},
         {h:'物流进度',n:'待签收 / 已签收 · 12月双折线',t:'lgLogiProgress'},
-        {h:'运出成本',n:'总成本环比同比 + 平均单趟成本 · 柱折组合',t:'lgCostOut'}]},
+        {h:'运输成本',n:'总成本环比同比 + 平均单趟成本 · 柱折组合',t:'lgCostOut'}]},
     safety:{title:'安全生产详情',sub:'各库预警数量 · 12月趋势 · 预警等级 · 库存水位 · 处置状态 · 响应时效',
       kpis:[
         {l:'预警总数',v:'30',u:'次',s:'6 库区累计',c:OR},

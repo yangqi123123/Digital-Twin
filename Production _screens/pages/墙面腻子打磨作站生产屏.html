@@ -249,6 +249,13 @@
   .alarm .lv.crit{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
   .alarm .lv.warn{background:rgba(240,183,90,.16);color:var(--warning);border:1px solid rgba(240,183,90,.45);}
   .alarm .lv.info{background:rgba(62,134,180,.16);color:var(--info);border:1px solid rgba(62,134,180,.4);}
+  .alarm .lv.low{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
+  .alarm .lv.over{background:rgba(79,214,155,.16);color:var(--success);border:1px solid rgba(79,214,155,.4);}
+  .alarm.stock.low{border-left-color:var(--danger);background:linear-gradient(90deg,rgba(255,93,108,.10),rgba(18,62,92,.18));}
+  .alarm.stock.over{border-left-color:var(--success);background:linear-gradient(90deg,rgba(79,214,155,.10),rgba(18,62,92,.18));}
+  .alarm .mat-name{font-size:14px;font-weight:600;color:var(--text);}
+  .alarm .fields b.gap-low{color:var(--danger);}
+  .alarm .fields b.gap-over{color:var(--success);}
   .alarm .no{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--brand-cyan);letter-spacing:.3px;}
   .alarm .time{margin-left:auto;font-size:11px;color:var(--neutral);flex:0 0 auto;}
   .alarm .r2{margin-top:5px;font-size:13px;color:var(--text-secondary);line-height:1.4;}
@@ -508,7 +515,7 @@
           <div class="std-steps" id="stdSteps"></div>
           <div class="sop-main">
             <div class="sop-pic">
-              <img id="sopImg" src="../assets/images/sop-personnel.png" alt="作业标准图片">
+              <img id="sopImg" src="../assets/images/sop-sanding-01.png" alt="作业标准图片">
               <span class="pic-tag" id="sopPicTag">标准图片 · 人员准备</span>
             </div>
             <div class="sop-detail">
@@ -850,11 +857,9 @@ document.getElementById('taskBody').addEventListener('click',e=>{
 /* ================= M0 工序步骤条（4 个作业标准）+ 标准作业视图轮播 =================
    节点序列取《产品需求分析报告》§2.2「墙面腻子打磨工作站」的 4 个作业标准；
    每条作业过程含工作要点 / 标准图片 / 注意事项，5s 自动轮播，点击圆点或左右箭头切换。 */
-const IMG_3D='../assets/images/sop-equipment-3d.png';
-const IMG_TOP='../assets/images/sop-layout-top.png';
 const SOP_STANDARDS=[
  {name:'作业前准备作业标准',items:[
-  {name:'人员准备',img:'../assets/images/sop-personnel.png',fit:'contain',
+  {name:'人员准备',img:'../assets/images/sop-sanding-01.png',fit:'contain',
    points:[
     '1.1 操作人员需持证上岗（刷面识别），未刷卡或未授权人员禁止启动设备。',
     '1.2 熟悉龙门桁架、6 轴机械臂、打磨执行末端、吸尘系统、视觉系统等操作规范。',
@@ -865,7 +870,7 @@ const SOP_STANDARDS=[
     '熟悉急停按钮位置和操作；发生异常时立即停机并清理。',
     '严禁未穿戴完整防护用品进入作业区域。'],
    params:[['持证上岗','100%'],['恒力控制','已培训'],['防护用品','齐全']]},
-  {name:'设备准备(一)',img:IMG_3D,fit:'cover',pos:'28% 50%',
+  {name:'设备准备(一)',img:'../assets/images/sop-sanding-02.png',fit:'cover',pos:'28% 50%',
    points:[
     '2.1 安全围栏与联锁：检查安全围栏完整性、安全门锁闭合状态、急停按钮是否处于释放位置。',
     '2.2 龙门桁架：检查机械结构、导轨防尘罩、伺服电机及限位开关；空载试运行确认 X/Y/Z 轴运动平稳、无异响。',
@@ -875,7 +880,7 @@ const SOP_STANDARDS=[
     '检查各轴限位开关、安全门、急停按钮功能正常。',
     '检查视觉系统标定状态及相机镜头清洁度。'],
    params:[['安全围栏','完整'],['桁架空载','无报警'],['视觉标定','正常']]},
-  {name:'设备准备(二)',img:IMG_TOP,fit:'cover',pos:'50% 50%',
+  {name:'设备准备(二)',img:'../assets/images/sop-sanding-03.png',fit:'cover',pos:'50% 50%',
    points:[
     '2.4 打磨执行末端：检查恒力浮动机构、主轴运转、砂纸安装是否牢固、吸尘口是否畅通。',
     '2.5 吸尘系统：检查集尘箱料位、滤芯状态、吸尘管路连接密封性；确认吸尘器可正常启动。',
@@ -885,7 +890,7 @@ const SOP_STANDARDS=[
     '集尘箱料位超过 80% 或滤芯堵塞报警时，须先清理再开机。',
     '严禁短接或屏蔽安全联锁装置。'],
    params:[['恒力浮动','正常'],['集尘箱料位','≤80%'],['系统自检','无报警']]},
-  {name:'物料与环境准备',img:'../assets/images/sop-process-1.png',fit:'contain',
+  {name:'物料与环境准备',img:'../assets/images/sop-sanding-04.png',fit:'contain',
    points:[
     '3.1 确认工作站安全围栏内无人员、无工具、无杂物遗留。',
     '3.2 检查各急停按钮是否处于释放状态，安全门锁是否闭合。',
@@ -898,7 +903,7 @@ const SOP_STANDARDS=[
    params:[['备用砂纸','充足'],['集尘袋','充足'],['安全门','闭锁']]}
  ]},
  {name:'打磨作业准备工序作业标准',items:[
-  {name:'开机前准备',img:'../assets/images/sop-process-1.png',fit:'contain',
+  {name:'开机前准备',img:'../assets/images/sop-sanding-05.png',fit:'contain',
    points:[
     '1.1 确认工作站安全围栏内无人员、无工具、无杂物遗留。',
     '1.2 检查各急停按钮处于释放状态，安全门锁闭合。',
@@ -909,7 +914,7 @@ const SOP_STANDARDS=[
     '严禁短接或屏蔽安全联锁装置。',
     '开机前确认模台轨道上无其他模台或障碍物。'],
    params:[['集尘箱料位','正常'],['滤芯','无堵塞'],['砂纸/集尘袋','满足当班']]},
-  {name:'模台就位',img:'../assets/images/sop-binding-1.png',fit:'contain',
+  {name:'模台就位',img:'../assets/images/sop-sanding-06.png',fit:'contain',
    points:[
     '2.1 重载 AGV 将搭载建筑盒子的模台沿轨道送入工作站，到达预设停止位置。',
     '2.2 模台定位后自动锁定/夹紧，HMI 显示“模台就位”绿色状态指示。',
@@ -920,7 +925,7 @@ const SOP_STANDARDS=[
     '模台进入过程中，严禁人员进入安全围栏区域。',
     '如遇模台定位失败，应手动操作退出后重新进入，严禁强行锁定。'],
    params:[['重载 AGV','送入到位'],['模台锁定','正常'],['桁架位置','最高安全位']]},
-  {name:'视觉定位扫描',img:IMG_TOP,fit:'cover',pos:'50% 52%',
+  {name:'视觉定位扫描',img:'../assets/images/sop-sanding-07.png',fit:'cover',pos:'50% 52%',
    points:[
     '3.1 视觉扫描前，确认站内照明充足，墙面无反光或阴影干扰。',
     '3.2 视觉系统对盒子地板、内墙立面及外墙立面进行完整扫描，检测墙面垂直度、平整度，识别凹凸面、门窗洞口位置及尺寸。',
@@ -932,7 +937,7 @@ const SOP_STANDARDS=[
     '扫描过程中如出现识别异常，须停止作业并排查原因。',
     '外墙扫描时注意确认桁架工作范围覆盖完整，避免遗漏。'],
    params:[['定位精度','X/Y≤0.5mm'],['点云数据','已获取'],['识别异常','自动重试']]},
-  {name:'腻子打磨路径规划',img:'../assets/images/sop-process-4.png',fit:'contain',
+  {name:'腻子打磨路径规划',img:'../assets/images/sop-sanding-08.png',fit:'contain',
    points:[
     '4.1 系统根据三维点云模型自动规划打磨路径，识别高区与低区，生成对应打磨路径与压力参数。',
     '4.2 根据窗洞、门洞位置自动生成避障路径，匹配打磨压力和移动速度等工艺参数。',
@@ -945,7 +950,7 @@ const SOP_STANDARDS=[
    params:[['路径重叠率','≥30%'],['覆盖率','100%'],['HMI 预览','已确认']]}
  ]},
  {name:'整体打磨作业标准',items:[
-  {name:'大面打磨',img:'../assets/images/sop-process-2.jpg',fit:'contain',
+  {name:'大面打磨',img:'../assets/images/sop-sanding-09.png',fit:'contain',
    points:[
     '1.1 桁架搭载 6 轴机械臂按规划路径执行大面打磨，覆盖内墙、外墙立面、凸窗侧面及线盒洞口区域。',
     '1.2 打磨头通过力传感器实时监测打磨压力，自动补偿墙面不平导致的压力波动，实现恒压打磨；具备削峰填谷能力。',
@@ -957,7 +962,7 @@ const SOP_STANDARDS=[
     '严禁在吸尘系统未启动或报警状态下继续打磨。',
     '发现砂纸磨损明显或打磨效果异常时，须暂停更换砂纸后再继续。'],
    params:[['恒力精度','≤±1N'],['除尘率','≥98%'],['平整度','≤2mm/2m']]},
-  {name:'补磨',img:'../assets/images/sop-placement-2.png',fit:'contain',
+  {name:'补磨',img:'../assets/images/sop-sanding-10.png',fit:'contain',
    points:[
     '2.1 对大面未打磨到位的区域、线盒洞口位置、靠近阴角和门窗洞口周边的边角位置进行补磨。',
     '2.2 同样采用力传感器实时监测与恒压控制，具备削峰填谷能力，确保均匀打磨。',
@@ -968,7 +973,7 @@ const SOP_STANDARDS=[
     '线盒洞口及门窗洞口周边补磨时，须严格按避障路径执行，防止碰撞。',
     '补磨完成后，不得遗漏任何规划区域。'],
    params:[['恒压控制','实时'],['除尘率','≥98%'],['覆盖率','100%']]},
-  {name:'打磨质量控制',img:'../assets/images/sop-process-3.jpg',fit:'contain',
+  {name:'打磨质量控制',img:'../assets/images/sop-sanding-11.png',fit:'contain',
    points:[
     '3.1 打磨过程中通过视觉或人工抽检确认表面无砂纸痕、无波纹、无起皮、无裂缝。',
     '3.2 使用 2m 靠尺配合塞尺多点检测垂直度与平整度，合格标准为 ≤2mm/2m。',
@@ -979,7 +984,7 @@ const SOP_STANDARDS=[
     '抽检点应覆盖大面、线盒周边、门窗洞口附近等关键位置。',
     '记录打磨压力数据、质检结果，便于追溯。'],
    params:[['平整度','≤2mm/2m'],['抽检','多点覆盖'],['数据','实时记录']]},
-  {name:'吸尘系统运行与维护提示',img:'../assets/images/sop-placement-4.png',fit:'contain',
+  {name:'吸尘系统运行与维护提示',img:'../assets/images/sop-sanding-12.png',fit:'contain',
    points:[
     '4.1 打磨全程开启集成式吸尘系统，末端吸尘口紧贴打磨点。',
     '4.2 实时监控集尘箱料位与滤芯状态；料位达到报警阈值或滤芯堵塞时，系统自动提示。',
@@ -991,7 +996,7 @@ const SOP_STANDARDS=[
    params:[['除尘率','≥98%'],['集尘箱料位','实时监控'],['滤芯状态','正常']]}
  ]},
  {name:'人工打磨和设备归位作业标准',items:[
-  {name:'阴角与门窗洞口边角打磨',img:'../assets/images/sop-placement-3.png',fit:'contain',
+  {name:'阴角与门窗洞口边角打磨',img:'../assets/images/sop-sanding-13.png',fit:'contain',
    points:[
     '1.1 对阴角、窗洞和门洞边角 100mm 范围进行人工打磨。',
     '1.2 人工打磨后墙面细腻光滑，无砂纸痕、无波纹、无起皮、无裂缝。',
@@ -1004,7 +1009,7 @@ const SOP_STANDARDS=[
     '人工打磨产生的粉尘应及时清理，避免污染已完成墙面。',
     '严禁在设备未完全停机、安全门未打开确认的情况下进入作业区域。'],
    params:[['边角范围','100mm'],['方正度','≥99%'],['平整度','≤2mm/2m']]},
-  {name:'视觉终检',img:'../assets/images/sop-process-4.png',fit:'contain',
+  {name:'视觉终检',img:'../assets/images/sop-sanding-14.png',fit:'contain',
    points:[
     '2.1 人工打磨完成后，启动视觉终检，确认整体打磨质量。',
     '2.2 检查内墙与外墙目标区域覆盖率是否达到 100%，有无遗漏。',
@@ -1015,7 +1020,7 @@ const SOP_STANDARDS=[
     '严禁跳过终检直接送出模台。',
     '终检数据须记录并存档，便于质量追溯。'],
    params:[['覆盖率','100%'],['HMI','打磨合格'],['终检数据','已存档']]},
-  {name:'模台送出',img:'../assets/images/sop-binding-3.png',fit:'contain',
+  {name:'模台送出',img:'../assets/images/sop-sanding-15.png',fit:'contain',
    points:[
     '3.1 确认视觉终检合格后，模台解锁。',
     '3.2 重载 AGV 将模台沿轨道送出工作站，进入下一工序（喷底漆施工）。',
@@ -1026,7 +1031,7 @@ const SOP_STANDARDS=[
     '模台送出过程中严禁人员进入安全围栏区域。',
     '如遇送出异常，立即停机排查，严禁强行操作。'],
    params:[['下一工序','喷底漆施工'],['桁架/机械臂','最高安全位'],['轨道','清空']]},
-  {name:'设备归位与清理',img:'../assets/images/sop-placement-4.png',fit:'contain',
+  {name:'设备归位与清理',img:'../assets/images/sop-sanding-16.png',fit:'contain',
    points:[
     '4.1 模台送出后，桁架及机械臂自动或手动回到初始安全位置。',
     '4.2 检查打磨头、砂纸状态，必要时更换；清理集尘箱，确认滤芯状态。',
@@ -1107,10 +1112,10 @@ renderTasks();
 const ALARMS=[
  {lv:'warn',lvt:'一般',no:'WK-260924-001',type:'低于安全库存',dev:'砂纸仓 · 砂纸',
   cond:'当前库存 < 安全库存 500 张',value:'380 张',time:'2026-11-24 14:05:22',
-  desc:'砂纸余量低于安全库存，建议提前补料'},
+  desc:'砂纸余量低于安全库存，建议提前补料',matNo:'YCL-QM-SZ-0001',matName:'砂纸',matCat:'生产原材料',stock:'380 张',safe:'500 张',gap:'缺 120 张'},
  {lv:'warn',lvt:'一般',no:'WK-260924-002',type:'超最高库存',dev:'五金仓 · 集尘袋',
   cond:'当前库存 > 最高库存 120 件',value:'135 件',time:'2026-11-24 11:32:10',
-  desc:'集尘袋超出最高库存，建议暂停入库'},
+  desc:'集尘袋超出最高库存，建议暂停入库',matNo:'GCL-QM-CJ-0002',matName:'集尘袋',matCat:'工程材料',stock:'135 件',safe:'120 件',gap:'超 15 件'},
  {lv:'crit',lvt:'高',no:'ALM-260917-043',type:'状态告警',dev:'ST-MC-06 墙面腻子打磨',
   cond:'系统上报/上位机 · 恒力控制失效停机',value:'恒力失效',time:'2026-09-17 14:20:31',
   desc:'恒力控制失效停机，打磨作业暂停'},
@@ -1123,6 +1128,22 @@ const ALARMS=[
 ];
 const track=document.getElementById('alarmTrack'),dots=document.getElementById('dots');
 function cardHtml(a){
+  /* 安全库存预警：按 MES 安全库存预警清单八字段展示 */
+  if(a.type==='低于安全库存'||a.type==='超最高库存'){
+    const low=a.type==='低于安全库存';
+    return `<div class="alarm stock ${low?'low':'over'}">
+      <div class="r1"><span class="lv ${low?'low':'over'}">${a.type}</span><span class="no">${a.matNo}</span>
+        <span class="time">${a.time}</span></div>
+      <div class="r2 mat-name">${a.matName}</div>
+      <div class="fields">
+        <span title="分类"><i>分类</i><b>${a.matCat}</b></span>
+        <span title="在库"><i>在库</i><b>${a.stock}</b></span>
+        <span title="安全库存"><i>安全库存</i><b>${a.safe}</b></span>
+        <span title="缺口"><i>缺口</i><b class="${low?'gap-low':'gap-over'}">${a.gap}</b></span>
+      </div>
+    </div>`;
+  }
+  /* IOT 设备告警：保留通用八字段 */
   return `<div class="alarm ${a.lv}">
     <div class="r1"><span class="lv ${a.lv}">${a.lvt}</span><span class="no">${a.no}</span>
       <span class="pulse ${a.lv==='crit'?'':'w'}"></span><span class="time">${a.time}</span></div>

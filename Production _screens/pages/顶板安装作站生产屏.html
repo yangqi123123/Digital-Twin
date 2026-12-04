@@ -249,6 +249,13 @@
   .alarm .lv.crit{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
   .alarm .lv.warn{background:rgba(240,183,90,.16);color:var(--warning);border:1px solid rgba(240,183,90,.45);}
   .alarm .lv.info{background:rgba(62,134,180,.16);color:var(--info);border:1px solid rgba(62,134,180,.4);}
+  .alarm .lv.low{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
+  .alarm .lv.over{background:rgba(79,214,155,.16);color:var(--success);border:1px solid rgba(79,214,155,.4);}
+  .alarm.stock.low{border-left-color:var(--danger);background:linear-gradient(90deg,rgba(255,93,108,.10),rgba(18,62,92,.18));}
+  .alarm.stock.over{border-left-color:var(--success);background:linear-gradient(90deg,rgba(79,214,155,.10),rgba(18,62,92,.18));}
+  .alarm .mat-name{font-size:14px;font-weight:600;color:var(--text);}
+  .alarm .fields b.gap-low{color:var(--danger);}
+  .alarm .fields b.gap-over{color:var(--success);}
   .alarm .no{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--brand-cyan);letter-spacing:.3px;}
   .alarm .time{margin-left:auto;font-size:11px;color:var(--neutral);flex:0 0 auto;}
   .alarm .r2{margin-top:5px;font-size:13px;color:var(--text-secondary);line-height:1.4;}
@@ -508,7 +515,7 @@
           <div class="std-steps" id="stdSteps"></div>
           <div class="sop-main">
             <div class="sop-pic">
-              <img id="sopImg" src="../assets/images/sop-personnel.png" alt="作业标准图片">
+              <img id="sopImg" src="../assets/images/sop-ceiling-01.png" alt="作业标准图片">
               <span class="pic-tag" id="sopPicTag">标准图片 · 人员准备</span>
             </div>
             <div class="sop-detail">
@@ -849,11 +856,9 @@ document.getElementById('taskBody').addEventListener('click',e=>{
 /* ================= M0 工序步骤条（3 个作业标准）+ 标准作业视图轮播 =================
    节点序列取《产品需求分析报告》§2.2「顶板安装工作站」的 3 个作业标准；
    每条作业过程含工作要点 / 标准图片 / 注意事项，5s 自动轮播，点击圆点或左右箭头切换。 */
-const IMG_3D='../assets/images/sop-equipment-3d.png';
-const IMG_TOP='../assets/images/sop-layout-top.png';
 const SOP_STANDARDS=[
  {name:'作业前准备作业标准',items:[
-  {name:'人员准备',img:'../assets/images/sop-personnel.png',fit:'contain',
+  {name:'人员准备',img:'../assets/images/sop-ceiling-01.png',fit:'contain',
    points:[
     '1.1 操作人员需持证上岗（刷面识别），未刷卡或未授权人员禁止启动设备。',
     '1.2 熟悉桁架、机器人、视觉系统操作规范。',
@@ -864,7 +869,7 @@ const SOP_STANDARDS=[
     '异常处理：处理异常情况，不能解决的问题及时上报。',
     '安全事项：检查桁架下方有无障碍物。设备保养：定期加润滑油。'],
    params:[['持证上岗','100%'],['补料/清渣','已培训'],['劳保用品','齐全']]},
-  {name:'设备准备(一)',img:IMG_3D,fit:'cover',pos:'28% 50%',
+  {name:'设备准备(一)',img:'../assets/images/sop-ceiling-02.png',fit:'cover',pos:'28% 50%',
    points:[
     '2.1 桁架：检查轨道固定牢固、行走小车滑动顺畅、制动器灵敏有效，无卡顿、异响、变形。',
     '2.2 机械手臂：开机回零，检查运动轨迹、伺服电机、自动吊钩开合，确认顺畅、无报警、限位正常。'],
@@ -874,7 +879,7 @@ const SOP_STANDARDS=[
     '异常处理：上报专业技术人员处理。安全事项：检查设备运动范围内有无异物。',
     '设备保养：定期加润滑油。'],
    params:[['三轴运行','顺畅'],['制动器','灵敏'],['吊钩开合','顺畅']]},
-  {name:'设备准备(二)',img:IMG_TOP,fit:'cover',pos:'50% 50%',
+  {name:'设备准备(二)',img:'../assets/images/sop-ceiling-03.png',fit:'cover',pos:'50% 50%',
    points:[
     '2.3 焊接系统组件：检查焊丝是否缺料，清枪工站焊渣是否满料。',
     '2.4 送丝机构：检查送丝顺畅至焊枪，确认无卡顿堵塞。'],
@@ -884,7 +889,7 @@ const SOP_STANDARDS=[
     '异常处理：不能解决的问题及时上报，由专业技术人员解决。',
     '安全事项：检查设备状态。设备保养：日常检查维护。'],
    params:[['焊丝料位','充足'],['清枪工站','无满料'],['送丝','顺畅']]},
-  {name:'设备准备(三)',img:'../assets/images/sop-process-1.png',fit:'contain',
+  {name:'设备准备(三)',img:'../assets/images/sop-ceiling-04.png',fit:'contain',
    points:[
     '2.5 顶板形态正常、无破损、无变形。',
     '2.6 上料区无异物，安全防护装置完好。'],
@@ -894,7 +899,7 @@ const SOP_STANDARDS=[
     '异常处理：物料异常上报处理。安全事项：保证作业区畅通。',
     '设备保养：日常检查维护。'],
    params:[['顶板形态','完好'],['上料区','无异物'],['防护装置','完好']]},
-  {name:'物料与环境准备',img:'../assets/images/sop-process-1.png',fit:'contain',
+  {name:'物料与环境准备',img:'../assets/images/sop-ceiling-05.png',fit:'contain',
    points:[
     '3.1 核对焊丝型号、规格、数量，确认无误。',
     '3.2 清理作业区域杂物，保证桁架作业范围无遮挡，环境整洁无安全隐患。'],
@@ -906,7 +911,7 @@ const SOP_STANDARDS=[
    params:[['焊丝型号','一致'],['作业区','无遮挡'],['环境','整洁']]}
  ]},
  {name:'顶板吊装作业标准',items:[
-  {name:'开机初始化',img:'../assets/images/sop-process-1.png',fit:'contain',
+  {name:'开机初始化',img:'../assets/images/sop-ceiling-06.png',fit:'contain',
    points:[
     '1.1 依次开启设备总电源、控制系统电源、机械臂控制系统、桁架控制系统。',
     '1.2 设备自检无故障报警后，完成各机构回零复位，等待作业指令。'],
@@ -916,7 +921,7 @@ const SOP_STANDARDS=[
     '异常处理：移除障碍物，处理异常报警。安全事项：检查有无障碍物和异常报警。',
     '设备保养：定期检查线路是否老化，开关是否正常。'],
    params:[['自检','无故障'],['机构回零','已完成'],['作业区','无障碍物']]},
-  {name:'模台带模块流入',img:'../assets/images/sop-binding-1.png',fit:'contain',
+  {name:'模台带模块流入',img:'../assets/images/sop-ceiling-07.png',fit:'contain',
    points:[
     '2.1 调度模台和模块按照预设轨迹自动行驶至设备作业区，自动定位。',
     '2.2 模台到位后确认定位准确，HMI 显示就位状态。'],
@@ -925,7 +930,7 @@ const SOP_STANDARDS=[
     '质量标准：模台带模块准确到位。异常处理：无料、卡料找专业技术人员处理。',
     '安全事项：保证轨道畅通。设备保养：日常检查维护。'],
    params:[['模台定位','准确'],['轨道','畅通'],['HMI','就位']]},
-  {name:'顶板吊环识别',img:IMG_TOP,fit:'cover',pos:'50% 52%',
+  {name:'顶板吊环识别',img:'../assets/images/sop-ceiling-08.png',fit:'cover',pos:'50% 52%',
    points:[
     '3.1 视觉系统扫描整面顶板，识别吊环位置。',
     '3.2 识别精度 ±1mm，确认各吊环位置准确。'],
@@ -935,7 +940,7 @@ const SOP_STANDARDS=[
     '安全事项：桁架运行时不要进入桁架区域，处理设备异常时确保设备处于停机状态。',
     '设备保养：定期加润滑油。'],
    params:[['扫描范围','整面顶板'],['识别精度','±1mm'],['吊环位置','已确认']]},
-  {name:'顶板吊装',img:'../assets/images/sop-placement-2.png',fit:'contain',
+  {name:'顶板吊装',img:'../assets/images/sop-ceiling-09.png',fit:'contain',
    points:[
     '4.1 自动吊钩移动到吊环位置，自动勾住吊环。',
     '4.2 吊起顶板后移动到模块上方准确安装，安装误差 ±5mm。'],
@@ -946,7 +951,7 @@ const SOP_STANDARDS=[
    params:[['吊环勾住','全部'],['安装误差','±5mm'],['吊装状态','平稳']]}
  ]},
  {name:'墙板焊接作业标准',items:[
-  {name:'桁架机器人焊接',img:'../assets/images/sop-process-2.jpg',fit:'contain',
+  {name:'桁架机器人焊接',img:'../assets/images/sop-ceiling-10.png',fit:'contain',
    points:[
     '1.1 视觉/激光扫描系统进行焊缝识别。',
     '1.2 机器人焊接系统自动焊接。'],
@@ -956,7 +961,7 @@ const SOP_STANDARDS=[
     '安全事项：桁架运行时不要进入桁架区域，处理设备异常时确保设备处于停机状态。',
     '设备保养：定期加润滑油。'],
    params:[['焊缝识别','已完成'],['焊接系统','自动焊接'],['焊接质量','合格']]},
-  {name:'模台带模块流出',img:'../assets/images/sop-binding-3.png',fit:'contain',
+  {name:'模台带模块流出',img:'../assets/images/sop-ceiling-11.png',fit:'contain',
    points:[
     '2.1 调度模台和模块按照预设轨迹自动驶出设备作业区。',
     '2.2 确认下一工位轨道无异物、无模台，启动出料程序。'],
@@ -1035,10 +1040,10 @@ renderTasks();
 const ALARMS=[
  {lv:'warn',lvt:'一般',no:'WK-260924-001',type:'低于安全库存',dev:'焊丝仓 · 焊丝',
   cond:'当前库存 < 安全库存 200 盘',value:'156 盘',time:'2026-11-24 14:05:22',
-  desc:'焊丝余量低于安全库存，建议提前补料'},
+  desc:'焊丝余量低于安全库存，建议提前补料',matNo:'YCL-DB-HS-0001',matName:'焊丝',matCat:'生产原材料',stock:'156 盘',safe:'200 盘',gap:'缺 44 盘'},
  {lv:'warn',lvt:'一般',no:'WK-260924-002',type:'超最高库存',dev:'五金仓 · 自动吊钩',
   cond:'当前库存 > 最高库存 120 件',value:'135 件',time:'2026-11-24 11:32:10',
-  desc:'自动吊钩超出最高库存，建议暂停入库'},
+  desc:'自动吊钩超出最高库存，建议暂停入库',matNo:'GCL-DB-DG-0002',matName:'自动吊钩',matCat:'工程材料',stock:'135 件',safe:'120 件',gap:'超 15 件'},
  {lv:'crit',lvt:'高',no:'ALM-260917-043',type:'状态告警',dev:'ST-MC-12 顶板安装',
   cond:'系统上报/上位机 · 吊钩脱钩停机',value:'脱钩停机',time:'2026-09-17 14:20:31',
   desc:'吊钩脱钩停机，顶板吊装作业暂停'},
@@ -1051,6 +1056,22 @@ const ALARMS=[
 ];
 const track=document.getElementById('alarmTrack'),dots=document.getElementById('dots');
 function cardHtml(a){
+  /* 安全库存预警：按 MES 安全库存预警清单八字段展示 */
+  if(a.type==='低于安全库存'||a.type==='超最高库存'){
+    const low=a.type==='低于安全库存';
+    return `<div class="alarm stock ${low?'low':'over'}">
+      <div class="r1"><span class="lv ${low?'low':'over'}">${a.type}</span><span class="no">${a.matNo}</span>
+        <span class="time">${a.time}</span></div>
+      <div class="r2 mat-name">${a.matName}</div>
+      <div class="fields">
+        <span title="分类"><i>分类</i><b>${a.matCat}</b></span>
+        <span title="在库"><i>在库</i><b>${a.stock}</b></span>
+        <span title="安全库存"><i>安全库存</i><b>${a.safe}</b></span>
+        <span title="缺口"><i>缺口</i><b class="${low?'gap-low':'gap-over'}">${a.gap}</b></span>
+      </div>
+    </div>`;
+  }
+  /* IOT 设备告警：保留通用八字段 */
   return `<div class="alarm ${a.lv}">
     <div class="r1"><span class="lv ${a.lv}">${a.lvt}</span><span class="no">${a.no}</span>
       <span class="pulse ${a.lv==='crit'?'':'w'}"></span><span class="time">${a.time}</span></div>

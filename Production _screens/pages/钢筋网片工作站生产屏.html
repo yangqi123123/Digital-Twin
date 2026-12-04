@@ -249,6 +249,13 @@
   .alarm .lv.crit{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
   .alarm .lv.warn{background:rgba(240,183,90,.16);color:var(--warning);border:1px solid rgba(240,183,90,.45);}
   .alarm .lv.info{background:rgba(62,134,180,.16);color:var(--info);border:1px solid rgba(62,134,180,.4);}
+  .alarm .lv.low{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
+  .alarm .lv.over{background:rgba(79,214,155,.16);color:var(--success);border:1px solid rgba(79,214,155,.4);}
+  .alarm.stock.low{border-left-color:var(--danger);background:linear-gradient(90deg,rgba(255,93,108,.10),rgba(18,62,92,.18));}
+  .alarm.stock.over{border-left-color:var(--success);background:linear-gradient(90deg,rgba(79,214,155,.10),rgba(18,62,92,.18));}
+  .alarm .mat-name{font-size:14px;font-weight:600;color:var(--text);}
+  .alarm .fields b.gap-low{color:var(--danger);}
+  .alarm .fields b.gap-over{color:var(--success);}
   .alarm .no{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--brand-cyan);letter-spacing:.3px;}
   .alarm .time{margin-left:auto;font-size:11px;color:var(--neutral);flex:0 0 auto;}
   .alarm .r2{margin-top:5px;font-size:13px;color:var(--text-secondary);line-height:1.4;}
@@ -1107,10 +1114,10 @@ renderTasks();
 const ALARMS=[
  {lv:'warn',lvt:'一般',no:'WK-260924-001',type:'低于安全库存',dev:'钢材仓 · 绑丝',
   cond:'当前库存 < 安全库存 25kg',value:'18kg',time:'2026-11-24 14:05:22',
-  desc:'绑丝余量低于安全库存，建议提前补料'},
+  desc:'绑丝余量低于安全库存，建议提前补料',matNo:'YCL-GJ-BS-0001',matName:'绑丝',matCat:'生产原材料',stock:'18kg',safe:'25kg',gap:'缺 7kg'},
  {lv:'warn',lvt:'一般',no:'WK-260924-002',type:'超最高库存',dev:'五金仓 · 绑扎机具',
   cond:'当前库存 > 最高库存 120 件',value:'135 件',time:'2026-11-24 11:32:10',
-  desc:'绑扎机具超出最高库存，建议暂停入库'},
+  desc:'绑扎机具超出最高库存，建议暂停入库',matNo:'GCL-GJ-QJ-0002',matName:'绑扎机具',matCat:'工程材料',stock:'135 件',safe:'120 件',gap:'超 15 件'},
  {lv:'crit',lvt:'高',no:'ALM-260917-043',type:'状态告警',dev:'ST-MC-03 钢筋网片',
   cond:'系统上报/上位机 · 卡丝停机',value:'卡丝停机',time:'2026-09-17 14:20:31',
   desc:'绑扎卡丝停机，网片作业暂停'},
@@ -1123,6 +1130,22 @@ const ALARMS=[
 ];
 const track=document.getElementById('alarmTrack'),dots=document.getElementById('dots');
 function cardHtml(a){
+  /* 安全库存预警：按 MES 安全库存预警清单八字段展示 */
+  if(a.type==='低于安全库存'||a.type==='超最高库存'){
+    const low=a.type==='低于安全库存';
+    return `<div class="alarm stock ${low?'low':'over'}">
+      <div class="r1"><span class="lv ${low?'low':'over'}">${a.type}</span><span class="no">${a.matNo}</span>
+        <span class="time">${a.time}</span></div>
+      <div class="r2 mat-name">${a.matName}</div>
+      <div class="fields">
+        <span title="分类"><i>分类</i><b>${a.matCat}</b></span>
+        <span title="在库"><i>在库</i><b>${a.stock}</b></span>
+        <span title="安全库存"><i>安全库存</i><b>${a.safe}</b></span>
+        <span title="缺口"><i>缺口</i><b class="${low?'gap-low':'gap-over'}">${a.gap}</b></span>
+      </div>
+    </div>`;
+  }
+  /* IOT 设备告警：保留通用八字段 */
   return `<div class="alarm ${a.lv}">
     <div class="r1"><span class="lv ${a.lv}">${a.lvt}</span><span class="no">${a.no}</span>
       <span class="pulse ${a.lv==='crit'?'':'w'}"></span><span class="time">${a.time}</span></div>

@@ -249,6 +249,13 @@
   .alarm .lv.crit{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
   .alarm .lv.warn{background:rgba(240,183,90,.16);color:var(--warning);border:1px solid rgba(240,183,90,.45);}
   .alarm .lv.info{background:rgba(62,134,180,.16);color:var(--info);border:1px solid rgba(62,134,180,.4);}
+  .alarm .lv.low{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
+  .alarm .lv.over{background:rgba(79,214,155,.16);color:var(--success);border:1px solid rgba(79,214,155,.4);}
+  .alarm.stock.low{border-left-color:var(--danger);background:linear-gradient(90deg,rgba(255,93,108,.10),rgba(18,62,92,.18));}
+  .alarm.stock.over{border-left-color:var(--success);background:linear-gradient(90deg,rgba(79,214,155,.10),rgba(18,62,92,.18));}
+  .alarm .mat-name{font-size:14px;font-weight:600;color:var(--text);}
+  .alarm .fields b.gap-low{color:var(--danger);}
+  .alarm .fields b.gap-over{color:var(--success);}
   .alarm .no{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--brand-cyan);letter-spacing:.3px;}
   .alarm .time{margin-left:auto;font-size:11px;color:var(--neutral);flex:0 0 auto;}
   .alarm .r2{margin-top:5px;font-size:13px;color:var(--text-secondary);line-height:1.4;}
@@ -508,7 +515,7 @@
           <div class="std-steps" id="stdSteps"></div>
           <div class="sop-main">
             <div class="sop-pic">
-              <img id="sopImg" src="../assets/images/sop-personnel.png" alt="作业标准图片">
+              <img id="sopImg" src="../assets/images/sop-tile-01.png" alt="作业标准图片">
               <span class="pic-tag" id="sopPicTag">标准图片 · 人员准备</span>
             </div>
             <div class="sop-detail">
@@ -851,11 +858,9 @@ document.getElementById('taskBody').addEventListener('click',e=>{
 /* ================= M0 工序步骤条（4 个作业标准）+ 标准作业视图轮播 =================
    节点序列取《产品需求分析报告》§2.2「地砖铺贴工作站」的 4 个作业标准；
    每条作业过程含工作要点 / 标准图片 / 注意事项，5s 自动轮播，点击圆点或左右箭头切换。 */
-const IMG_3D='../assets/images/sop-equipment-3d.png';
-const IMG_TOP='../assets/images/sop-layout-top.png';
 const SOP_STANDARDS=[
  {name:'作业前准备作业标准',items:[
-  {name:'人员准备',img:'../assets/images/sop-personnel.png',fit:'contain',
+  {name:'人员准备',img:'../assets/images/sop-tile-01.png',fit:'contain',
    points:[
     '1.1 操作人员需持证上岗（刷卡/刷面识别），未授权人员禁止启动设备。',
     '1.2 熟悉龙门桁架、铺贴机械臂、布料机器人、协作 AGV、瓷砖胶系统、视觉系统及安全联锁的操作规范。',
@@ -866,7 +871,7 @@ const SOP_STANDARDS=[
     '熟悉急停按钮位置和操作，发生异常时立即停机。',
     '严禁未穿戴完整防护用品进入作业区域。'],
    params:[['持证上岗','100%'],['双机器人轮换','已培训'],['防护用品','齐全']]},
-  {name:'设备准备(一)',img:IMG_3D,fit:'cover',pos:'28% 50%',
+  {name:'设备准备(一)',img:'../assets/images/sop-tile-02.png',fit:'cover',pos:'28% 50%',
    points:[
     '2.1 安全围栏与联锁：检查安全围栏完整性、安全门锁闭合状态、急停按钮是否处于释放位置，声光报警功能正常。',
     '2.2 龙门桁架：检查机械结构、导轨、伺服电机及限位开关；空载试运行确认 X/Y/Z 轴运动平稳、无异响。',
@@ -876,7 +881,7 @@ const SOP_STANDARDS=[
     '检查各轴限位开关、安全门、急停按钮功能正常。',
     '严禁短接或屏蔽安全联锁装置。'],
    params:[['安全围栏','完整'],['机械臂回零','正常'],['限位开关','正常']]},
-  {name:'设备准备(二)',img:IMG_3D,fit:'cover',pos:'78% 48%',
+  {name:'设备准备(二)',img:'../assets/images/sop-tile-03.png',fit:'cover',pos:'78% 48%',
    points:[
     '2.4 布料机器人与协作 AGV：检查电量/气源、导航系统、真空吸盘状态，确认可正常启动与通信。',
     '2.5 瓷砖胶系统：检查拆包机构、搅拌装置、供料管路及加水系统，确认无堵塞、无泄漏。',
@@ -886,7 +891,7 @@ const SOP_STANDARDS=[
     '瓷砖胶系统存在泄漏或压力异常时，须先处理再开机。',
     '视觉系统标定异常或镜头污染时，须清洁并重新确认后再继续。'],
    params:[['真空吸盘','正常'],['瓷砖胶系统','无泄漏'],['视觉标定','正常']]},
-  {name:'物料与环境准备',img:'../assets/images/sop-process-1.png',fit:'contain',
+  {name:'物料与环境准备',img:'../assets/images/sop-tile-04.png',fit:'contain',
    points:[
     '3.1 确认工作站安全围栏内无人员、无工具、无杂物遗留。',
     '3.2 检查各急停按钮处于释放状态，安全门锁闭合。',
@@ -899,7 +904,7 @@ const SOP_STANDARDS=[
    params:[['备用瓷砖','满足当班'],['瓷砖胶','满足当班'],['安全门','闭锁']]}
  ]},
  {name:'前序准备与物料就位作业标准',items:[
-  {name:'地面预处理确认',img:'../assets/images/sop-process-1.png',fit:'contain',
+  {name:'地面预处理确认',img:'../assets/images/sop-tile-05.png',fit:'contain',
    points:[
     '1.1 确认建筑盒子地面已完成人工清灰，无明显浮尘、杂物。',
     '1.2 确认地面已预湿润，表面无明显积水或水珠。',
@@ -910,7 +915,7 @@ const SOP_STANDARDS=[
     '预湿后若出现明显积水，须重新处理至表面仅潮湿、无自由水状态，否则影响瓷砖胶性能。',
     '发现地面存在明显空鼓、裂缝或平整度异常时，须暂停并反馈前序工序，不得强行进入铺贴。'],
    params:[['清灰','完成'],['预湿润','无积水'],['参考线','1m 控制线']]},
-  {name:'原材配送与就位',img:'../assets/images/sop-binding-1.png',fit:'contain',
+  {name:'原材配送与就位',img:'../assets/images/sop-tile-06.png',fit:'contain',
    points:[
     '2.1 确认 MOM 系统已下达本套盒子的原材需求（瓷砖型号、规格、数量及瓷砖胶用量）。',
     '2.2 仓库 AGV 将瓷砖、瓷砖胶、清水配送至线边库指定位置。',
@@ -922,7 +927,7 @@ const SOP_STANDARDS=[
     '线边库物料不得占用安全通道、模台轨道及机器人活动范围，保持通道畅通。',
     '瓷砖胶须核对生产日期与保质期，过期或包装破损的胶料禁止使用。'],
    params:[['工单物料','已下达'],['规格数量','一致'],['保质期','合格']]},
-  {name:'瓷砖胶制备',img:'../assets/images/sop-process-2.jpg',fit:'contain',
+  {name:'瓷砖胶制备',img:'../assets/images/sop-tile-07.png',fit:'contain',
    points:[
     '3.1 瓷砖胶自动拆包机器人完成拆包，将胶粉送入配料供料设备。',
     '3.2 按工艺设定水灰比自动加水（误差≤±5%），启动搅拌至均匀。',
@@ -933,7 +938,7 @@ const SOP_STANDARDS=[
     '熟化时间不足严禁提前供胶，否则将严重影响瓷砖粘结强度和空鼓率。',
     '制备过程中出现管路堵塞、泄漏或压力异常，立即停机处理。'],
    params:[['加水误差','≤±5%'],['熟化时间','满足设定'],['供胶压力','正常']]},
-  {name:'瓷砖上料（人工助力）',img:'../assets/images/sop-process-3.jpg',fit:'contain',
+  {name:'瓷砖上料（人工助力）',img:'../assets/images/sop-tile-08.png',fit:'contain',
    points:[
     '4.1 人工将瓷砖从配送料架转移至布料机器人上料工位。',
     '4.2 确认瓷砖摆放方向、数量满足布料机器人抓取要求。',
@@ -947,7 +952,7 @@ const SOP_STANDARDS=[
    params:[['上料方向','满足抓取'],['破损剔除','即时补足'],['HMI 状态','上料完成']]}
  ]},
  {name:'铺贴作业准备工序作业标准',items:[
-  {name:'模台就位与锁定',img:'../assets/images/sop-binding-1.png',fit:'contain',
+  {name:'模台就位与锁定',img:'../assets/images/sop-tile-09.png',fit:'contain',
    points:[
     '1.1 重载 AGV 将搭载建筑盒子的模台沿轨道送入工作站，到达预设停止位置。',
     '1.2 模台定位后自动锁定/夹紧，HMI 显示“模台就位”绿色状态指示。',
@@ -959,7 +964,7 @@ const SOP_STANDARDS=[
     '如遇模台定位失败或偏移，应手动操作退出后重新进入，严禁强行锁定。',
     '模台未完全锁定或 HMI 未显示就位状态时，禁止启动扫描与规划。'],
    params:[['重载 AGV','送入到位'],['模台锁定','正常'],['桁架位置','最高安全位']]},
-  {name:'安全与环境确认',img:IMG_TOP,fit:'cover',pos:'50% 50%',
+  {name:'安全与环境确认',img:'../assets/images/sop-tile-10.png',fit:'cover',pos:'50% 50%',
    points:[
     '2.1 确认工作站安全围栏内无人员、无工具、无杂物遗留。',
     '2.2 检查各急停按钮处于释放状态，安全门锁已闭合。',
@@ -970,7 +975,7 @@ const SOP_STANDARDS=[
     '发现围栏内有遗留物品或人员时，必须清除并重新确认后再继续。',
     '布料机器人或 AGV 未回到安全位置时，不得进行模台锁定后的下一步操作。'],
    params:[['安全围栏','闭合'],['真空系统','正常'],['物料状态','满足需求']]},
-  {name:'视觉扫描与定位',img:IMG_TOP,fit:'cover',pos:'50% 52%',
+  {name:'视觉扫描与定位',img:'../assets/images/sop-tile-11.png',fit:'cover',pos:'50% 52%',
    points:[
     '3.1 视觉扫描前确认站内照明充足，地面无强反光或阴影干扰。',
     '3.2 视觉系统对盒子地面进行完整扫描，检测平整度、识别门洞位置及尺寸。',
@@ -981,7 +986,7 @@ const SOP_STANDARDS=[
     '扫描过程中出现识别异常或数据丢失，须停止作业并排查原因（镜头污染、光照、地面反光等）。',
     '门洞位置识别不准确时，须人工复核确认，防止布料机器人进盒路径错误。'],
    params:[['照明','充足'],['点云数据','已获取'],['识别异常','自动重试']]},
-  {name:'铺贴路径规划与确认',img:'../assets/images/sop-process-4.png',fit:'contain',
+  {name:'铺贴路径规划与确认',img:'../assets/images/sop-tile-12.png',fit:'contain',
    points:[
     '4.1 系统根据 BIM 排砖方案与扫描点云数据，自动生成全底板铺贴路径与顺序。',
     '4.2 路径规划考虑瓷砖胶开放时间、门洞避让、双机器人轮换节点。',
@@ -994,7 +999,7 @@ const SOP_STANDARDS=[
    params:[['BIM 排砖','已匹配'],['门洞避让','已规划'],['HMI 确认','已完成']]}
  ]},
  {name:'整体铺贴作业标准',items:[
-  {name:'布料机器人进盒与供胶对接',img:'../assets/images/sop-placement-2.png',fit:'contain',
+  {name:'布料机器人进盒与供胶对接',img:'../assets/images/sop-tile-13.png',fit:'contain',
    points:[
     '1.1 布料机器人与瓷砖胶供料系统完成对接，确认供胶管路连接可靠、压力正常。',
     '1.2 协作 AGV 携带布料机器人寻找建筑盒子门洞，确认门洞通道畅通。',
@@ -1005,7 +1010,7 @@ const SOP_STANDARDS=[
     '供胶对接未完成或压力异常时，禁止进入铺贴流程。',
     '布料机器人进盒过程中，人员严禁进入安全围栏及门洞附近区域。'],
    params:[['供胶对接','完成'],['门洞通道','畅通'],['HMI','进盒完成']]},
-  {name:'背涂胶与瓷砖铺贴',img:'../assets/images/sop-process-2.jpg',fit:'contain',
+  {name:'背涂胶与瓷砖铺贴',img:'../assets/images/sop-tile-14.png',fit:'contain',
    points:[
     '2.1 布料机器人按规划路径运动至目标位置，对瓷砖背面进行均匀涂胶。',
     '2.2 龙门桁架搭载铺贴机械臂完成瓷砖抓取，移动至铺贴位置。',
@@ -1017,7 +1022,7 @@ const SOP_STANDARDS=[
     '严禁在真空吸盘吸附力不足或瓷砖未抓稳的情况下继续移动。',
     '发现瓷砖破损、缺胶或铺贴位置明显偏差时，立即标记并转入补铺或人工处理流程。'],
    params:[['背涂胶','均匀'],['铺贴压力','按设定'],['开放时间','内完成']]},
-  {name:'双机器人轮换补给',img:'../assets/images/sop-binding-2.png',fit:'contain',
+  {name:'双机器人轮换补给',img:'../assets/images/sop-tile-15.png',fit:'contain',
    points:[
     '3.1 一号布料机器人在盒内持续作业时，二号布料机器人由协作 AGV 背负完成瓷砖与瓷砖胶补给。',
     '3.2 二号机器人补给完成后进入盒子，与一号机器人完成作业交接。',
@@ -1029,7 +1034,7 @@ const SOP_STANDARDS=[
     '交接信号未在 HMI 确认前，不得释放正在作业的机器人。',
     '轮换异常（通信中断、定位失败）时立即停机，人工介入处理后再恢复。'],
    params:[['轮换节点','按规划'],['补给','完成'],['交接信号','HMI 确认']]},
-  {name:'过程质量检测与覆盖确认',img:'../assets/images/sop-process-3.jpg',fit:'contain',
+  {name:'过程质量检测与覆盖确认',img:'../assets/images/sop-tile-16.png',fit:'contain',
    points:[
     '4.1 铺贴过程中视觉系统实时检测砖面平整度、砖缝宽度（2～3mm）及相邻砖高低差。',
     '4.2 对检测出的超差区域进行自动标记，支持后续补铺或人工处理。',
@@ -1043,7 +1048,7 @@ const SOP_STANDARDS=[
    params:[['砖缝宽度','2～3mm'],['覆盖率','100%'],['质量数据','实时记录']]}
  ]},
  {name:'人工收尾与设备归位清理作业标准',items:[
-  {name:'人工边角收尾处理',img:'../assets/images/sop-placement-3.png',fit:'contain',
+  {name:'人工边角收尾处理',img:'../assets/images/sop-tile-17.png',fit:'contain',
    points:[
     '1.1 对门洞边、墙根边角及非整砖区域进行人工铺贴收尾。',
     '1.2 人工铺贴后砖面应平整、砖缝均匀（2～3mm），与自动铺贴区域衔接自然，无明显高低差。',
@@ -1054,7 +1059,7 @@ const SOP_STANDARDS=[
     '操作人员须穿戴完整防护用品，防止瓷砖胶接触皮肤或吸入粉尘。',
     '严禁在设备未完全停机、安全门未打开确认的情况下进入盒子内部作业。'],
    params:[['砖缝','2～3mm'],['高低差','≤0.5mm'],['水平度','≤3mm/2m']]},
-  {name:'质量终检与确认',img:'../assets/images/sop-process-4.png',fit:'contain',
+  {name:'质量终检与确认',img:'../assets/images/sop-tile-18.png',fit:'contain',
    points:[
     '2.1 人工收尾完成后，启动视觉终检或进行人工抽检，确认整体铺贴质量。',
     '2.2 检查全底板覆盖率是否达到 100%，有无遗漏区域。',
@@ -1065,7 +1070,7 @@ const SOP_STANDARDS=[
     '严禁跳过终检直接送出模台。',
     '抽检点应覆盖大面、门洞周边、墙根及自动与人工交接区域。'],
    params:[['覆盖率','100%'],['HMI','铺贴合格'],['抽检','覆盖关键区域']]},
-  {name:'模台解锁与送出',img:'../assets/images/sop-binding-3.png',fit:'contain',
+  {name:'模台解锁与送出',img:'../assets/images/sop-tile-19.png',fit:'contain',
    points:[
     '3.1 确认视觉终检或人工终检合格后，模台解锁。',
     '3.2 重载 AGV 将模台沿轨道送出工作站，进入下一工序。',
@@ -1077,7 +1082,7 @@ const SOP_STANDARDS=[
     '如遇送出异常，立即停机排查，严禁强行操作。',
     '未收到“铺贴合格”状态信号时，禁止解锁送出。'],
    params:[['终检','合格'],['桁架/机械臂','最高安全位'],['轨道','清空']]},
-  {name:'设备归位与清理',img:'../assets/images/sop-placement-4.png',fit:'contain',
+  {name:'设备归位与清理',img:'../assets/images/sop-tile-20.png',fit:'contain',
    points:[
     '4.1 模台送出后，龙门桁架、铺贴机械臂、布料机器人自动或手动回到初始安全位置。',
     '4.2 检查真空吸盘、供胶管路状态，必要时清理或更换；确认污水收集水槽并及时处理。',
@@ -1158,10 +1163,10 @@ renderTasks();
 const ALARMS=[
  {lv:'warn',lvt:'一般',no:'WK-260924-001',type:'低于安全库存',dev:'地砖仓 · 抛光砖',
   cond:'当前库存 < 安全库存 500 片',value:'380 片',time:'2026-11-24 14:05:22',
-  desc:'地砖余量低于安全库存，建议提前补料'},
+  desc:'地砖余量低于安全库存，建议提前补料',matNo:'YCL-DZ-PZ-0001',matName:'抛光砖',matCat:'生产原材料',stock:'380 片',safe:'500 片',gap:'缺 120 片'},
  {lv:'warn',lvt:'一般',no:'WK-260924-002',type:'超最高库存',dev:'五金仓 · 真空吸盘',
   cond:'当前库存 > 最高库存 120 件',value:'135 件',time:'2026-11-24 11:32:10',
-  desc:'真空吸盘超出最高库存，建议暂停入库'},
+  desc:'真空吸盘超出最高库存，建议暂停入库',matNo:'GCL-DZ-XP-0002',matName:'真空吸盘',matCat:'工程材料',stock:'135 件',safe:'120 件',gap:'超 15 件'},
  {lv:'crit',lvt:'高',no:'ALM-260917-043',type:'状态告警',dev:'ST-MC-04 地砖铺贴',
   cond:'系统上报/上位机 · 瓷砖胶管路堵塞停机',value:'管路堵塞',time:'2026-09-17 14:20:31',
   desc:'瓷砖胶供料管路堵塞，铺贴作业暂停'},
@@ -1174,6 +1179,22 @@ const ALARMS=[
 ];
 const track=document.getElementById('alarmTrack'),dots=document.getElementById('dots');
 function cardHtml(a){
+  /* 安全库存预警：按 MES 安全库存预警清单八字段展示 */
+  if(a.type==='低于安全库存'||a.type==='超最高库存'){
+    const low=a.type==='低于安全库存';
+    return `<div class="alarm stock ${low?'low':'over'}">
+      <div class="r1"><span class="lv ${low?'low':'over'}">${a.type}</span><span class="no">${a.matNo}</span>
+        <span class="time">${a.time}</span></div>
+      <div class="r2 mat-name">${a.matName}</div>
+      <div class="fields">
+        <span title="分类"><i>分类</i><b>${a.matCat}</b></span>
+        <span title="在库"><i>在库</i><b>${a.stock}</b></span>
+        <span title="安全库存"><i>安全库存</i><b>${a.safe}</b></span>
+        <span title="缺口"><i>缺口</i><b class="${low?'gap-low':'gap-over'}">${a.gap}</b></span>
+      </div>
+    </div>`;
+  }
+  /* IOT 设备告警：保留通用八字段 */
   return `<div class="alarm ${a.lv}">
     <div class="r1"><span class="lv ${a.lv}">${a.lvt}</span><span class="no">${a.no}</span>
       <span class="pulse ${a.lv==='crit'?'':'w'}"></span><span class="time">${a.time}</span></div>

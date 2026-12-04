@@ -249,6 +249,13 @@
   .alarm .lv.crit{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
   .alarm .lv.warn{background:rgba(240,183,90,.16);color:var(--warning);border:1px solid rgba(240,183,90,.45);}
   .alarm .lv.info{background:rgba(62,134,180,.16);color:var(--info);border:1px solid rgba(62,134,180,.4);}
+  .alarm .lv.low{background:rgba(255,93,108,.18);color:var(--danger);border:1px solid rgba(255,93,108,.45);}
+  .alarm .lv.over{background:rgba(79,214,155,.16);color:var(--success);border:1px solid rgba(79,214,155,.4);}
+  .alarm.stock.low{border-left-color:var(--danger);background:linear-gradient(90deg,rgba(255,93,108,.10),rgba(18,62,92,.18));}
+  .alarm.stock.over{border-left-color:var(--success);background:linear-gradient(90deg,rgba(79,214,155,.10),rgba(18,62,92,.18));}
+  .alarm .mat-name{font-size:14px;font-weight:600;color:var(--text);}
+  .alarm .fields b.gap-low{color:var(--danger);}
+  .alarm .fields b.gap-over{color:var(--success);}
   .alarm .no{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--brand-cyan);letter-spacing:.3px;}
   .alarm .time{margin-left:auto;font-size:11px;color:var(--neutral);flex:0 0 auto;}
   .alarm .r2{margin-top:5px;font-size:13px;color:var(--text-secondary);line-height:1.4;}
@@ -854,7 +861,7 @@ const IMG_3D='../assets/images/sop-equipment-3d.png';
 const IMG_TOP='../assets/images/sop-layout-top.png';
 const SOP_STANDARDS=[
  {name:'作业前准备作业标准',items:[
-  {name:'人员准备',img:'../assets/images/sop-personnel.png',fit:'contain',
+  {name:'人员准备',img:'../assets/images/sop-floor-01.png',fit:'contain',
    points:[
     '1.1 操作人员需持证上岗（刷面）；熟悉龙门桁架机械手、整平末端、AGV/RGV 等操作规范。',
     '1.2 经过专项工序培训，掌握工艺节拍、平整度标准（±3mm）、工作站各系统操作标准。',
@@ -863,7 +870,7 @@ const SOP_STANDARDS=[
     '身体状态良好：作业前禁止饮酒、服用影响精神状态的药物；若身体存在疲劳、眩晕等不适症状，应立即更换作业人员。',
     '熟悉急停按钮位置和操作；发生异常时立即停机并清理。'],
    params:[['持证上岗','100%'],['平整度标准','±3mm'],['防护用品','齐全']]},
-  {name:'设备准备(一)',img:IMG_3D,fit:'cover',pos:'28% 50%',
+  {name:'设备准备(一)',img:'../assets/images/sop-floor-02.png',fit:'cover',pos:'28% 50%',
    points:[
     '2.1 工作站：检查安全围栏、安全门、急停按钮、声光报警装置功能是否正常。',
     '2.2 龙门桁架：检查 X/Y/Z 轴机械结构、导轨、拖链、电气与控制系统、安全装置（三重限位），空载试运行确认无报警。',
@@ -872,7 +879,7 @@ const SOP_STANDARDS=[
     '进入机械手安全区域之前，须确保关闭主电源及气压源，并将气、电源接头卸下。',
     '检查各轴限位开关、安全门、急停按钮功能正常；检查视觉系统标定状态。'],
    params:[['三重限位','正常'],['空载试运行','无报警'],['系统通讯','正常']]},
-  {name:'设备准备(二)',img:IMG_TOP,fit:'cover',pos:'50% 50%',
+  {name:'设备准备(二)',img:'../assets/images/sop-floor-03.png',fit:'cover',pos:'50% 50%',
    points:[
     '2.4 整平末端：检查刮板磨损及橡胶刮片状态、振动器固定及激振力、水平/垂直转向机构动作是否正常。',
     '2.5 视觉系统：检查 3D 激光相机、激光位移传感器、激光雷达镜头清洁状态及标定数据，确认无异常。',
@@ -881,7 +888,7 @@ const SOP_STANDARDS=[
     '来料状态：混凝土塌落度 180±20mm，底板钢筋网片、水电管线铺设完成；模台定位锁定机构完好。',
     '安全事项：模台进出卷帘打开前桁架末端提升至最高处，安全门打开时设备自动断电停机。'],
    params:[['塌落度','180±20mm'],['视觉标定','正常'],['清洗系统','就绪']]},
-  {name:'物料与环境准备',img:'../assets/images/sop-process-1.png',fit:'contain',
+  {name:'物料与环境准备',img:'../assets/images/sop-floor-04.png',fit:'contain',
    points:[
     '3.1 确认工作站安全围栏内无人员、无工具、无杂物遗留。',
     '3.2 检查各急停按钮是否处于释放状态，安全门锁是否闭合。',
@@ -892,7 +899,7 @@ const SOP_STANDARDS=[
    params:[['安全围栏','闭合'],['急停按钮','已释放'],['通道','清空']]}
  ]},
  {name:'整平作业准备工序作业标准',items:[
-  {name:'开机前准备',img:'../assets/images/sop-process-1.png',fit:'contain',
+  {name:'开机前准备',img:'../assets/images/sop-floor-05.png',fit:'contain',
    points:[
     '1.1 确认工作站安全围栏内无人员、无工具、无杂物遗留。',
     '1.2 检查各急停按钮处于释放状态，安全门锁闭合。',
@@ -902,7 +909,7 @@ const SOP_STANDARDS=[
     '来料状态：混凝土塌落度不符合要求时严禁进入整平工序。',
     '安全事项：安全围栏未闭合、安全门未锁闭严禁启动设备。'],
    params:[['塌落度','180±20mm'],['集料槽','就位'],['验收','合格']]},
-  {name:'模台进入与定位锁定',img:'../assets/images/sop-binding-1.png',fit:'contain',
+  {name:'模台进入与定位锁定',img:'../assets/images/sop-floor-06.png',fit:'contain',
    points:[
     '2.1 重载 AGV/RGV 与模台对接，沿 Y 轴方向（长度方向）匀速送入工作站，进入过程中通过监控摄像头观察模块状态。',
     '2.2 模台进入过程中桁架整平末端处于最高处锁定位置，避免碰撞。',
@@ -913,7 +920,7 @@ const SOP_STANDARDS=[
     '模台进入过程中，严禁人员进入工作站区域。',
     '如遇模台定位失败，应手动操作模台退出后重新进入，严禁强行锁定。'],
    params:[['送入方向','Y 轴'],['末端位置','最高处锁定'],['定位失败','3 次报警']]},
-  {name:'3D扫描建图',img:IMG_TOP,fit:'cover',pos:'50% 50%',
+  {name:'3D扫描建图',img:'../assets/images/sop-floor-07.png',fit:'cover',pos:'50% 50%',
    points:[
     '3.1 确认站内照明充足、粉尘环境满足扫描要求，桁架按规划轨迹运行，3D 激光相机对模块内腔进行全局扫描（精度 ±1mm）。',
     '3.2 识别底板混凝土堆积高度及分布、墙边阴角、门洞、窗洞位置。',
@@ -924,7 +931,7 @@ const SOP_STANDARDS=[
     '扫描数据异常（混凝土堆积过高、缺料）时，停止作业并人工核实。',
     '保持相机镜头清洁，防止粉尘影响扫描精度。'],
    params:[['扫描精度','±1mm'],['定位成功率','≥99.5%'],['结果确认','操作工确认']]},
-  {name:'路径规划',img:'../assets/images/sop-process-4.png',fit:'contain',
+  {name:'路径规划',img:'../assets/images/sop-floor-08.png',fit:'contain',
    points:[
     '4.1 系统根据扫描结果自动生成避障路径和整平作业路径（粗平往复、精平轨迹）。',
     '4.2 自动识别墙根阴角区域并规划侧刮板作业路径，阴角整平覆盖率≥95%。',
@@ -936,7 +943,7 @@ const SOP_STANDARDS=[
    params:[['避障路径','自动生成'],['阴角覆盖率','≥95%'],['HMI 预览','已确认']]}
  ]},
  {name:'整体整平作业标准',items:[
-  {name:'粗平赶料',img:'../assets/images/sop-process-2.jpg',fit:'contain',
+  {name:'粗平赶料',img:'../assets/images/sop-floor-09.png',fit:'contain',
    points:[
     '1.1 按规划路径执行粗平往复作业，刮板配合振动器将混凝土向低洼处及门洞方向赶料。',
     '1.2 侧刮板伸入墙根阴角沿墙根刮平，橡胶刮片防止刮花墙体，阴角整平覆盖率≥95%。',
@@ -947,7 +954,7 @@ const SOP_STANDARDS=[
     '刮板碰撞墙体、门窗洞口或出现异常，立即急停排查。',
     '振动器频率 50~200Hz、激振力 0.8~2.5kN 按工艺参数设定。'],
    params:[['表面偏差','±5mm'],['振动频率','50~200Hz'],['激振力','0.8~2.5kN']]},
-  {name:'精平（高频振捣）',img:'../assets/images/sop-placement-2.png',fit:'contain',
+  {name:'精平（高频振捣）',img:'../assets/images/sop-floor-10.png',fit:'contain',
    points:[
     '2.1 调整末端水平/垂直角度（水平 ±90°、垂直 ±30°），启动高频振捣，对底板全范围进行精平。',
     '2.2 精平后表面平整度≤±3mm（2m 靠尺），无露筋、无明显蜂窝。',
@@ -957,7 +964,7 @@ const SOP_STANDARDS=[
     '振动机构与 Z 轴连接处设减振垫，防止振动向桁架传递。',
     '严禁在混凝土初凝后继续振捣作业。'],
    params:[['水平角度','±90°'],['垂直角度','±30°'],['平整度','≤±3mm']]},
-  {name:'质量控制（闭环反馈）',img:'../assets/images/sop-process-3.jpg',fit:'contain',
+  {name:'质量控制（闭环反馈）',img:'../assets/images/sop-floor-11.png',fit:'contain',
    points:[
     '3.1 视觉系统实时分析采集到的表面数据，与平整度标准（≤±3mm/2m）进行比对。',
     '3.2 识别并记录未达标区域，生成平整度偏差色谱图/热力图，在 HMI 显示超标区域位置与偏差值。',
@@ -968,7 +975,7 @@ const SOP_STANDARDS=[
     '未达标区域未处理完成前严禁放行模台。',
     '每班次随机抽取模块测 9 点（边角、中间）复核检测准确性。'],
    params:[['平整度标准','≤±3mm/2m'],['抽检点数','9 点'],['数据上传','实时']]},
-  {name:'末端清洗',img:'../assets/images/sop-placement-4.png',fit:'contain',
+  {name:'末端清洗',img:'../assets/images/sop-floor-12.png',fit:'contain',
    points:[
     '4.1 整平作业完成后，桁架机械手将整平末端移至自动清洗仓对接点，末端降入清洗仓。',
     '4.2 清洗仓执行滚刷水洗+气动干燥流程，废料收集至废料箱。',
@@ -981,7 +988,7 @@ const SOP_STANDARDS=[
    params:[['清洗流程','滚刷+干燥'],['废料外运','每 4 模块'],['残留检查','目视确认']]}
  ]},
  {name:'环境净化和设备归位作业标准',items:[
-  {name:'环境清理',img:'../assets/images/sop-placement-3.png',fit:'contain',
+  {name:'环境清理',img:'../assets/images/sop-floor-13.png',fit:'contain',
    points:[
     '1.1 整平及末端清洗作业完成后，检查站内混凝土残渣、废料，清理门洞临时集料区余料（余料清理约 3min）。',
     '1.2 清洗废料箱及作业区域，保持工作站整洁。',
@@ -991,7 +998,7 @@ const SOP_STANDARDS=[
     '发现混凝土初凝残渣时，人工清理并评估是否影响模台流转。',
     '清理作业期间设备处于停机状态，严禁自动运行。'],
    params:[['余料清理','约 3min'],['废料收集','统一入箱'],['站内状态','整洁']]},
-  {name:'机构回初始位',img:'../assets/images/sop-placement-4.png',fit:'contain',
+  {name:'机构回初始位',img:'../assets/images/sop-floor-14.png',fit:'contain',
    points:[
     '2.1 确认整平、清洗作业全部完成，整平末端已停至安全位置。',
     '2.2 桁架 X/Y 轴移动至待命位，Z 轴提升至最高处并锁定。',
@@ -1001,7 +1008,7 @@ const SOP_STANDARDS=[
     '模台解锁失败时，人工检查定位夹紧装置，排除故障后重新执行，严禁强行拖拽模台。',
     '复位作业期间严禁人员进入工作站内部，确认急停按钮、安全门联锁功能正常。'],
    params:[['桁架位置','待命位'],['Z 轴','最高处锁定'],['模台解锁','到位']]},
-  {name:'模台流出',img:'../assets/images/sop-binding-3.png',fit:'contain',
+  {name:'模台流出',img:'../assets/images/sop-floor-15.png',fit:'contain',
    points:[
     '3.1 确认环境清理完成、桁架末端处于高处锁定、模台已解锁。',
     '3.2 出口方向卷帘门自动开启，观察门体运行是否平稳、有无卡滞异响。',
@@ -1012,7 +1019,7 @@ const SOP_STANDARDS=[
     '流出过程中发现模块倾斜、偏移或设备报警，立即停机，人工复位排查后重新执行。',
     '模台流出通道上严禁人员停留，严禁站位于模台运行方向及轨道上。'],
    params:[['下一工序','混凝土养护'],['卷帘门','自动开闭'],['流出状态','平稳']]},
-  {name:'数据上传',img:'../assets/images/sop-process-4.png',fit:'contain',
+  {name:'数据上传',img:'../assets/images/sop-floor-16.png',fit:'contain',
    points:[
     '4.1 确认本模块整平质量数据、检测记录已实时上传 MOM 系统，上传完整率 100%。',
     '4.2 确认设备运行状态、节拍统计、报警记录通过 OPC UA/MQTT 上传 IIoT 数采层。',
@@ -1092,10 +1099,10 @@ renderTasks();
 const ALARMS=[
  {lv:'warn',lvt:'一般',no:'WK-260924-001',type:'低于安全库存',dev:'地材仓 · 商品混凝土',
   cond:'当前库存 < 安全库存 60 m³',value:'52 m³',time:'2026-11-24 14:05:22',
-  desc:'商品混凝土余量低于安全库存，建议提前备料'},
+  desc:'商品混凝土余量低于安全库存，建议提前备料',matNo:'YCL-DB-HNT-0001',matName:'商品混凝土',matCat:'生产原材料',stock:'52 m³',safe:'60 m³',gap:'缺 8 m³'},
  {lv:'warn',lvt:'一般',no:'WK-260924-002',type:'超最高库存',dev:'五金仓 · 刮板备件',
   cond:'当前库存 > 最高库存 120 件',value:'135 件',time:'2026-11-24 11:32:10',
-  desc:'刮板备件超出最高库存，建议暂停入库'},
+  desc:'刮板备件超出最高库存，建议暂停入库',matNo:'GCL-DB-GB-0002',matName:'刮板备件',matCat:'工程材料',stock:'135 件',safe:'120 件',gap:'超 15 件'},
  {lv:'crit',lvt:'高',no:'ALM-260917-043',type:'状态告警',dev:'ST-MC-06 混凝土整平',
   cond:'系统上报/上位机 · 整平末端失振停机',value:'失振停机',time:'2026-09-17 14:20:31',
   desc:'整平末端失振停机，整平作业暂停'},
@@ -1108,6 +1115,22 @@ const ALARMS=[
 ];
 const track=document.getElementById('alarmTrack'),dots=document.getElementById('dots');
 function cardHtml(a){
+  /* 安全库存预警：按 MES 安全库存预警清单八字段展示 */
+  if(a.type==='低于安全库存'||a.type==='超最高库存'){
+    const low=a.type==='低于安全库存';
+    return `<div class="alarm stock ${low?'low':'over'}">
+      <div class="r1"><span class="lv ${low?'low':'over'}">${a.type}</span><span class="no">${a.matNo}</span>
+        <span class="time">${a.time}</span></div>
+      <div class="r2 mat-name">${a.matName}</div>
+      <div class="fields">
+        <span title="分类"><i>分类</i><b>${a.matCat}</b></span>
+        <span title="在库"><i>在库</i><b>${a.stock}</b></span>
+        <span title="安全库存"><i>安全库存</i><b>${a.safe}</b></span>
+        <span title="缺口"><i>缺口</i><b class="${low?'gap-low':'gap-over'}">${a.gap}</b></span>
+      </div>
+    </div>`;
+  }
+  /* IOT 设备告警：保留通用八字段 */
   return `<div class="alarm ${a.lv}">
     <div class="r1"><span class="lv ${a.lv}">${a.lvt}</span><span class="no">${a.no}</span>
       <span class="pulse ${a.lv==='crit'?'':'w'}"></span><span class="time">${a.time}</span></div>

@@ -1,0 +1,353 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>正文文字差异</title><style>body{font:15px/1.7 system-ui,sans-serif;max-width:1250px;margin:36px auto;padding:0 20px;background:#f5f7fa;color:#20343f}table{width:100%;border-collapse:collapse;background:white}td,th{text-align:left;padding:12px;border:1px solid #dbe3e8;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}th{background:#eaf1f5}section{overflow:auto}strong{color:#184f80}</style><h1>正文文字差异报告</h1><p><strong>未修改原文件。</strong>发现 1 个文本变更块。</p><p>AGV及立库系统数据对接接口需求文档.docx → AGV与立库数据对接说明（厂家联调确认稿第二版）.docx</p><section><table><thead><tr><th>编号</th><th>类型</th><th>旧版位置</th><th>新版位置</th><th>旧版文字</th><th>新版文字</th></tr></thead><tbody><tr><td>1</td><td>修改</td><td>正文段落 1 至 正文段落 63</td><td>正文段落 1 至 正文段落 73</td><td>AGV及立库系统
+数据对接接口需求文档
+数字孪生系统建设项目
+文档版本	V1.0
+提出方	数字孪生系统项目组
+接收方	AGV/RCS 系统厂商
+文档用途	作为双方接口开发、联调、验收的强制性规范
+日期	2026-11-30
+目录
+1. 接口通信规范	1
+1.1 通信协议：OPC UA（强制）	1
+1.2 数据交互频率	1
+1.3 鉴权方式	1
+2. 接口详细定义	1
+2.0 通用约定	1
+接口一：AGV 实时位置推送	1
+接口二：AGV 实时状态推送	1
+接口三：立库货架状态查询/推送	1
+3. 异常处理与心跳机制	1
+3.1 心跳包（Heartbeat）	1
+3.2 断线重连机制	1
+3.3 数据补发策略（网络恢复后）	1
+4. 联调与测试要求	1
+
+1. 接口通信规范
+1.1 通信协议：OPC UA（强制）
+结论：乙方须以 OPC UA（IEC 62541）作为主数据接口协议，采用 Pub/Sub 发布订阅模式承载高频实时数据。
+选型理由：
+理由	说明
+工业标准	跨平台、跨厂商，避免私有协议绑定，长期可维护
+Pub/Sub 高频推送	基于 UDP/MQTT 的发布订阅，天生适配一对多实时数据流，优于传统 Client/Server 轮询
+JSON Encoding	OPC UA Pub/Sub 支持 JSON 编码，可直接输出本文第 2 章定义的 JSON 报文，无需额外转换层
+信息模型	可自定义 Object/Variable 节点表达 AGV、货架等实体，语义清晰
+内置安全	支持 X.509 证书、签名、加密，满足工业现场安全要求
+时间语义	支持毫秒级源时间戳，便于孪生场景时间对齐与轨迹回放
+断线缓冲	结合 PubSub 队列与缓存，可支持历史数据补发（见第 3 章）
+1.2 数据交互频率
+数据项	上报方式	频率要求	端到端延迟
+AGV 实时位置	主动推送（事件/周期）	≥10Hz（建议 100ms），最低不得低于 5Hz	≤1s
+AGV 实时状态	状态变化立即推送 + 周期刷新	变化触发 + 1s 周期	≤1s
+立库货架状态	变化触发 + 低频轮询	变化立即推；兜底轮询 ≤10s	≤2s
+心跳 Heartbeat	周期推送	3s（见 3.1）	≤1s
+时间同步要求：乙方设备侧须与甲方系统使用统一 NTP（或 PTP）时间源，时钟偏差 ≤100ms，确保孪生场景多源数据时间对齐。
+1.3 鉴权方式
+结论：采用 Token（JWT）鉴权 + OPC UA 安全策略双层校验。
+Token 机制：甲方分配 clientId / clientSecret，乙方通过鉴权接口获取 JWT（access_token），有效期 2h，过期前刷新。
+报文携带：HTTP/MQTT 通道在 Header 携带 Authorization: Bearer &lt;token&gt;；OPC UA 通道采用 X.509 证书握手 + 用户名/密码会话。
+OPC UA 安全策略：最低 Basic256Sha256，消息模式 SignAndEncrypt。
+失败处理：Token 失效返回 401，乙方须在 30s 内重新鉴权并恢复推送。
+2. 接口详细定义
+2.0 通用约定
+项	规则
+时间格式	ISO 8601，毫秒精度，带时区，如 2026-11-30T17:54:50.123+08:00
+长度单位	毫米（mm）
+角度单位	度（°）
+数值类型	JSON number，禁止字符串化
+序列号	seq 单调递增整数，用于丢包/乱序检测
+空值	选填字段无值时传 null，禁止省略字段
+接口一：AGV 实时位置推送
+用途：驱动孪生场景中 3D 模型平移与转向。
+坐标系要求：坐标系须与现场物理地图 / RCS 地图完全一致，甲方不做二次坐标变换；须书面明确原点位置（如地图左下角或 1 号充电桩）、X 轴正方向、Y 轴正方向、Z 轴定义（地面为 0）、旋转正方向（默认逆时针为正）、手性（默认右手系）；字段含义须与孪生场景坐标系标定对齐，现场地图变更须提前通知甲方重新标定。
+字段说明：
+字段名	类型	必填	说明	示例值
+agvId	string	是	AGV 唯一标识，全系统唯一且稳定	&quot;AGV-003&quot;
+x	number	是	X 坐标，单位 mm	12500.50
+y	number	是	Y 坐标，单位 mm	8300.00
+z	number	否	Z 坐标/高度，地面为 0，单位 mm；无则传 null	0
+theta	number	是	朝向角度，0–360°，逆时针为正	90.0
+timestamp	string	是	数据采集的源时间戳（非发送时间）	&quot;2026-11-30T17:54:50.123+08:00&quot;
+seq	integer	是	单调递增序列号	10238
+JSON 报文示例：
+{
+  &quot;msgType&quot;: &quot;AGV_POSITION&quot;,
+  &quot;seq&quot;: 10238,
+  &quot;timestamp&quot;: &quot;2026-11-30T17:54:50.123+08:00&quot;,
+  &quot;data&quot;: {
+    &quot;agvId&quot;: &quot;AGV-003&quot;,
+    &quot;x&quot;: 12500.50,
+    &quot;y&quot;: 8300.00,
+    &quot;z&quot;: 0,
+    &quot;theta&quot;: 90.0,
+    &quot;timestamp&quot;: &quot;2026-11-30T17:54:50.123+08:00&quot;
+  }
+}
+接口二：AGV 实时状态推送
+用途：展示车辆健康度、工作状态与异常信息。
+字段说明：
+字段名	类型	必填	说明	示例值
+agvId	string	是	AGV 唯一标识	&quot;AGV-003&quot;
+status	enum	是	运行状态，枚举见下表	&quot;EXECUTING&quot;
+battery	number	是	当前电量百分比，0–100	67.5
+taskId	string	否	当前执行任务 ID；无任务传 null	&quot;TASK-20261130-088&quot;
+faultCode	string	否	故障代码；无故障传 null	&quot;E104&quot;
+faultMessage	string	否	故障描述；无故障传 null	&quot;驱动轮编码器异常&quot;
+timestamp	string	是	状态变更/采集时间戳	&quot;2026-11-30T17:54:50.123+08:00&quot;
+seq	integer	是	单调递增序列号	10239
+status 枚举（固定值，不得扩展，如需扩展需同步）
+值	含义
+IDLE	空闲
+EXECUTING	执行中
+CHARGING	充电中
+FAULT	故障
+OFFLINE	离线
+MAINTENANCE	维护中（可选，须确认）
+JSON 报文示例：
+{
+  &quot;msgType&quot;: &quot;AGV_STATUS&quot;,
+  &quot;seq&quot;: 10239,
+  &quot;timestamp&quot;: &quot;2026-11-30T17:54:50.123+08:00&quot;,
+  &quot;data&quot;: {
+    &quot;agvId&quot;: &quot;AGV-003&quot;,
+    &quot;status&quot;: &quot;FAULT&quot;,
+    &quot;battery&quot;: 67.5,
+    &quot;taskId&quot;: null,
+    &quot;faultCode&quot;: &quot;E104&quot;,
+    &quot;faultMessage&quot;: &quot;驱动轮编码器异常&quot;,
+    &quot;timestamp&quot;: &quot;2026-11-30T17:54:50.123+08:00&quot;
+  }
+}
+接口三：立库货架状态查询/推送
+用途：展示每排货架名称及满载率热力。
+交付模式：同时支持 ① 主动推送（变化触发）与 ② 被动查询。两种方式数据结构一致。
+满载率计算责任（须明确）：计算并提供 loadRate 字段，禁止交由孪生计算；计算规则 loadRate = usedSlots / totalSlots × 100，保留 2 位小数；甲方同时接收 totalSlots 与 usedSlots，用于校验 loadRate 一致性（偏差 &gt;0.1% 视为数据异常）。
+字段说明：
+字段名	类型	必填	说明	示例值
+rackNo	string	是	货架排号/名称，如 A排-01	&quot;A排-01&quot;
+totalSlots	integer	是	总库位数	120
+usedSlots	integer	是	已用库位数，≤ totalSlots	87
+loadRate	number	是	满载率百分比，乙方计算，0–100，保留 2 位小数	72.50
+updateTime	string	是	货位状态更新时间	&quot;2026-11-30T17:54:30.000+08:00&quot;
+JSON 报文示例（推送）：
+{
+  &quot;msgType&quot;: &quot;RACK_STATUS&quot;,
+  &quot;seq&quot;: 587,
+  &quot;timestamp&quot;: &quot;2026-11-30T17:54:30.000+08:00&quot;,
+  &quot;data&quot;: [
+    {
+      &quot;rackNo&quot;: &quot;A排-01&quot;,
+      &quot;totalSlots&quot;: 120,
+      &quot;usedSlots&quot;: 87,
+      &quot;loadRate&quot;: 72.50,
+      &quot;updateTime&quot;: &quot;2026-11-30T17:54:30.000+08:00&quot;
+    },
+    {
+      &quot;rackNo&quot;: &quot;A排-02&quot;,
+      &quot;totalSlots&quot;: 120,
+      &quot;usedSlots&quot;: 120,
+      &quot;loadRate&quot;: 100.00,
+      &quot;updateTime&quot;: &quot;2026-11-30T17:53:58.000+08:00&quot;
+    }
+  ]
+}
+3. 异常处理与心跳机制
+3.1 心跳包（Heartbeat）
+项	要求
+发送频率	每 3s 一次
+报文格式	{&quot;msgType&quot;:&quot;HEARTBEAT&quot;,&quot;timestamp&quot;:&quot;...&quot;,&quot;seq&quot;:N}
+活跃判定	位置/状态数据本身亦可作为活跃信号；超过 9s（连续 3 个周期）未收到任何数据或心跳 → 判定该 AGV/系统 离线，孪生场景置灰并告警
+恢复判定	连续收到 2 次有效心跳 → 判定恢复在线
+3.2 断线重连机制
+客户端采用 指数退避重连：初次 1s，逐步翻倍，上限 30s。
+重连成功后立即上报一次 全量状态快照（所有 AGV 的位置+状态、所有货架状态）。
+服务端断线超过 60s 触发运维告警。
+3.3 数据补发策略（网络恢复后）
+数据类型	是否补发	要求
+AGV 位置轨迹	是	须缓存最近 ≥5 分钟 轨迹，恢复后按 seq 顺序补发，携带原始 timestamp，按时间戳回放
+AGV 状态	否	仅上报恢复后最新状态，不补发中间态
+货架状态	是	补发最新全量快照
+补发报文须带 replay: true 标识，与实时数据区分。
+seq 用于检测丢包/乱序；检测到缺号须记录并通知乙方。
+4. 联调与测试要求
+须在正式联调前提供以下交付物：
+项	要求
+测试环境接口地址	OPC UA Server Endpoint URL、端口、安全策略、证书；鉴权接口地址
+信息模型说明	OPC UA 地址空间节点树（NodeId、浏览路径、数据类型），或 REST/MQTT 主题清单
+Mock Data	提供可脚本驱动的模拟数据源：≥5 台 AGV（覆盖 IDLE/EXECUTING/CHARGING/FAULT/OFFLINE 全状态）、≥10 个货架（覆盖不同满载率），支持动态修改坐标/电量/状态
+场景模拟能力	支持按预设轨迹驱动 AGV 移动，供甲方验证 3D 模型平移与转向
+接口文档	字段字典、枚举表、错误码表
+联调流程：
+接口文档评审与确认
+部署测试环境 + Mock Data，连通性验证
+单接口逐项联调（位置 → 状态 → 货架 → 心跳/重连/补发）
+场景联调（多 AGV + 货架联动驱动）
+压力与稳定性测试（持续 ≥4h，验证 1s 延迟与丢包率）
+现场实机验证 → 上线
+验收标准：数据字段完整率 100%、端到端延迟 ≤1s、非故障丢包率 &lt;0.1%、坐标系与现场一致。</td><td>AGV 与立库数据对接说明
+花都数字孪生项目　｜　厂家联调确认稿第二版　｜　2026 年 12 月 2 日
+按车辆实时还原、仓储库存查询及双方交接的范围，建议向两家供应方确认 6 项业务接口。AGV 调度系统（RCS）负责 3 项，立库仓储系统（WMS）负责 3 项。请按编号回填现有端点、消息主题或可复用字段，实际新增数量在核对后确定。
+提供方	接口	需要回答的问题
+AGV	A1　车辆实时位置	车在哪一楼、什么位置、朝哪个方向行驶？
+AGV	A2　车辆状态与载货	车在做什么、有无故障、车上是哪件物料或载具？
+AGV	A3　搬运任务与取卸货反馈	哪辆车执行哪一单，从哪里取、送到哪里、何时完成取卸货？
+立库	W1　库位状态与逐排满载率	库位是否启用或占用？每排有多少库位、用了多少？
+立库	W2　库存明细	某个库位里存了什么，有多少，哪些已预留？指定实物目前在哪个库位？
+立库	W3　出入库作业与交接	哪笔出入库单涉及哪些货，实际完成多少，仓库何时放货或收货？
+项目接入现状
+Unity 已适配国自 RCS 的 GET /api/engine/basic-data/agvs/，一次查询全车。当前配置的服务器地址为空，默认为状态读取模式，本地车辆仍按模拟路线行驶。默认在请求完成后等待 250 ms 再查询。现场实际采样率、网络延迟及地图标定待实测。
+已有 GET /api/engine/errors/agvs/ 可补充故障明细。原需求附件列出位置、状态、货架三类数据。本版保留这些要求，并补充订单、库存和仓库作业。
+双方分工
+厂家提供现场数据、字段字典、测试端点和样例。孪生项目组负责字段适配、场景标定和联调验证。三维车辆运动使用现场实时反馈；业务 UI 面板按工程约定从 IoT 平台取数。平台接收地址、转发责任和刷新周期由项目组与平台方确认。
+A1　AGV 实时位置
+RCS 按车推送 AGV_POSITION。需求目标至少 10 Hz，最低 5 Hz，端到端延迟不超过 1 s。厂家请分别提供定位源采样周期与实际发布周期。
+字段	类型／必填	定义及对齐要求
+agvId	string／是	稳定且唯一的实车编号。请附与 RCS agv_id、车型的对应表。
+floor	integer 或 null／是	当前物理楼层。1 为一楼，3 为三楼；无法确认传 null。与本条位姿取自同一采样时刻。
+x、y	number／是	现场地图平面实测坐标，单位 mm。对应 RCS position_x、position_y，原始单位请核实。
+z	number／否	现场高度，单位 mm，地面为 0。无高度反馈时传 null。
+theta	number／是	车头方向，单位 °，逆时针为正。RCS 适配器按弧度读取 pos_angle，转换一次并核对零度朝向。
+timestamp、seq	string、integer／是	源采集时间和单调递增序号，用于计算延迟和检查乱序。示例中内外时间取同一采样时刻。
+地图与现场标定
+请提供地图编号、原点、轴正方向、角度零位及已知停靠点。现有工程根据 layout_id 选图，将 RCS 平面坐标映射到 Unity 局部 X、Z。厂家如按当前定位地图确定楼层，请提供经现场核实的 layout_id 与物理楼层对应表。楼层未知时显示“楼层未知”，暂停在楼层场景中定位。联调时在一楼和三楼各选一台实车，核对车号、报文楼层与所在场景；再验证未知楼层不会误落到一楼。
+业务报文示例
+{
+  &quot;msgType&quot;: &quot;AGV_POSITION&quot;,
+  &quot;seq&quot;: 10238,
+  &quot;timestamp&quot;: &quot;2026-12-01T09:30:00.125+08:00&quot;,
+  &quot;data&quot;: {
+  &quot;agvId&quot;: &quot;AGV-003&quot;,
+  &quot;floor&quot;: 3,
+  &quot;x&quot;: 12500.5,
+  &quot;y&quot;: 8300,
+  &quot;z&quot;: null,
+  &quot;theta&quot;: 90,
+  &quot;timestamp&quot;: &quot;2026-12-01T09:30:00.125+08:00&quot;
+  }
+}
+A2　AGV 实时状态
+RCS 在状态变化时立即推送 AGV_STATUS，并每 1 s 刷新。端到端延迟不超过 1 s。每条状态报文也须携带 floor，取值与位置接口一致。楼层变化时立即推送；重连快照包含当前楼层。
+字段	类型／必填	定义及对齐要求
+agvId	string／是	稳定车号，与位置报文一致。
+status	enum／是	IDLE 空闲、EXECUTING 执行中、CHARGING 充电、FAULT 故障、OFFLINE 离线。MAINTENANCE 维护中由双方确认后启用。
+battery	number／是	百分比 0～100。现有适配器读取 0～1 的 battery_percentage，须核对并换算。
+taskId	string／否	当前任务编号，无任务传 null。任务活动标志只表示有无任务。
+faultCode、faultMessage	string／否	故障码和描述，无故障均传 null。多故障并发时请约定主故障选择或扩展结构。
+timestamp、seq	string、integer／是	源状态变更或采集时间、单调递增序号。
+现场映射
+现有 RCS 查询可读取 network_connected、dispatch_task_active、is_charging、fault_happend 等标志；故障明细按车号关联。请厂家提供组合标志与 status 的映射和优先级，并说明离线时电量等字段的有效性。缺失值保留未知。
+业务报文示例
+{
+  &quot;msgType&quot;: &quot;AGV_STATUS&quot;,
+  &quot;seq&quot;: 10239,
+  &quot;timestamp&quot;: &quot;2026-12-01T09:30:00.125+08:00&quot;,
+  &quot;data&quot;: {
+  &quot;agvId&quot;: &quot;AGV-003&quot;,
+  &quot;floor&quot;: 3,
+  &quot;status&quot;: &quot;FAULT&quot;,
+  &quot;battery&quot;: 67.5,
+  &quot;taskId&quot;: null,
+  &quot;faultCode&quot;: &quot;E104&quot;,
+  &quot;faultMessage&quot;: &quot;驱动轮编码器异常&quot;,
+  &quot;hasLoad&quot;: false,
+  &quot;loads&quot;: [],
+  &quot;timestamp&quot;: &quot;2026-12-01T09:30:00.125+08:00&quot;
+  }
+}
+A2　车上载荷与实物编号
+每台车的 AGV_STATUS 都需回答两个问题：当前是否有实物？有实物时，具体是哪一件？载货检测由 AGV 厂家提供；实物编号如由物流系统维护，请双方用同一次已确认取货记录关联车号、搬运单和实物编号，并注明数据来源。
+字段	类型	填报规则
+hasLoad	boolean 或 null	必传。true 表示确认有物，false 表示确认空车，null 表示反馈不可用。空货架仍是车上实物，应填 true。
+loads	array 或 null	必传。确认空车填 []；有物但身份尚未确定，或载货反馈未知，填 null。确认身份后列出车上对象，一车多件逐件列出。
+loads[].objectId	string	每件对象的唯一实物编号，如物料 SN、货架号或模台号。请提供可与现场台账核对的编号。
+loads[].objectType	enum	MATERIAL 物料、RACK 货架、MOLD_TABLE 模台；其他载具类型由双方补充。
+loads[].carrierId	string 或 null	物料放在货架或模台上时填写该载具的 objectId；直接由 AGV 承载时填 null。
+同一辆车从取货到卸货的状态变化
+以下是 AGV-003 同一搬运单连续三次 AGV_STATUS 报文的 data 字段节选。完整报文沿用上一页结构，每次更新均携带新的源时间和序号。
+到站待取货
+{&quot;hasLoad&quot;: false, &quot;loads&quot;: []}
+确认取货，货架 R-017 上放有物料 M-028
+{&quot;hasLoad&quot;: true, &quot;loads&quot;: [{&quot;objectId&quot;: &quot;R-017&quot;, &quot;objectType&quot;: &quot;RACK&quot;, &quot;carrierId&quot;: null}, {&quot;objectId&quot;: &quot;M-028&quot;, &quot;objectType&quot;: &quot;MATERIAL&quot;, &quot;carrierId&quot;: &quot;R-017&quot;}]}
+确认整架卸下
+{&quot;hasLoad&quot;: false, &quot;loads&quot;: []}
+联调验收
+用同一车号完成空车、装货、运输和卸货，逐次核对现场载货反馈与实物编号。取货确认后对应实物随车，接收工位确认后转入该工位；仅卸物料时，仍在车上的空货架应保留。另测有物但编号缺失、反馈中断、客户端中途启动及重连，核对最新快照能否恢复车上对象。
+A3　搬运任务与取卸货反馈
+追踪一件物料从哪里来、最后交给谁，需要把车辆、搬运单和现场交接记录连起来。请各方先提供同一笔真实搬运的原始记录，按下表确认字段来源。下列英文名为对照示例，可回填现有字段名。
+谁提供	需提供的数据	孪生侧如何使用
+RCS 调度方	任务号 taskId、实际执行车号 agvId、取货点、目标交接点、当前任务阶段、更新时间；发生改派、取消或失败时保留实际结果。	复用 GET /api/om/order/ 核对起终点与派车。已派车、到达取货点、取货完成、到达交接点、交接完成分别映射。
+物流／生产管理方	同一任务关联的物料 SN、载具号、物料型号或型号编码；涉及生产工单时给出工单号。	实物 SN 用于跟踪同一件物料，型号用于选择相应模型。空载具也须能独立识别。
+AGV 与交接点负责人	每次实物交接的任务号、对象编号、实际交出方和接收方编号、点位、确认结果、现场时间、事件唯一键或可去重的组合键。	收到现场取货确认后实物随车；按实际接收方确认交付。重复事件只处理一次，任务取消后的实物位置以现场反馈为准。
+物流／工位或立库方	按实物可查当前承载车辆、库位、缓冲位或接收工位，以及最后确认时间。指定维护该记录的系统。	中途打开或断线恢复后可直接定位实物。已确认卸车但尚未确认接收时，显示交接待确认。
+把系统里的点名对应到现场
+请提供 RCS 点位编码、物理楼层、地图编号、点位类型和对应工位／立库交接位编码。一楼、三楼分别校验停靠点坐标和朝向。若两套 RCS 的原始车号或点号重复，请提供系统标识或统一编码。
+用一单验证
+取一笔“缓冲位 → AGV → 工位”的实单，把订单、车辆和接收方记录按时间排列。确认取货前物料在缓冲位、运输时随实际车号、交付后出现在接收工位。同单再模拟回调重试或客户端重连，核对同一件物料只出现一次。国自订单回调 /orderStatusReport/ 可先复用，具体节点含义须按现场任务模板核实。
+W1　库位状态与逐排满载率
+立库系统按排提供 RACK_STATUS。库位占用发生变化时立即推送，另提供全量查询供启动、恢复连接及兜底核对。兜底查询间隔不超过 10 s。推送和查询共用同一条货架记录结构。
+字段	类型／必填	定义及校验
+rackNo	string／是	稳定的货架排号或名称。请提供与现场排牌、孪生模型货架排的对应表。
+totalSlots	integer／是	该排总库位数。停用、锁定库位是否计入，请厂家说明。
+usedSlots	integer／是	该排已用库位数，取值在 0 与 totalSlots 之间。
+loadRate	number／是	立库侧计算 usedSlots ÷ totalSlots × 100，保留两位小数。与复算值相差超过 0.1 个百分点时记录异常。
+updateTime	string／是	该排状态的源更新时间，含毫秒和时区。
+当 totalSlots 为 0 时公式无定义，请双方在联调前确认是否排除此类货架或约定特殊值。请在接口说明中明确变化推送包含哪些排，以及全量查询的入口、请求参数、分页和空结果格式。
+库位明细请按固定库位返回库区、排／列／层、库位编码、启用标志、占用状态及更新时间，并提供全量快照和变化记录。固定库位编码与 W2 库存一致；车载可移动货架另用载具编号。
+业务报文示例
+{
+  &quot;msgType&quot;: &quot;RACK_STATUS&quot;,
+  &quot;seq&quot;: 587,
+  &quot;timestamp&quot;: &quot;2026-12-01T09:30:00.125+08:00&quot;,
+  &quot;data&quot;: [
+  {
+    &quot;rackNo&quot;: &quot;A排-01&quot;,
+    &quot;totalSlots&quot;: 120,
+    &quot;usedSlots&quot;: 87,
+    &quot;loadRate&quot;: 72.5,
+    &quot;updateTime&quot;: &quot;2026-12-01T09:30:00.125+08:00&quot;
+  }
+  ]
+}
+示例中 87 个已用库位对应 72.50%。验收请至少覆盖空排、部分占用和满排，并核对断线后全量查询结果与现场台账一致。
+W2　库存明细
+提供方为 WMS。请支持按库位查询在库明细、按实物编号或载具号反查库位，并提供库存快照时间。变更可按修改时间增量查询或推送，请回填支持方式、分页参数及清空库位的表示方法。
+记录内容	所需字段与规则
+存在哪里	仓库编码、库区、固定库位编码，与 W1 一致。建筑楼层与货架排／列／层各自独立。
+存了什么	物料编码、名称、规格型号、批次或实物 SN、载具号。按件跟踪用 SN，按批计量用批次、数量和单位。同一库位有多种物料时逐条返回。
+可用多少	在库数量、预留数量、可用数量、计量单位、记录更新时间。请说明冻结量、质检状态和可用量的计算口径。
+示例与核对
+示例：库位 S-01 有两条库存。物料 M-A 当前 10 件、预留 2 件、可用 8 件；物料 M-B 当前 4 箱、可用 4 箱。分别显示数量与单位，该库位在 W1 中只计为一个占用库位。
+联调时按库位查到上述明细，再用已出库的实物编号反查。出库完成后核对库存台账、生效时间与作业记录；无在库记录和查询失败应能区分。
+W3　出入库作业与交接
+提供方为 WMS，涉及设备反馈时由厂家协调仓储控制系统（WCS）。请提供在途单据查询、指定单号查询和作业状态变化记录，支持按更新时间获取完成、取消、异常及部分完成的结果。
+记录内容	所需字段与规则
+单据与明细	仓储作业单号、行号、业务类型（入库／出库）、状态、物料编码、实物 SN 或批次、载具号、计划量、实绩量、单位。
+位置与交接	源库位、目标库位或交接点、实际确认方、实际交接时间。与 AGV 搬运有关时给出所关联的 RCS 搬运单号；分批或多车执行时按实际关联逐条给出。
+进度与异常	创建、开始、完成或取消时间，异常原因及更新时间。配送指标启用时补承诺到达时间、实际签收时间；计划量和工单需求由实际维护系统提供。
+用一笔出库单核对两家厂家的记录
+示例：仓储单 OUT-012 将物料 M-028 从库位 S-01 移至出库口 P-01。RCS 搬运单 T-086 派 AGV-003 取货。分别记录仓库放货、车辆取货确认和目标工位接收时间。请用同一实物编号对齐 W2 库存变化、W3 仓储记录与 A2 车载清单，并核实 WMS 扣账时点。
+入库方向另选一单，核对车辆送达入库口、仓库接收、最终上架库位和库存增加。若有堆垛机、输送线等设备且需要三维还原，再单列 WCS 设备状态与实测动作点，数量按设备范围另议。
+通信约定与联调验收
+连接与报文
+需求协议为 OPC UA PubSub。请厂家回填实际传输方式、发布端、订阅端、地址／端口、主题或数据集标识、编码与安全配置，并提供一条含传输封装的完整消息。前页 JSON 表示业务载荷。现有国自 HTTP 查询可供字段核对；如拟沿用，须确认推送、频率、补发差异及适配责任。
+需求列有 JWT（有效期 2 h，失效后 30 s 内重新鉴权）、X.509、用户名／密码、Basic256Sha256 和 SignAndEncrypt。请分别确认鉴权服务地址、HTTP／MQTT 凭据传递方式、OPC UA 会话及 PubSub 消息的安全配置、证书交换责任。密钥通过现场约定渠道交付。
+时间统一用带时区和毫秒的 ISO 8601，设备与接收侧使用 NTP 或 PTP，时钟偏差 ≤100 ms。数值使用 JSON number，选填字段无值传 null。约定 seq 按发布源、车辆或消息流中的哪一维递增，以及重启后的处理。
+心跳与恢复
+每 3 s 发送 HEARTBEAT，携带 timestamp 和 seq。连续 9 s 无业务数据或心跳判离线，连续 2 次有效心跳判恢复。请注明心跳按车还是按系统发送，分别验证断车与断链。重连间隔从 1 s 起翻倍，上限 30 s；断线超过 60 s 触发运维告警。
+重连立即发送全车位置、状态及全部货架的最新快照。位置缓存至少 5 分钟，按 seq 补发并保留原时间戳、标记 replay=true；接收侧将历史轨迹用于回放，现场模型继续采用最新实测位姿。车辆状态只发最新值，货架补最新全量。缺号记录并通知提供方。
+厂家回填与验收记录
+责任方	联调前交付和验收内容
+AGV 厂家	测试地址、RCS 版本、鉴权、地图与车号表、字段／枚举／错误码、真实样例。提供 ≥5 台模拟车辆，覆盖五种基本状态，并提供一次有实物编号的取卸货记录。
+立库厂家	推送与全量查询入口、排号映射、满载率口径、真实样例。提供 ≥10 排模拟货架，支持修改占用量。
+双方联调	依次验证位置、状态、货架，再测断线重连、补发、首次全量及现场实机。持续压测 ≥4 h，记录必填字段完整率（100%）、非故障丢包率（&lt;0.1%）、源时间到接收端的延迟及现场到画面的延迟。
+待签认：附件频率表给出货架延迟 ≤2 s，统一验收条款写 ≤1 s。请在测试前确定货架适用阈值和计时终点，并回填三项数据的联调负责人、测试窗口及未满足项。
+立库与车辆扩展数据
+立库按展示深度提供
+用途	立库侧需提供的数据	验收方法
+按排展示满载率	固定货架排的唯一编码、所属库区和现场位置；按启用库位统计时给出启用数、其中已占用数和统计时刻。注明停用、锁定、预留库位如何计数。	任选一排按台账复算。项目 UI 的库位占用率以启用库位为分母；若与厂家逐排满载率口径不同，分别标明。
+核对 W2 库存与库位	库位唯一编号、所处排／列／层、占用状态、载具号、物料 SN、最近确认时间；提供入库或出库任务与交接点的关联。	用同一件实物走一次出库或入库，逐步核对库位、交接位与车载清单。货架层号和建筑楼层分别标注。
+按车型和现场能力确认
+车辆台账请列车号、实际车型、服务楼层和搭载机构。需要还原举升或辊筒动作的车型，请补举升实测高度或上下到位反馈、辊筒运行方向、载货检测信号，注明单位、零位、正方向和反馈点。未核实的机构绑定留空。
+如需解释车辆为何停住，请随运行状态提供阻塞、急停或安全触发、人工接管等现场已有标志和发生时间。请说明车辆仍在线但定位失效时使用的质量标志，避免用过期坐标显示为实时位置。
+一楼和三楼分别部署车辆时，按各楼实车验收。只有现场确有车辆乘梯或跨层交接，才补充相应实物、交接设备编号、交接位置及进出确认事件。
+厂家回填方式
+请对每项写明“已提供／需补充／现场无此能力”、所属系统、原字段或回调名称、样例和联调联系人。先确认搬运起终点、现场交接和当前归属能否通过现有订单、车辆与接收方数据取得，再确定新增接口数量。</td></tr></tbody></table></section><h2>检查范围与限制</h2><ul><li>只比较正文文本单元，不比较图片、批注、文本框、页眉页脚、脚注、字体、分页、排版或视觉效果。</li><li>DOCX 按普通段落与简单表格行抽取，表格单元格以制表符分隔；合并/嵌套表格及修订正文会拒绝。</li><li>TXT 按逻辑行比较；不把文件末尾换行、换行编码、BOM 视作正文变更。</li><li>差异按文本单元对齐，重复内容或移动段落可能显示为删除和新增；不判断变更语义或法律影响。</li><li>未修改原文件。无文本差异不等于两个文档完全一致。</li></ul></html>
