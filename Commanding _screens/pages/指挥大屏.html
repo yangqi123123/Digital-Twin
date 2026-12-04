@@ -2392,7 +2392,7 @@
   }
 
   /* ---- 工厂概况：平滑趋势曲线（参考图：纵轴 0-10 虚线网格 + 峰值白点高亮） ---- */
-  function facTrend(data, labels, color, {w=560,h=140,max=10}={}){
+  function facTrend(data, labels, color, {w=560,h=140,max=10,unit='万kWh'}={}){
     const L=28,R=10,T=10,B=24, pw=w-L-R, ph=h-T-B;
     const X=i=>L+i*pw/(data.length-1), Y=v=>T+ph-(v/max)*ph;
     const pts=data.map((v,i)=>[X(i),Y(v)]);
@@ -2422,7 +2422,7 @@
     s+=`<circle cx="${X(pk).toFixed(1)}" cy="${Y(data[pk]).toFixed(1)}" r="3" fill="#fff" stroke="${color}" stroke-width="1.5"/>`;
     data.forEach((v,i)=>{
       s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="10" fill="transparent" pointer-events="all"
-        data-tip="${tipEsc(labels[i]+'：'+v+' 万kWh')}"/>`;
+        data-tip="${tipEsc(labels[i]+'：'+v+' '+unit)}"/>`;
     });
     const step=Math.ceil(labels.length/12);
     labels.forEach((lb,i)=>{
@@ -2432,19 +2432,19 @@
     return s+`</svg>`;
   }
   /* 顶部双指标条：月度累计 / 年度累计 + 环比 */
-  function facEnergyTop(ic, month, year, color){
+  function facEnergyTop(ic, month, year, color, unit='万kWh'){
     return `<div class="fac-energy-top" style="--accent:${color}">
       <div class="fe-card">
         <div class="fe-ic">${lcIcon(ic)}</div>
         <div class="fe-meta">
-          <div class="fe-l">月度累计 <em>· 万kWh</em></div>
+          <div class="fe-l">月度累计 <em>· ${unit}</em></div>
           <div class="fe-v"><span data-count="${month.v}" data-dec="${month.dec||0}" data-fmt="${month.fmt||''}">0</span></div>
           <div class="fe-d" style="color:${month.up?RD:GR}">环比 ${month.up?'+':''}${month.d}% ${month.up?'▲':'▼'}</div>
         </div>
       </div>
       <div class="fe-card fe-noicon">
         <div class="fe-meta">
-          <div class="fe-l">年度累计 <em>· 万kWh</em></div>
+          <div class="fe-l">年度累计 <em>· ${unit}</em></div>
           <div class="fe-v"><span data-count="${year.v}" data-dec="${year.dec||0}" data-fmt="${year.fmt||''}">0</span></div>
           <div class="fe-d" style="color:${year.up?RD:GR}">同比 ${year.up?'+':''}${year.d}% ${year.up?'▲':'▼'}</div>
         </div>
@@ -2493,13 +2493,13 @@
           <div class="fac-trend-chart">${facTrend([2.1,3.6,9.2,6.4,4.1,2.8],MONTHS.slice(0,6),CY)}</div>
         </div></div>
       <div class="panel card fac-panel fade-up" style="--accent:${GR};animation-delay:360ms">
-        <div class="p-head"><i class="dia"></i>发电量</div>
+        <div class="p-head"><i class="dia"></i>用水量</div>
         <div class="card-body">
-          ${facEnergyTop('solar',
+          ${facEnergyTop('water',
             {v:'13.5',dec:1,d:'12.4',up:true},
-            {v:'1410',d:'6.8',up:true}, GR)}
-          <div class="fac-trend-head">月度发电趋势</div>
-          <div class="fac-trend-chart">${facTrend([2.2,3.0,4.6,6.8,8.6,9.8,9.2,7.8,6.2,4.8,3.4,2.6],MONTHS,GR)}</div>
+            {v:'1410',d:'6.8',up:true}, GR, '万t')}
+          <div class="fac-trend-head">月度用水趋势</div>
+          <div class="fac-trend-chart">${facTrend([2.2,3.0,4.6,6.8,8.6,9.8,9.2,7.8,6.2,4.8,3.4,2.6],MONTHS,GR,{unit:'万t'})}</div>
         </div></div>
       <div class="panel card fac-panel fade-up" style="--accent:${CY};animation-delay:420ms">
         <div class="p-head"><i class="dia"></i>客户满意度</div>
