@@ -856,6 +856,9 @@
   .pd-item .pd-s{font-size:9px;color:var(--text-tertiary);margin-top:2px;white-space:nowrap;}
   .km-grid .lc-v small{font-size:9px;font-weight:400;color:var(--text-secondary);margin-left:1px;}
   .km-grid .lc-l{font-size:8.5px;line-height:1.2;white-space:normal;text-align:center;}
+  .km-grid .lc-s{font-size:7.5px;line-height:1.1;color:var(--text-tertiary);text-align:center;margin-top:1px;}
+  .qa-km .lc-icon{width:24px;height:24px;flex-basis:24px;}
+  .qa-km .lc-v{font-size:14px;}
   .detail-chart table{width:100%;border-collapse:collapse;font-size:13px;}
   .detail-chart th,.detail-chart td{padding:7px 10px;border-bottom:1px solid var(--border-soft);text-align:left;}
   .detail-chart th{color:var(--brand-cyan);font-weight:600;}
@@ -2341,69 +2344,61 @@
     cats.forEach((c,i)=>{ s+=`<text x="${x(i).toFixed(1)}" y="${h-9}" fill="#7FA8BF" font-size="8.5" text-anchor="middle">${c}</text>`; });
     return s+`</svg>`;
   }
-  /* 4 过程检验：不同产品类型的合格 / 不合格数量气泡图（气泡大小=件数，横坐标=产品类型） */
+  /* 4 过程检验：不同产品类型的合格 / 不合格数量横向条形图（产品类型纵排） */
   function qaProcessCheck(){
     const types=['混凝土模块','模块组件','预制墙板','预制梁','外挂板','异形构件'];
-    /* 每类产品 5 个检验批次的 [数量, 是否合格]（件），数值刻意拉开形成明显大小差 */
-    const sets=[
-      [[286,1],[34,0],[168,1],[18,0],[92,1]],
-      [[ 64,1],[22,0],[210,1],[12,0],[38,1]],
-      [[148,1],[26,0],[ 76,1],[41,0],[214,1]],
-      [[ 42,1],[15,0],[ 96,1],[ 9,0],[58,1]],
-      [[236,1],[30,0],[120,1],[20,0],[68,1]],
-      [[ 88,1],[24,0],[176,1],[14,0],[46,1]]
-    ];
-    const w=520,h=200,L=18,R=14,T=34,B=28,pw=w-L-R,ph=h-T-B,slot=pw/types.length;
-    const maxAll=Math.max(...[].concat(...sets).map(b=>b[0]));
-    const rad=v=>3.5+18.5*Math.sqrt(v/maxAll);   /* 半径约 7~22px，大小差异明显 */
-    const frac=x=>x-Math.floor(x);                /* 确定性伪随机，保证每次渲染一致 */
-    let s=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">`;
-    /* 图例：青=合格，红=不合格 */
-    s+=`<circle cx="${L+5}" cy="12" r="5" fill="${CY}" fill-opacity=".22" stroke="${CY}" stroke-width="1.3"/>`;
-    s+=`<text x="${L+14}" y="15.5" fill="#BFD4E2" font-size="9">合格</text>`;
-    s+=`<circle cx="${L+68}" cy="12" r="5" fill="${RD}" fill-opacity=".26" stroke="${RD}" stroke-width="1.3"/>`;
-    s+=`<text x="${L+77}" y="15.5" fill="#BFD4E2" font-size="9">不合格</text>`;
-    /* 水平参考线（气泡纵向位置仅为错落排布，不编码数值） */
-    for(let k=0;k<=3;k++){
-      const yy=T+ph*k/3;
-      s+=`<line x1="${L}" y1="${yy.toFixed(1)}" x2="${w-R}" y2="${yy.toFixed(1)}" stroke="rgba(150,205,220,.10)" stroke-dasharray="3 5"/>`;
+    /* 每类产品合格 / 不合格件数 */
+    const ok =[286,210,168,148,236,176];
+    const bad=[ 34, 22, 26, 15, 30, 24];
+    const w=520,h=200,L=62,R=30,T=30,B=10,pw=w-L-R,ph=h-T-B;
+    const max=Math.ceil(Math.max(...ok,...bad)/50)*50;
+    let s=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
+    /* 图例 */
+    s+=`<rect x="${L}" y="6" width="8" height="8" fill="${CY}"/><text x="${L+11}" y="14" fill="#BFD4E2" font-size="9">合格</text>`;
+    s+=`<rect x="${L+64}" y="6" width="8" height="8" fill="${RD}"/><text x="${L+75}" y="14" fill="#BFD4E2" font-size="9">不合格</text>`;
+    s+=`<text x="${w-4}" y="14" fill="#7FA8BF" font-size="8" text-anchor="end">单位：件</text>`;
+    /* 纵向刻度网格 */
+    for(let k=0;k<=4;k++){
+      const xx=L+pw*k/4;
+      s+=`<line x1="${xx.toFixed(1)}" y1="${T}" x2="${xx.toFixed(1)}" y2="${(T+ph).toFixed(1)}" stroke="rgba(150,205,220,.10)" stroke-dasharray="3 4"/>`;
+      s+=`<text x="${xx.toFixed(1)}" y="${h-1}" fill="#7FA8BF" font-size="8" text-anchor="middle">${Math.round(max*k/4)}</text>`;
     }
-    /* 每类产品一列：5 个大小不一、位置错落（允许重叠）的气泡 */
+    /* 每类产品一组：合格 / 不合格两条横条 + 背景轨道 + 条尾数值 */
+    const rowH=ph/types.length;
     types.forEach((t,i)=>{
-      const xc=L+slot*(i+.5);
-      const bs=sets[i].map((b,k)=>({
-        v:b[0],ok:b[1],k:k,
-        cx:xc+(frac(k*.61+i*.17+.31)*2-1)*(slot*.16),
-        cy:T+22+ph*.62*frac(k*.37+i*.23+.11),
-        r:rad(b[0])
-      })).sort((a,b)=>b.r-a.r);   /* 大气泡先画，小气泡叠在上层保持可见 */
-      bs.forEach((b,bi)=>{
-        const c=b.ok?CY:RD;
-        const tip=tipEsc(t+' · 第'+(b.k+1)+'批 '+(b.ok?'合格':'不合格')+'：'+b.v+' 件');
-        s+=`<circle class="bubble-in" cx="${b.cx.toFixed(1)}" cy="${b.cy.toFixed(1)}" r="${b.r.toFixed(1)}"
-          fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="1.4"
-          style="animation-delay:${(i*5+bi)*22}ms" data-tip="${tip}"/>`;
+      const yc=T+rowH*(i+.5), bh=Math.min(rowH*.3,8);
+      const bars=[
+        {n:'合格',v:ok[i], c:CY,y:yc-bh-1.5},
+        {n:'不合格',v:bad[i],c:RD,y:yc+1.5}
+      ];
+      s+=`<text x="${L-7}" y="${(yc+3).toFixed(1)}" fill="#BFD4E2" font-size="8.5" text-anchor="end">${t}</text>`;
+      bars.forEach((b,k)=>{
+        const len=b.v/max*pw;
+        s+=`<rect x="${L}" y="${b.y.toFixed(1)}" width="${pw.toFixed(1)}" height="${bh}" fill="rgba(120,180,205,.08)"/>`;
+        s+=`<rect class="bar-anim" x="${L}" y="${b.y.toFixed(1)}" width="${len.toFixed(1)}" height="${bh}" rx="1" fill="${b.c}" style="animation-delay:${(i*2+k)*35}ms"
+          data-tip="${tipEsc(t+' · '+b.n+'：'+b.v+' 件')}"/>`;
+        s+=`<text x="${(L+len+4).toFixed(1)}" y="${(b.y+bh-1).toFixed(1)}" fill="${b.c}" font-size="8.5">${b.v}</text>`;
       });
-      s+=`<text x="${xc.toFixed(1)}" y="${h-9}" fill="#BFD4E2" font-size="8.5" text-anchor="middle">${t}</text>`;
     });
     return s+`</svg>`;
   }
-  /* 5 交付趋势：12 个月按物料分类交付数量堆叠柱 */
+  /* 5 来料入库检验：12 个月按状态（合格/不合格/让步接收/待检）堆叠柱 */
   function qaDelivery(){
     const series=[
-      {n:'结构材料',c:CY,d:[86,92,98,90,104,112,106,118,124,120,130,138]},
-      {n:'辅材',c:BL,d:[48,54,60,52,62,68,64,72,76,74,80,86]},
-      {n:'装修主材',c:GR,d:[30,34,38,32,42,46,42,50,54,52,58,64]},
-      {n:'构件',c:'#2E9C74',d:[18,20,24,20,26,30,28,32,36,34,38,42]}
+      {n:'合格',   c:GR,d:[312,298,336,355,322,380,398,386,412,428,446,470]},
+      {n:'不合格', c:RD,d:[10,12,9,8,11,7,9,6,8,5,7,4]},
+      {n:'让步接收',c:OR,d:[6,8,5,7,6,4,5,7,4,6,3,5]},
+      {n:'待检',   c:BL,d:[14,18,16,12,17,20,15,13,18,16,14,12]}
     ];
     const w=520,h=200,L=36,R=10,T=30,B=24,pw=w-L-R,ph=h-T-B,slot=pw/12;
     const totals=MONTHS.map((_,i)=>series.reduce((a,s)=>a+s.d[i],0));
     const max=Math.ceil(Math.max(...totals)*1.1/50)*50;
     let s=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
-    series.forEach((se,k)=>{ const lx=34+k*112;
+    series.forEach((se,k)=>{ const lx=34+k*122;
       s+=`<rect x="${lx}" y="6" width="8" height="8" fill="${se.c}"/>`;
       s+=`<text x="${lx+11}" y="14" fill="#BFD4E2" font-size="9">${se.n}</text>`;
     });
+    s+=`<text x="${w-4}" y="14" fill="#7FA8BF" font-size="8" text-anchor="end">单位：件</text>`;
     for(let k=0;k<=4;k++){
       const yy=T+ph-ph*k/4;
       s+=`<line x1="${L}" y1="${yy.toFixed(1)}" x2="${w-R}" y2="${yy.toFixed(1)}" stroke="rgba(150,205,220,.12)" stroke-dasharray="3 3"/>`;
@@ -2423,19 +2418,20 @@
   /* 6 质量明细：复用综合生产关键指标网格（5 项，末项跨两列） */
   function qaDetailGrid(){
     const items=[
-      {ic:'qaonce',v:'96.8',dec:1,u:'%',l:'首次检验合格率'},
-      {ic:'qaoverall',v:'99.1',dec:1,u:'%',l:'成品合格率'},
-      {ic:'qabad',v:'68',u:'件',l:'不良品数量'},
-      {ic:'qarecheck',v:'42',u:'件',l:'待复检产品'},
-      {ic:'qaloss',wide:true,v:'1.2',dec:1,u:'%',l:'良品率'}
+      {ic:'qaonce',v:'1248',fmt:'comma',u:'件',l:'来料检验量',s:'当年累计'},
+      {ic:'qarecheck',v:'2460',fmt:'comma',u:'件',l:'过程检验量',s:'当年累计'},
+      {ic:'qaoverall',v:'1860',fmt:'comma',u:'件',l:'成品检验量',s:'当年累计'},
+      {ic:'qabad',v:'68',u:'件',l:'不良品数量',s:'当年累计'},
+      {ic:'qaloss',wide:true,v:'98.5',dec:1,u:'%',l:'良品率',s:'当年累计'}
     ];
-    return `<div class="km-grid">${items.map((it,i)=>`
-      <div class="lc-item fade-up${it.wide?' km-wide':''}" style="animation-delay:${i*45}ms;--accent:${[CY,GR,BL,'#2E9C74','#7FA8BF'][i]}"
-        data-tip="${tipEsc(it.l+'：'+(it.v!=null?it.v+(it.u||''):''))}">
+    return `<div class="km-grid qa-km">${items.map((it,i)=>`
+      <div class="lc-item fade-up${it.wide?' km-wide':''}" style="animation-delay:${i*45}ms;--accent:${[CY,GR,BL,OR,'#7FA8BF'][i]}"
+        data-tip="${tipEsc(it.l+'：'+it.v+(it.u||'')+' · '+it.s)}">
         <div class="lc-icon">${lcIcon(it.ic)}</div>
         <div class="lc-data">
-          <div class="lc-v">${it.html||`<span data-count="${it.v}" data-dec="${it.dec||0}">0</span><small>${it.u}</small>`}</div>
+          <div class="lc-v">${it.html||`<span data-count="${it.v}" data-dec="${it.dec||0}" data-fmt="${it.fmt||''}">0</span><small>${it.u}</small>`}</div>
           <div class="lc-l">${it.l}</div>
+          <div class="lc-s">${it.s}</div>
         </div>
       </div>`).join('')}</div>`;
   }
@@ -2749,17 +2745,18 @@
     </div>`;
   }
 
-  /* 详情：综合生产关键指标（图标 + 数值 + 单位） */
+  /* 详情：综合生产关键指标（图标 + 数值 + 单位）PC/Mic 项目交付 6 项，3×2 铺满 */
   function keyMetricsGrid(){
     const items=[
-      {ic:'design',v:'14900',fmt:'comma',u:'m³',l:'全年计划产能'},
-      {ic:'output',v:'12860',fmt:'comma',u:'m³',l:'年度生产量'},
-      {ic:'util',v:'86.4',dec:1,u:'%',l:'产能利用率'},
-      {ic:'oee',v:'82.6',dec:1,u:'%',l:'OEE'},
-      {ic:'days',v:'96',u:'天',l:'无故障运行天数'}
+      {ic:'output',v:'8640',fmt:'comma',u:'m³',l:'PC项目交付量'},
+      {ic:'design',v:'12500',fmt:'comma',u:'㎡',l:'Mic项目交付量'},
+      {ic:'qarecheck',v:'1280',fmt:'comma',u:'m³',l:'PC未完成量'},
+      {ic:'qabad',v:'2150',fmt:'comma',u:'㎡',l:'Mic未完成量'},
+      {ic:'util',v:'96.4',dec:1,u:'%',l:'PC交付及时率'},
+      {ic:'oee',v:'94.8',dec:1,u:'%',l:'Mic交付及时率'}
     ];
     return `<div class="km-grid">${items.map((it,i)=>`
-      <div class="lc-item fade-up${i===4?' km-wide':''}" style="animation-delay:${i*45}ms;--accent:${[CY,GR,BL,'#2E9C74','#7FA8BF'][i]}"
+      <div class="lc-item fade-up" style="animation-delay:${i*45}ms;--accent:${[CY,GR,BL,'#2E9C74',CY,GR][i]}"
         data-tip="${tipEsc(it.l+'：'+it.v+' '+it.u)}">
         <div class="lc-icon">${lcIcon(it.ic)}</div>
         <div class="lc-data">
@@ -3042,7 +3039,7 @@
         {l:'生产量 / 计划产能',v:'12,860',u:'m³',s:'构件 8,600 · 混凝土模块 4,260',c:CY},
         {l:'产能利用率',v:'86.4',u:'%',s:'当年累计',c:GR},
         {l:'全部工单',v:'50',u:'张',s:'待接单12 · 异常28',c:BL},
-        {l:'综合效率 OEE',v:'82.6',u:'%',s:'当月累计',c:GR}],
+        {l:'历史最高产能',v:'6,250',u:'m³',s:'单月历史峰值',c:GR}],
       charts:[
         {h:'计划产能 vs 生产量',t:'bars2',d:{cats:MONTHS,
           series:[[1050,1080,1110,1140,1170,1200,1230,1260,1290,1320,1350,1380],
@@ -3072,16 +3069,16 @@
         {h:'设备计划内运行时长',t:'plannedRuntime'}]},
     quality:{title:'质量管控详情',sub:'合格率 · 待复检 · 过程检验 · 交付',
       kpis:[
-        {l:'首次检验合格率',v:'96.8',u:'%',s:'不含复检合格品',c:CY},
+        {l:'发货质量合格率',v:'96.8',u:'%',s:'不含复检合格品',c:CY},
         {l:'待复检产品',v:'42',u:'件',s:'隔离 / 复检后隔离',c:GR},
         {l:'成品合格率',v:'99.1',u:'%',s:'全年成品检验',c:GR},
-        {l:'交付完成率',v:'94.6',u:'%',s:'按周统计',c:BL}],
+        {l:'出货合格率',v:'94.6',u:'%',s:'按周统计',c:BL}],
       charts:[
+        {h:'来料入库检验',n:'本年12月 · 检验状态',t:'qaDelivery'},
         {h:'首次 / 成品合格率',n:'双饼图',t:'qaPassPies'},
         {h:'待复检分析',n:'物料分类 × 状态',t:'qaRecheck'},
         {h:'过程检验',n:'产品类型 · 合格 / 不合格 · 件',t:'qaProcessCheck'},
         {h:'出货合格率趋势',n:'物料分类 · 件',t:'qaPassTrend'},
-        {h:'交付趋势',n:'本年12月 · 物料分类',t:'qaDelivery'},
         {h:'质量明细',n:'本期汇总',t:'qaDetailGrid'}]},
     logistics:{title:'物流运输详情',sub:'计划执行 · 签收 · 库位齐套 · 在途趋势',
       kpis:[
