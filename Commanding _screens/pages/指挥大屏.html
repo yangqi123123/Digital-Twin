@@ -75,32 +75,30 @@
     background:none;border:0;padding:4px;letter-spacing:0;}
   .p-head .sub:hover{color:var(--brand-cyan);}
 
-  /* 右栏 · 工作站任务详情 / 数字孪生 / 视频监控 */
+  /* 右栏 · 工作站工序（3×2） / 数字孪生视频（两模块同时展示） */
   [hidden]{display:none!important;}
-  /* 任务详情：顶部小标题 + 左视频右信息（参照参考图） */
-  .p1{flex:0 0 250px;}
-  .task-hd{position:relative;height:32px;flex:0 0 32px;display:flex;align-items:center;justify-content:center;
-    font-size:15px;letter-spacing:1px;color:var(--text-secondary);}
-  .task-hd::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:120px;height:1px;
-    background:linear-gradient(90deg,transparent,var(--brand-cyan),transparent);}
-  .task-row{display:flex;gap:10px;padding:8px 12px 4px;flex:1;min-height:0;}
-  .task-media{flex:1.05;min-width:0;min-height:0;overflow:hidden;position:relative;border:1px solid var(--border-soft);border-radius:2px;background:var(--bg-deep);}
-  .task-media img,.task-media video{width:100%;height:100%;object-fit:cover;display:block;}
-  .task-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:12px;}
-  .task-info h3{font-size:19px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .task-info p{font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .task-info p b{color:var(--brand-cyan);font-weight:600;}
-  /* 数字孪生：只展示视频（与视频监控高度等分） */
+  /* 工作站：工艺流程 3×2 六格（标题 + 图片，高亮当前工序） */
+  .p1{flex:0 0 58%;}
+  .sop-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);
+    gap:8px;flex:1;min-height:0;padding:10px 12px 12px;}
+  .sop-cell{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+    border:1px solid var(--border-soft);border-radius:3px;background:var(--gradient-panel);cursor:pointer;
+    transition:border-color .2s,box-shadow .2s;}
+  .sop-cell:hover{border-color:rgba(111,220,234,.6);}
+  .sop-cell.on{border-color:var(--brand-cyan);
+    box-shadow:0 0 16px var(--glow-primary) inset,0 0 10px var(--glow-primary);}
+  .sop-cell .sc-pic{flex:1;min-height:0;overflow:hidden;background:var(--bg-deep);}
+  .sop-cell img{width:100%;height:100%;object-fit:cover;display:block;}
+  .sop-cell .sc-t{flex:0 0 26px;display:flex;align-items:center;gap:5px;padding:0 6px;
+    font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    border-top:1px solid var(--border-soft);}
+  .sop-cell.on .sc-t{color:var(--text-primary);}
+  .sop-cell .sc-n{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--text-tertiary);}
+  .sop-cell.on .sc-n{color:var(--brand-cyan);}
+  /* 数字孪生：只展示视频，占满剩余高度 */
   .p2{flex:1 1 0;}
   .twin-shot{flex:1;min-height:0;margin:8px 12px 10px;overflow:hidden;position:relative;border:1px solid var(--border-soft);border-radius:2px;background:var(--bg-deep);}
   .twin-shot img,.twin-shot video{width:100%;height:100%;object-fit:cover;display:block;}
-  /* 视频监控：全屏做成按钮样式、hover 才显示（与数字孪生高度等分） */
-  .p3{flex:1 1 0;}
-  .cams{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;padding:8px 12px 12px;min-height:0;}
-  .cam{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--border-soft);border-radius:2px;overflow:hidden;background:var(--gradient-panel);}
-  .cam-view{border:0;background:none;padding:0;flex:1;min-height:0;display:block;width:100%;}
-  .cam img{width:100%;height:100%;object-fit:cover;display:block;}
-  .cam span{height:20px;flex:0 0 20px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-secondary);}
   /* 统一全屏组件：hover 媒体区时右下角显示深蓝圆角方块 + 四角图标 */
   .fs-btn{position:absolute;right:8px;bottom:8px;width:34px;height:34px;z-index:5;
     display:flex;align-items:center;justify-content:center;padding:0;
@@ -128,6 +126,41 @@
   .tab.active{border-color:var(--brand-cyan);color:var(--text-primary);
     box-shadow:0 0 16px var(--glow-primary) inset,0 0 12px var(--glow-primary);
     background:linear-gradient(180deg,rgba(62,134,180,.45),rgba(10,45,110,.4));}
+  /* 楼层主按钮：脉动智能工厂（默认唯一显示） */
+  .tab-main{width:184px;height:40px;font-size:16px;border-color:var(--brand-cyan);color:var(--text-primary);
+    box-shadow:0 0 14px var(--glow-primary) inset,0 0 10px var(--glow-primary);
+    background:linear-gradient(180deg,rgba(62,134,180,.45),rgba(10,45,110,.4));}
+  .tab-main::after{content:" ▾";color:var(--brand-cyan);font-size:13px;}
+  .tab-main.open::after{content:" ▴";}
+  /* 左侧块1：楼层切换（三个楼层按钮，独立块容器） */
+  .floor-menu{display:none;flex-direction:column;gap:8px;width:184px;padding:8px;
+    background:rgba(10,40,68,.9);border:1px solid var(--border-base);border-radius:4px;
+    box-shadow:0 8px 30px rgba(3,16,32,.5);}
+  .floor-menu.open{display:flex;}
+  .floor-menu .tab{width:100%;height:36px;font-size:14px;}
+  /* 左侧块2：AGV 详情（独立块容器，竖向单列） */
+  .agv-panel{display:none;width:184px;z-index:12;padding:10px;
+    background:rgba(10,40,68,.97);border:1px solid var(--border-base);border-bottom-color:rgba(150,205,220,.75);border-radius:4px;
+    box-shadow:0 14px 50px rgba(3,16,32,.75);}
+  .agv-panel.open{display:flex;flex-direction:column;}
+  .agv-hd{display:flex;align-items:center;gap:6px;margin-bottom:8px;padding-bottom:6px;
+    border-bottom:1px solid var(--border-soft);font-size:14px;font-weight:600;color:var(--text-primary);}
+  .agv-grid{display:grid;grid-template-columns:1fr;gap:5px;max-height:520px;overflow:auto;padding-right:2px;}
+  .agv-grid::-webkit-scrollbar{width:6px;}
+  .agv-grid::-webkit-scrollbar-thumb{background:rgba(111,220,234,.28);border-radius:3px;}
+  .agv-card{padding:5px 8px 5px 10px;border:1px solid var(--border-soft);border-radius:3px;
+    background:var(--gradient-panel);position:relative;overflow:hidden;}
+  .agv-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);}
+  .agv-card .ac-l1{display:flex;align-items:center;gap:6px;}
+  .agv-card .ac-no{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.5px;flex:0 0 auto;}
+  .agv-card .ac-name{font-size:12px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .agv-card .ac-row{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary);margin-top:2px;}
+  .agv-card .ac-bat{flex:1;height:5px;border-radius:4px;background:rgba(150,205,220,.14);overflow:hidden;}
+  .agv-card .ac-bat i{display:block;height:100%;background:var(--accent);}
+  .agv-card .ac-st{margin-left:auto;font-size:11px;}
+  .agv-card .ac-st.run{color:var(--brand-cyan);}
+  .agv-card .ac-st.idle{color:var(--text-tertiary);}
+  .agv-card .ac-st.charge{color:var(--state-warn);}
   .c-tools{position:absolute;right:10px;top:16px;z-index:6;pointer-events:auto;}
   .tool{height:36px;padding:0 16px;font-size:16px;border:1px solid var(--border-soft);border-radius:4px;
     color:var(--text-secondary);background:var(--gradient-panel);}
@@ -154,8 +187,17 @@
   .station-pop-grid{display:grid;grid-template-columns:1fr;gap:5px;}
   .station-pop-grid button{height:30px;font-size:13px;border:1px solid var(--border-soft);border-radius:3px;
     background:var(--gradient-panel);color:var(--text-secondary);}
-  .station-pop-grid button:hover,.station-pop-grid button.active{border-color:var(--brand-cyan);
-    color:var(--brand-cyan);box-shadow:0 0 10px var(--glow-primary) inset;}
+  .station-pop-grid button:hover{border-color:rgba(111,220,234,.7);color:var(--text-primary);}
+  /* 楼层高亮：弱提示，仅描边+淡背景，不与点击选中冲突 */
+  .station-pop-grid button.floor-hit{border-color:rgba(111,220,234,.48);color:var(--text-primary);
+    background:linear-gradient(180deg,rgba(62,134,180,.22),rgba(10,45,110,.18));
+    box-shadow:none;}
+  .station-pop-grid button.floor-miss{opacity:.42;filter:grayscale(.4);}
+  .station-pop-grid button:disabled{cursor:not-allowed;}
+  /* 点击选中：强高亮，优先级高于楼层高亮 */
+  .station-pop-grid button.active,.station-pop-grid button.active:hover{border-color:var(--brand-cyan);
+    color:var(--brand-cyan);background:linear-gradient(180deg,rgba(62,134,180,.5),rgba(10,45,110,.45));
+    box-shadow:0 0 14px var(--glow-primary) inset;}
 
   /* 中间 · 模型交互区 1376 × 606 */
   .model{height:658px;flex:0 0 658px;position:relative;overflow:hidden;
@@ -269,22 +311,36 @@
   .chart-tip .ct-k{color:var(--text-secondary);white-space:nowrap;}
   .chart-tip .ct-v{color:var(--text-primary);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
 
-  /* ================= 视图切换：单个按钮，点击切换 运营分析 / 工厂概况 ================= */
-  .view-toggle{height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
-    padding:0 14px;border:1px solid var(--border-base);border-radius:4px;cursor:pointer;font-family:inherit;
+  /* ================= 视图切换：并列双按钮 运营分析 / 工厂概况（顶部） ================= */
+  .view-switch{height:40px;flex:0 0 40px;display:flex;align-items:stretch;gap:8px;width:100%;}
+  .view-switch button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+    border:1px solid var(--border-base);border-radius:4px;cursor:pointer;font-family:inherit;
     background:linear-gradient(180deg,rgba(18,62,92,.55),rgba(12,50,76,.4));
     transition:border-color .25s,box-shadow .25s,background .25s;}
-  .view-toggle:hover{border-color:rgba(111,220,234,.62);background:linear-gradient(180deg,rgba(26,80,115,.62),rgba(12,50,76,.45));
-    box-shadow:0 0 14px var(--glow-primary);}
-  .view-toggle:active{box-shadow:0 0 8px var(--glow-primary) inset;}
-  .view-toggle .vt-ic{width:6px;height:6px;flex:0 0 6px;background:var(--brand-cyan);transform:rotate(45deg);
+  .view-switch button:hover{border-color:rgba(111,220,234,.62);box-shadow:0 0 12px var(--glow-primary);}
+  .view-switch button.active{border-color:var(--brand-cyan);color:var(--text-primary);
+    background:linear-gradient(180deg,rgba(62,134,180,.45),rgba(10,45,110,.4));
+    box-shadow:0 0 14px var(--glow-primary) inset,0 0 10px var(--glow-primary);}
+  .view-switch .vt-ic{width:6px;height:6px;flex:0 0 6px;background:var(--brand-cyan);transform:rotate(45deg);
     box-shadow:0 0 8px var(--glow-primary);}
-  .view-toggle .vt-name{font-size:16px;letter-spacing:2px;color:var(--text-primary);
-    text-shadow:0 0 8px var(--glow-primary);}
+  .view-switch .vt-name{font-size:16px;letter-spacing:2px;color:var(--text-secondary);}
+  .view-switch button.active .vt-name{color:var(--text-primary);text-shadow:0 0 8px var(--glow-primary);}
+  /* 右栏视图切换：数字孪生 / 任务详情（顶部） */
+  .r-view-switch{height:40px;flex:0 0 40px;display:flex;align-items:stretch;gap:8px;width:100%;}
+  .r-view-switch button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+    border:1px solid var(--border-base);border-radius:4px;cursor:pointer;font-family:inherit;
+    background:linear-gradient(180deg,rgba(18,62,92,.55),rgba(12,50,76,.4));
+    transition:border-color .25s,box-shadow .25s,background .25s;}
+  .r-view-switch button:hover{border-color:rgba(111,220,234,.62);box-shadow:0 0 12px var(--glow-primary);}
+  .r-view-switch button.active{border-color:var(--brand-cyan);color:var(--text-primary);
+    background:linear-gradient(180deg,rgba(62,134,180,.45),rgba(10,45,110,.4));
+    box-shadow:0 0 14px var(--glow-primary) inset,0 0 10px var(--glow-primary);}
+  .r-view-switch .rv-name{font-size:16px;letter-spacing:2px;color:var(--text-secondary);}
+  .r-view-switch button.active .rv-name{color:var(--text-primary);text-shadow:0 0 8px var(--glow-primary);}
   .metric-view{display:none;flex:1 1 auto;min-height:0;}
   .metric-view.active{display:block;animation:viewIn .42s ease both;}
 
-  /* 运营分析 8 宫格 */
+  /* 运营分析 7 模块（智能仓储独占整行） */
   .ops-grid{height:100%;display:grid;grid-template-columns:repeat(2,1fr);
     grid-template-rows:repeat(4,1fr);gap:12px;}
   .ops-grid .card{position:relative;overflow:hidden;}
@@ -345,7 +401,7 @@
   .mc .mc-v small{font-size:11px;color:var(--text-secondary);font-weight:400;margin-left:2px;}
   .mc .mc-l{font-size:11px;color:var(--text-secondary);margin-top:1px;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;}
-  /* 工厂产能：左侧日产能独立 + 右侧（上：月/总产能，下：产能利用率柱状图） */
+  /* 工厂产能：上：月产能/总产能（个） + 下：12个月产能柱状图（400-600） */
   .capboard{flex:1;min-height:0;display:flex;flex-direction:row;gap:6px;}
   .cb-hero{flex:0 0 27%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;
     border-right:1px solid rgba(111,220,234,.18);}
@@ -380,6 +436,28 @@
   .hb-fill{display:block;height:100%;width:0;border-radius:1px;
     transition:width 1s cubic-bezier(.2,.8,.2,1);
     background:repeating-linear-gradient(115deg,var(--bar-c,var(--accent)) 0 6px,rgba(255,255,255,.18) 6px 12px);}
+  /* 工厂库存：icon + 文字 + 数量（行列表） */
+  .inv-list{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;
+    padding:2px 4px;border:1px solid var(--border-card-inner);background:rgba(9,38,64,.26);}
+  .inv-row{display:flex;align-items:center;gap:8px;flex:1;min-height:0;padding:0 9px;
+    border-bottom:1px solid rgba(150,205,220,.16);}
+  .inv-row:last-child{border-bottom:0;}
+  .inv-ic{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:#BFD4E2;
+    stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .inv-lbl{font-size:12px;color:#EAF6FF;white-space:nowrap;}
+  .inv-val{margin-left:auto;font-size:19px;font-weight:700;color:#fff;line-height:1;
+    font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .inv-val small{font-size:11px;font-weight:400;color:#BFD4E2;margin-left:3px;}
+  /* 质量管控：五项检验指标横向条形（整行填充 + 左标签右数值，窄卡片里柱长对比更明显） */
+  .qhbars{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:2px;}
+  .qh-row{position:relative;flex:1;min-height:0;display:flex;align-items:center;gap:6px;
+    padding:0 7px;border-radius:1px;background:rgba(150,205,220,.08);overflow:hidden;}
+  .qh-row .hb-fill{position:absolute;left:0;top:0;height:100%;border-radius:1px;
+    background:linear-gradient(90deg,rgba(18,92,134,.96),rgba(38,142,104,.9));}
+  .qh-lbl{position:relative;font-size:10.5px;color:#EAF6FF;letter-spacing:.2px;white-space:nowrap;
+    text-shadow:0 0 3px rgba(4,24,44,.95),0 1px 2px rgba(4,24,44,.85);}
+  .qh-val{position:relative;margin-left:auto;font-size:10.5px;font-weight:700;color:#fff;
+    font-variant-numeric:tabular-nums;text-shadow:0 0 3px rgba(4,24,44,.95),0 1px 2px rgba(4,24,44,.85);}
   /* 设备运行：双环 */
   .ring-pair{display:flex;gap:8px;flex:1;min-height:0;align-items:center;justify-content:space-around;}
   .ring-unit{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0;}
@@ -389,6 +467,26 @@
   /* 质量管控：双轴面积曲线 */
   .axis-wrap{flex:1;min-height:0;position:relative;}
   .axis-wrap svg{width:100%;height:100%;display:block;}
+  /* 智能仓储：左侧四库区卡片（2×2）+ 右侧「生产中 / 库存」双曲线面积图 */
+  .ops-grid .card.wide{grid-column:1 / -1;}
+  .wh-wrap{flex:1;min-height:0;display:flex;gap:10px;}
+  .wh-cards{flex:0 0 50%;min-width:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;}
+  .wh-card{min-width:0;display:flex;align-items:center;gap:4px;padding:0 5px;overflow:hidden;
+    border:1px solid var(--border-card-inner);border-left:2px solid var(--wc,var(--brand-cyan));
+    border-radius:2px;background:rgba(9,38,64,.26);}
+  .wh-ic{width:12px;height:12px;flex:0 0 12px;fill:none;stroke:#BFD4E2;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .wh-meta{min-width:0;flex:1;display:flex;align-items:baseline;gap:3px;line-height:1.45;}
+  .wh-k{font-size:10px;color:#BFD4E2;white-space:nowrap;}
+  .wh-v{margin-left:auto;font-size:11.5px;font-weight:700;color:#fff;
+    font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .wh-v small{font-size:9px;font-weight:400;color:#BFD4E2;margin-left:1px;}
+  .wh-chart{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .wh-lg{flex:0 0 auto;display:flex;gap:9px;justify-content:flex-end;font-size:9px;color:#BFD4E2;}
+  .wh-lg span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+  .wh-lg i{width:8px;height:3px;border-radius:1px;display:inline-block;flex:0 0 8px;}
+  .wh-svg{flex:1;min-height:0;width:100%;display:block;}
+  .wh-x{flex:0 0 auto;display:flex;justify-content:space-between;font-size:9px;color:#8AA6C0;}
   /* 仓储：饼图 + 图例 */
   .pie-row{flex:1;min-height:0;display:flex;align-items:center;gap:8px;}
   .pie-row .pie-svg{width:76px;height:76px;flex:0 0 76px;display:block;}
@@ -396,6 +494,16 @@
   .pie-legend .pl{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-secondary);white-space:nowrap;}
   .pie-legend .pl i{width:7px;height:7px;border-radius:1px;flex:0 0 7px;}
   .pie-legend .pl b{margin-left:auto;color:var(--text-primary);font-variant-numeric:tabular-nums;}
+  /* 设备监控：大饼图 + 在线/离线/故障数量占比 */
+  .dev-pie{flex:1;min-height:0;display:flex;align-items:center;gap:13px;}
+  .dev-pie .pie-svg{width:76px;height:76px;flex:0 0 76px;display:block;}
+  .dev-legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;padding-left:2px;}
+  .dev-legend .pl{display:flex;align-items:center;gap:5px;line-height:1.1;font-size:11px;color:#EAF6FF;}
+  .dev-legend .pl i{width:8px;height:8px;border-radius:1px;flex:0 0 8px;}
+  .dev-legend .pl span{flex:1 1 auto;min-width:0;white-space:nowrap;}
+  .dev-legend .pl b{flex:0 0 auto;font-size:12px;margin-left:4px;color:#fff;font-variant-numeric:tabular-nums;}
+  .dev-legend .pl em{flex:0 0 38px;font-style:normal;font-size:10px;color:#8AA6C0;margin-left:6px;width:38px;
+    text-align:right;font-variant-numeric:tabular-nums;}
   /* 简卡：KPI + 单图 + 一行注，去侧栏拥挤 */
   .lean-note{font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .lean-note b{color:var(--accent,var(--brand-cyan));font-weight:600;}
@@ -418,6 +526,25 @@
   .lc-v{font-size:18px;line-height:1.08;font-weight:700;color:var(--accent,var(--brand-cyan));
     font-variant-numeric:tabular-nums;letter-spacing:.2px;}
   .lc-l{font-size:10px;line-height:1.2;color:var(--text-primary);margin-top:1px;letter-spacing:.3px;}
+  /* 绿色低碳：累计光伏发电 + 噪声 / 粉尘 / VOCs 三小卡（无标题行，避免挤压下方） */
+  .glc-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;}
+  .glc-hero{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:6px 10px;
+    border:1px solid var(--border-card-inner);border-left:3px solid var(--accent,var(--brand-cyan));
+    border-radius:2px;background:linear-gradient(90deg,rgba(62,134,180,.28),rgba(9,38,64,.22));}
+  .glc-hero .lc-icon{width:28px;height:28px;flex:0 0 28px;}
+  .glc-hero .glc-v{font-size:22px;line-height:1.05;font-weight:700;color:var(--accent,var(--brand-cyan));
+    font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .glc-hero .glc-v small{font-size:10px;font-weight:400;color:var(--text-secondary);margin-left:3px;}
+  .glc-hero .glc-l{font-size:10px;color:var(--text-secondary);margin-top:1px;white-space:nowrap;}
+  .glc-env{flex:1;min-height:0;display:flex;flex-direction:column;}
+  .glc-env-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+  .glc-ev{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:4px 3px;border:1px solid var(--border-card-inner);border-radius:2px;background:rgba(9,38,64,.26);}
+  .glc-ev .glc-n{font-size:15px;line-height:1.05;font-weight:700;color:var(--wc,var(--text-primary));
+    font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .glc-ev .glc-n small{font-size:9px;font-weight:400;color:var(--text-secondary);margin-left:2px;}
+  .glc-ev .glc-k{font-size:9px;color:var(--text-secondary);margin-top:2px;white-space:nowrap;}
+  .glc-ev .glc-k i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:3px;vertical-align:1px;}
 
   /* 智慧物流：三指标卡 + 配送及时率/计划执行率双柱状图 */
   .lg-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;}
@@ -512,23 +639,14 @@
   .qa-pill.iso{color:#6FDFB4;background:rgba(46,156,116,.2);}
   /* 质量明细：复用 km-grid 两排布局，5 项第 5 项跨两列 */
 
-  /* 安全生产：两个半圆仪表 + 底部天数条 */
-  .af-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;}
+  /* 安全生产：施工人数 / 安全生产天数，双半圆仪表（粗圆弧 + 中心大数值 + 下方色块标签） */
+  .af-body{flex:1;min-height:0;display:flex;flex-direction:column;}
   .af-rings{flex:1;min-height:0;display:flex;align-items:center;justify-content:space-evenly;gap:6px;}
-  .af-ring{display:flex;flex-direction:column;align-items:center;min-width:0;}
-  .af-ring svg{width:104px;height:62px;display:block;}
-  .af-glbl{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary);
-    margin-top:-4px;white-space:nowrap;}
+  .af-ring{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .af-ring svg{width:100%;height:auto;max-height:70px;display:block;}
+  .af-glbl{display:flex;align-items:center;gap:5px;font-size:11px;line-height:1.2;color:var(--text-secondary);
+    margin-top:2px;white-space:nowrap;}
   .af-glbl i{width:5px;height:5px;flex:0 0 5px;border-radius:1px;}
-  .af-foot{height:28px;flex:0 0 28px;display:flex;align-items:center;gap:8px;padding:0 10px;
-    background:linear-gradient(90deg,rgba(62,134,180,.55),rgba(18,62,92,.25));
-    clip-path:polygon(0 0,100% 0,96% 100%,0 100%);}
-  .af-foot .af-dia{width:10px;height:10px;flex:0 0 10px;background:var(--brand-cyan);
-    transform:rotate(45deg);box-shadow:0 0 8px var(--glow-primary);}
-  .af-foot .af-lbl{flex:1;font-size:12px;color:var(--text-secondary);letter-spacing:.5px;}
-  .af-foot b{font-size:22px;font-weight:700;color:var(--accent,var(--brand-cyan));line-height:1;
-    font-variant-numeric:tabular-nums;}
-  .af-foot b small{font-size:11px;font-weight:400;color:var(--text-secondary);margin-left:2px;}
 
   /* 工厂概况视图：按右栏剩余高度铺满，避免底部留白 */
   .factory-view{height:100%;padding:6px 0;display:flex;flex-direction:column;gap:12px;}
@@ -900,6 +1018,11 @@
     <div class="main">
       <!-- 左栏：运营数据 8 模块（原右栏） -->
       <div class="side">
+        <!-- 顶部并列切换：运营分析 / 工厂概况 -->
+        <div class="view-switch" id="viewSwitch">
+          <button class="active" data-view="ops"><i class="vt-ic"></i><span class="vt-name">运营分析</span></button>
+          <button data-view="factory"><i class="vt-ic"></i><span class="vt-name">工厂概况</span></button>
+        </div>
         <!-- 运营分析视图：8 模块 -->
         <div class="metric-view active" id="viewOps">
           <div class="ops-grid" id="opsGrid"></div>
@@ -908,33 +1031,34 @@
         <div class="metric-view" id="viewFactory">
           <div class="factory-view" id="factoryView"></div>
         </div>
-        <!-- 单个按钮：点击切换 运营分析 / 工厂概况 -->
-        <button class="view-toggle" id="viewToggle" title="点击切换：运营分析 / 工厂概况">
-          <i class="vt-ic"></i>
-          <span class="vt-name" id="viewName">运营分析</span>
-        </button>
       </div>
       <!-- 中栏 -->
       <div class="center">
         <div class="c-top">
-          <div class="tabs">
-            <button class="tab active" id="tabOverview">园区总览</button>
-            <button class="tab" id="tabLine">一层脉动生产产线</button>
-            <button class="tab" id="tabFloor2">二层钢筋智能加工</button>
-            <button class="tab" id="tabFloor3">三层立体仓储</button>
+          <div class="tabs" id="floorTabs">
+            <button class="tab tab-main" id="tabOverview">脉动智能工厂</button>
+            <div class="floor-menu" id="floorMenu">
+              <button class="tab" id="tabLine" data-model="line">一层脉动产线</button>
+              <button class="tab" id="tabFloor2" data-model="floor2">二层钢筋加工</button>
+              <button class="tab" id="tabFloor3" data-model="floor3">三层立体仓储</button>
+            </div>
+            <div class="agv-panel" id="agvPanel">
+              <div class="agv-hd"><span id="agvTitle">AGV详情</span></div>
+              <div class="agv-grid" id="agvGrid"></div>
+            </div>
           </div>
           <div class="c-tools">
             <div class="station-sel" id="stationSel" hidden>
-              <button id="stationSelBtn">工作站</button>
+              <button id="stationSelBtn">智能工作站</button>
               <div class="station-pop" id="stationPop">
-                <div class="station-pop-hd"><span>工作站</span></div>
+                <div class="station-pop-hd"><span>智能工作站</span></div>
                 <div class="station-pop-grid" id="stationPopGrid"></div>
               </div>
             </div>
           </div>
         </div>
         <div class="model" id="model">
-          <img id="modelImg" src="../assets/images/园区总览模型.jpg" alt="园区总览三维实时模型" draggable="false">
+          <img id="modelImg" src="../assets/images/01-园区总览.png" alt="园区总览三维实时模型" draggable="false">
           <div class="veil"></div>
           <div class="veil-2"></div>
         </div>
@@ -961,40 +1085,23 @@
         </div>
       </div>
 
-      <!-- 右栏：任务详情/数字孪生/视频监控（原左栏） -->
+      <!-- 右栏：数字孪生按钮 + 工作站工序 / 数字孪生视频（两模块同时展示） -->
       <div class="side">
-        <div class="panel p1">
-          <div class="p-head"><i class="dia"></i>工作站任务详情</div>
-          <div class="task-row">
-            <div class="task-media">
-              <video id="taskVideo" src="../assets/images/标准作业工序.mp4" poster="../assets/images/参观大屏-墙板拼装.png" muted autoplay loop playsinline preload="auto" aria-label="P07 墙板拼装任务视频"></video>
-              <img id="taskShot" src="../assets/images/参观大屏-墙板拼装.png" alt="任务工位画面" hidden>
-              <button class="fs-btn" aria-label="全屏查看任务画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
-            </div>
-            <div class="task-info">
-              <h3 id="taskName">P07 墙板拼装</h3>
-              <p>任务 <b id="taskWoCode">MP20261019001</b></p>
-              <p>产量 <b id="taskOutput">79 / 110</b> · 进度 <b id="taskProgress">72%</b></p>
-            </div>
-          </div>
+        <!-- 顶部：单个数字孪生按钮 -->
+        <div class="r-view-switch" id="rViewSwitch">
+          <button data-rview="twin" class="active"><span class="rv-name">数字孪生</span></button>
+        </div>
+        <div class="panel p1" id="rPanelTask">
+          <div class="p-head"><i class="dia"></i>工作站工艺流程<span class="sub" id="sopStationName">墙板拼装工作站</span></div>
+          <div class="sop-grid" id="sopGrid"></div>
         </div>
 
-        <div class="panel p2">
+        <div class="panel p2" id="rPanelTwin">
           <div class="p-head"><i class="dia"></i>数字孪生</div>
           <div class="twin-shot">
-            <video id="wsVideo" src="../assets/images/标准作业工序.mp4" poster="../assets/images/参观大屏-墙板拼装.png" muted autoplay loop playsinline preload="auto" aria-label="P07 墙板拼装数字孪生视频"></video>
+            <video id="wsVideo" src="../assets/images/标准作业工序.mp4" muted autoplay loop playsinline preload="auto" aria-label="标准作业工序数字孪生视频"></video>
             <img id="wsShot" src="../assets/images/参观大屏-墙板拼装.png" alt="数字孪生画面" hidden>
             <button class="fs-btn" aria-label="全屏查看数字孪生画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
-          </div>
-        </div>
-
-        <div class="panel p3">
-          <div class="p-head"><i class="dia"></i>视频监控<span class="sub">CAM-01 ~ CAM-04</span></div>
-          <div class="cams">
-            <div class="cam" data-cam-title="CAM-01" data-cam-src="../assets/images/s1.jpg"><button class="cam-view" aria-label="查看 CAM-01"><img src="../assets/images/s1.jpg" alt="CAM-01"></button><span>CAM-01</span><button class="fs-btn" aria-label="全屏查看 CAM-01"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
-            <div class="cam" data-cam-title="CAM-02" data-cam-src="../assets/images/s2.jpg"><button class="cam-view" aria-label="查看 CAM-02"><img src="../assets/images/s2.jpg" alt="CAM-02"></button><span>CAM-02</span><button class="fs-btn" aria-label="全屏查看 CAM-02"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
-            <div class="cam" data-cam-title="CAM-03" data-cam-src="../assets/images/s3.jpg"><button class="cam-view" aria-label="查看 CAM-03"><img src="../assets/images/s3.jpg" alt="CAM-03"></button><span>CAM-03</span><button class="fs-btn" aria-label="全屏查看 CAM-03"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
-            <div class="cam" data-cam-title="CAM-04" data-cam-src="../assets/images/s1.jpg"><button class="cam-view" aria-label="查看 CAM-04"><img src="../assets/images/s1.jpg" alt="CAM-04"></button><span>CAM-04</span><button class="fs-btn" aria-label="全屏查看 CAM-04"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
           </div>
         </div>
       </div>
@@ -1171,58 +1278,126 @@
     btn.addEventListener('click',()=>openModal(btn.dataset.title,btn.dataset.img));
   });
 
+  /* 各工作站工艺流程（阶段级，取自对应生产屏 SOP_STANDARDS 前6格） */
+  const STATION_SOP = {
+    A01:[{n:'作业前准备',img:'sop-assembly-01.png'}, {n:'首面墙板吊装精拼装',img:'sop-assembly-05.png'}, {n:'其余墙板吊装整体拼装',img:'sop-assembly-09.png'}, {n:'焊缝焊接设备归位',img:'sop-assembly-13.png'}, {n:'开机初始化',img:'sop-assembly-05.png'}, {n:'AGV自动上料',img:'sop-assembly-06.png'}],
+    A02:[{n:'作业前准备',img:'sop-weld-01.png'}, {n:'墙板焊接',img:'sop-weld-05.png'}, {n:'设备准备(二)',img:'sop-weld-03.png'}, {n:'物料与环境准备',img:'sop-weld-04.png'}, {n:'开机初始化',img:'sop-weld-05.png'}, {n:'模台带模块流入',img:'sop-weld-06.png'}],
+    A03:[{n:'作业前准备',img:'sop-floor-01.png'}, {n:'整平作业准备',img:'sop-floor-05.png'}, {n:'整体整平',img:'sop-floor-09.png'}, {n:'环境净化与设备归位',img:'sop-floor-13.png'}, {n:'开机前准备',img:'sop-floor-05.png'}, {n:'模台进入与定位锁定',img:'sop-floor-06.png'}],
+    A04:[{n:'作业前准备',img:'sop-foam-01.png'}, {n:'门框窗框安装',img:'sop-foam-05.png'}, {n:'设备准备(二)',img:'sop-foam-03.png'}, {n:'物料与环境准备',img:'sop-foam-04.png'}, {n:'开机初始化',img:'sop-foam-05.png'}, {n:'模台带模块流入',img:'sop-foam-06.png'}],
+    A05:[{n:'作业前准备',img:'sop-sealant-01.png'}, {n:'门框窗框安装',img:'sop-sealant-05.png'}, {n:'设备准备(二)',img:'sop-sealant-03.png'}, {n:'物料与环境准备',img:'sop-sealant-04.png'}, {n:'开机初始化',img:'sop-sealant-05.png'}, {n:'模台带模块流入',img:'sop-sealant-06.png'}],
+    A06:[{n:'作业前准备',img:'sop-putty-01.png'}, {n:'喷涂作业准备',img:'sop-putty-05.png'}, {n:'整体喷涂',img:'sop-putty-09.png'}, {n:'环境净化与设备归位',img:'sop-putty-13.png'}, {n:'开机前准备',img:'sop-putty-05.png'}, {n:'封闭房开启、模台就位',img:'sop-putty-06.png'}],
+    A07:[{n:'作业前准备',img:'sop-sanding-01.png'}, {n:'打磨作业准备',img:'sop-sanding-05.png'}, {n:'整体打磨',img:'sop-sanding-09.png'}, {n:'人工打磨与设备归位',img:'sop-sanding-13.png'}, {n:'开机前准备',img:'sop-sanding-05.png'}, {n:'模台就位',img:'sop-sanding-06.png'}],
+    A08:[{n:'作业前准备',img:'sop-primer-01.png'}, {n:'喷涂作业准备',img:'sop-primer-05.png'}, {n:'整体喷涂',img:'sop-primer-09.png'}, {n:'环境净化与设备归位',img:'sop-primer-13.png'}, {n:'开机前准备',img:'sop-primer-05.png'}, {n:'封闭房开启、模台就位',img:'sop-primer-06.png'}],
+    A09:[{n:'作业前准备',img:'sop-tile-01.png'}, {n:'前序准备与物料就位',img:'sop-tile-05.png'}, {n:'铺贴作业准备',img:'sop-tile-09.png'}, {n:'整体铺贴',img:'sop-tile-13.png'}, {n:'地面预处理确认',img:'sop-tile-05.png'}, {n:'原材配送与就位',img:'sop-tile-06.png'}],
+    A10:[{n:'作业前准备',img:'sop-ceiling-01.png'}, {n:'顶板吊装',img:'sop-ceiling-06.png'}, {n:'墙板焊接',img:'sop-ceiling-10.png'}, {n:'设备准备(三)',img:'sop-ceiling-04.png'}, {n:'物料与环境准备',img:'sop-ceiling-05.png'}, {n:'开机初始化',img:'sop-ceiling-06.png'}],
+    A11:[{n:'作业前准备',img:'sop-assembly-01.png'}, {n:'首面墙板吊装精拼装',img:'sop-assembly-05.png'}, {n:'其余墙板吊装整体拼装',img:'sop-assembly-09.png'}, {n:'焊缝焊接设备归位',img:'sop-assembly-13.png'}, {n:'开机初始化',img:'sop-assembly-05.png'}, {n:'AGV自动上料',img:'sop-assembly-06.png'}],
+    B01:[{n:'作业前准备',img:'sop-personnel.png'}, {n:'钢筋加工与铺设',img:'sop-process-1.png'}, {n:'钢筋绑扎与存储',img:'sop-binding-1.png'}, {n:'网片投放和设备归位',img:'sop-placement-1.png'}, {n:'开机前准备',img:'sop-process-1.png'}, {n:'钢筋调直切断与上料',img:'sop-process-2.jpg'}]
+  };
+  let curSopStep = 0;
+  function renderSop(code){
+    const arr = STATION_SOP[code] || STATION_SOP.A01;
+    if(curSopStep >= arr.length) curSopStep = 0;
+    $('#sopGrid').innerHTML = arr.map((c,i)=>
+      `<div class="sop-cell ${i===curSopStep?'on':''}" data-i="${i}" data-tip="${tipEsc('工序 '+(i+1)+'：'+c.n)}">
+        <div class="sc-pic"><img src="../assets/images/${c.img}" alt="${c.n}" loading="lazy"></div>
+        <div class="sc-t"><span class="sc-n">${String(i+1).padStart(2,'0')}</span>${c.n}</div>
+      </div>`).join('');
+    $$('#sopGrid .sop-cell').forEach(cell=>cell.addEventListener('click',()=>{
+      curSopStep = +cell.dataset.i;
+      $$('#sopGrid .sop-cell').forEach(c=>c.classList.toggle('on', c===cell));
+    }));
+  }
   /* 工作站切换：一层 11 个入口下拉（右侧按楼层显示） */
-  const mediaPairs = [[$('#wsVideo'), $('#wsShot')], [$('#taskVideo'), $('#taskShot')]];
-  function syncStationMedia(name, image) {
-    const assembly = name === '墙板拼装工作站';
+  // 数字孪生固定播放原始作业视频（与 docs/01标准作业工序-视频/video(2).mp4 为同一文件）
+  const TWIN_VIDEO = '../assets/images/标准作业工序.mp4';
+  const mediaPairs = [[$('#wsVideo'), $('#wsShot')]];
+  function syncStationMedia() {
     mediaPairs.forEach(([video, still]) => {
-      still.src = image;
-      const useVideo = assembly && video.dataset.failed !== 'true';
-      video.hidden = !useVideo;
-      still.hidden = useVideo;
-      if (useVideo) {
-        video.play().catch(() => { video.hidden = true; still.hidden = false; });
-      } else video.pause();
+      if (video.getAttribute('src') !== TWIN_VIDEO) {
+        video.src = TWIN_VIDEO;
+        video.load();
+      }
+      // 数字孪生始终用视频，不再回退到静态图片
+      video.hidden = false;
+      still.hidden = true;
+      video.play().catch(()=>{});
     });
   }
   mediaPairs.forEach(([video, still]) => {
     video.addEventListener('error', () => {
-      video.dataset.failed = 'true';
-      video.hidden = true;
-      still.hidden = false;
+      video.hidden = false;
+      still.hidden = true;
     });
   });
 
-  // 一层 11 个工作站（参照参考图）
+  // 全量 12 个工作站：一层 11 个（A01~A11） + 二层钢筋网片生产工作站（B01）
   const STATIONS = [
-    {code:'A01',name:'墙板拼装工作站',img:'../assets/images/参观大屏-墙板拼装.png',video:'../assets/images/标准作业工序.mp4',task:'MP20261019001',out:'79 / 110',prog:'72%'},
-    {code:'A02',name:'墙板焊接工作站',img:'../assets/images/参观大屏-墙板焊接.png'},
-    {code:'A03',name:'混凝土整平工作站',img:'../assets/images/参观大屏-底板浇筑.png'},
-    {code:'A04',name:'门窗框安装工作站',img:'../assets/images/参观大屏-窗框门框安装.png'},
-    {code:'A05',name:'门窗框打胶工作站',img:'../assets/images/参观大屏-窗框门框安装.png'},
-    {code:'A06',name:'墙面喷涂工作站',img:'../assets/images/参观大屏-腻子喷涂.png'},
-    {code:'A07',name:'腻子喷涂打磨工作站',img:'../assets/images/参观大屏-腻子打磨.png'},
-    {code:'A08',name:'墙面底漆喷涂工作站',img:'../assets/images/参观大屏-腻子喷涂.png'},
-    {code:'A09',name:'地砖铺贴工作站',img:'../assets/images/参观大屏-底板浇筑.png'},
-    {code:'A10',name:'顶板安装焊接工作站',img:'../assets/images/参观大屏-墙板焊接.png'},
-    {code:'A11',name:'洁具柜体上料工作站',img:'../assets/images/参观大屏-墙板拼装.png'}
+    {code:'A01',f:'line',  name:'墙板拼装工作站',img:'../assets/images/参观大屏-墙板拼装.png',video:'../assets/images/标准作业工序.mp4',task:'MP20261019001',out:'79 / 110',prog:'72%'},
+    {code:'A02',f:'line',  name:'墙板焊接工作站',img:'../assets/images/参观大屏-墙板焊接.png'},
+    {code:'A03',f:'line',  name:'混凝土整平工作站',img:'../assets/images/参观大屏-底板浇筑.png'},
+    {code:'A04',f:'line',  name:'门窗框安装工作站',img:'../assets/images/参观大屏-窗框门框安装.png'},
+    {code:'A05',f:'line',  name:'门窗框打胶工作站',img:'../assets/images/参观大屏-窗框门框安装.png'},
+    {code:'A06',f:'line',  name:'墙面喷涂工作站',img:'../assets/images/参观大屏-腻子喷涂.png'},
+    {code:'A07',f:'line',  name:'腻子喷涂打磨工作站',img:'../assets/images/参观大屏-腻子打磨.png'},
+    {code:'A08',f:'line',  name:'墙面底漆喷涂工作站',img:'../assets/images/参观大屏-腻子喷涂.png'},
+    {code:'A09',f:'line',  name:'地砖铺贴工作站',img:'../assets/images/参观大屏-底板浇筑.png'},
+    {code:'A10',f:'line',  name:'顶板安装焊接工作站',img:'../assets/images/参观大屏-墙板焊接.png'},
+    {code:'A11',f:'line',  name:'洁具柜体上料工作站',img:'../assets/images/参观大屏-墙板拼装.png'},
+    {code:'B01',f:'floor2',name:'钢筋网片生产工作站',img:'../assets/images/参观大屏-墙板拼装.png'}
   ];
   const stationPop = $('#stationPop');
   $('#stationPopGrid').innerHTML = STATIONS.map((st,i)=>
     `<button data-si="${i}" class="${i===0?'active':''}">${st.name}</button>`).join('');
+  let curStationIndex = 0; // 点击选中的工作站（强高亮），与楼层弱高亮独立
+  /* 按当前楼层高亮所属工作站：一层=A01~A11，二层=钢筋网片生产工作站；三层/总览隐藏 */
+  function updateStationHighlight(key){
+    const active = (key==='line'||key==='floor2');
+    if(!active){
+      $$('#stationPopGrid button').forEach(btn=>{
+        btn.classList.remove('floor-hit','floor-miss','active');
+        btn.disabled = false;
+      });
+      curStationIndex = -1;
+      return;
+    }
+    let firstHit = null;
+    $$('#stationPopGrid button').forEach(btn=>{
+      const st = STATIONS[+btn.dataset.si];
+      const hit = st && st.f===key;
+      btn.classList.toggle('floor-hit', !!hit);
+      btn.classList.toggle('floor-miss', !hit);
+      btn.disabled = !hit;
+      if(hit && !firstHit) firstHit = btn;
+    });
+    // 保留当前点击选中的工作站；仅当它不属于当前楼层时，回退到该楼层首个工作站
+    const all = $$('#stationPopGrid button');
+    let target = curStationIndex>=0 ? all[curStationIndex] : null;
+    if(!target || target.disabled) target = firstHit;
+    if(target){
+      curStationIndex = +target.dataset.si;
+      all.forEach(b=>b.classList.remove('active'));
+      target.classList.add('active');
+      const st = STATIONS[curStationIndex];
+      $('#sopStationName').textContent = st.name;
+      curSopStep = 0;
+      renderSop(st.code);
+      syncStationMedia();
+    }
+  }
   $('#stationSelBtn').addEventListener('click', e=>{ e.stopPropagation(); stationPop.classList.toggle('open'); });
   $$('#stationPopGrid button').forEach(btn=>{
     btn.addEventListener('click', e=>{
       e.stopPropagation();
       const st = STATIONS[+btn.dataset.si];
+      curStationIndex = +btn.dataset.si;
       $$('#stationPopGrid button').forEach(b=>b.classList.remove('active'));
       btn.classList.add('active');
-      $('#taskName').textContent = st.name;
-      $('#taskWoCode').textContent = st.task || 'MP20261019001';
-      $('#taskOutput').textContent = st.out || '79 / 110';
-      $('#taskProgress').textContent = st.prog || '72%';
-      syncStationMedia(st.name, st.img);
-      stationPop.classList.remove('open');
+      $('#sopStationName').textContent = st.name;
+      curSopStep = 0;
+      renderSop(st.code);
+      syncStationMedia();
+      // 点击后保持下拉面板展开，便于继续切换工作站
+      stationPop.classList.add('open');
       toast('已切换至 ' + st.name);
     });
   });
@@ -1509,7 +1684,7 @@
     cam.querySelector('.cam-view').addEventListener('click', () => openCam(cam));
     cam.querySelector('.fs-btn').addEventListener('click', () => openCam(cam));
   });
-  /* 任务详情 / 数字孪生：全屏播放当前媒体（视频优先，回退到静态图） */
+  /* 任务详情 / 数字孪生：全屏播放当前媒体（数字孪生固定播放视频） */
   $$('.task-media .fs-btn,.twin-shot .fs-btn').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
@@ -1578,30 +1753,118 @@
   }
   applyView();
 
-  /* 顶部楼层切换：园区总览 / 一层脉动生产产线 / 二层钢筋智能加工 / 三层立体仓储 */
+  /* 顶部楼层切换：脉动智能工厂 / 一层脉动产线 / 二层钢筋加工 / 三层立体仓储 */
   const MODEL_VIEWS = {
-    overview:{ src:'../assets/images/园区总览模型.jpg', alt:'园区总览三维实时模型', tab:'#tabOverview', station:false },
-    line:{ src:'../assets/images/一层脉动产线模型.png', alt:'一层脉动生产产线模型', tab:'#tabLine', station:true },
-    floor2:{ src:'../assets/images/二层钢筋加工模型.png', alt:'二层钢筋智能加工模型', tab:'#tabFloor2', station:false },
-    floor3:{ src:'../assets/images/三层立体仓储模型.png', alt:'三层立体仓储模型', tab:'#tabFloor3', station:false }
+    overview:{ src:'../assets/images/01-园区总览.png', alt:'园区总览三维实时模型', tab:'#tabOverview', station:false, agv:false, label:'脉动智能工厂' },
+    line:{ src:'../assets/images/一层脉动产线模型.png', alt:'一层脉动产线模型', tab:'#tabLine', station:true,  agv:true,  label:'一层脉动产线', n:13, split:8 },
+    floor2:{ src:'../assets/images/二层钢筋加工模型.png', alt:'二层钢筋加工模型', tab:'#tabFloor2', station:true,  agv:false, label:'二层钢筋加工', n:0,  split:0 },
+    floor3:{ src:'../assets/images/三层立体仓储模型.png', alt:'三层立体仓储模型', tab:'#tabFloor3', station:false, agv:true,  label:'三层立体仓储', n:15, split:12 }
   };
+
+  /* AGV 小车清单：按现场清单楼层归属（001~010、015~019 三楼；011~014、020~028 一楼；二楼无） */
+  const AGV_FLOORS = {
+    line:[
+      {no:'011',name:'1.5T潜伏顶升AGV—A15'}, {no:'012',name:'1.5T潜伏顶升AGV—A15'},
+      {no:'013',name:'1.5T潜伏顶升AGV—A15'}, {no:'014',name:'1.5T潜伏顶升AGV—A15'},
+      {no:'020',name:'AGV-20（3.9x2.4）'},   {no:'021',name:'AGV-20（6x2.4）'},
+      {no:'022',name:'AGV-20（6x2.4）'},     {no:'023',name:'AGV-20（6x2.9）剪刀叉'},
+      {no:'024',name:'AGV-40（6x2.9）'},     {no:'025',name:'AGV-40（6x2.9）'},
+      {no:'026',name:'AGV-40（6x2.9）'},     {no:'027',name:'AGV-40（6x2.9）'},
+      {no:'028',name:'AGV-40（6x2.9）'}
+    ],
+    floor3:[
+      {no:'001',name:'2T前移式叉车AGV'}, {no:'002',name:'2T前移式叉车AGV'}, {no:'003',name:'2T前移式叉车AGV'},
+      {no:'004',name:'1.6T搬运式叉车AGV'}, {no:'005',name:'1.6T搬运式叉车AGV'}, {no:'006',name:'1.6T搬运式叉车AGV'},
+      {no:'007',name:'1.6T搬运式叉车AGV'}, {no:'008',name:'1.6T搬运式叉车AGV'}, {no:'009',name:'1.6T搬运式叉车AGV'},
+      {no:'010',name:'1.6T搬运式叉车AGV'}, {no:'015',name:'2T全向AGV'}, {no:'016',name:'2T全向AGV'},
+      {no:'017',name:'2T全向AGV'}, {no:'018',name:'CTU—P5—L'}, {no:'019',name:'CTU—P5—L'}
+    ]
+  };
+  /* AGV 电量 / 运行状态为演示值 */
+  const AGV_STATUS=['运行中','待命','运行中','充电中','运行中','待命'];
+  function renderAgv(key){
+    const m=MODEL_VIEWS[key], panel=$('#agvPanel');
+    if(!m.agv){ panel.classList.remove('open'); $('#agvGrid').innerHTML=''; return; }
+    const list = AGV_FLOORS[key] || [];
+    $('#agvTitle').textContent = 'AGV详情';
+    let html='';
+    for(let i=0;i<list.length;i++){
+      const a=list[i];
+      const c = i<m.split ? 'var(--brand-cyan)' : 'var(--state-ok)';
+      const bat = 55 + ((i*17)%44);
+      const st = AGV_STATUS[i % AGV_STATUS.length];
+      const stCls = st==='运行中'?'run':st==='待命'?'idle':'charge';
+      html += `<div class="agv-card" style="--accent:${c}">
+        <div class="ac-l1"><span class="ac-no">${a.no}</span><span class="ac-name">${a.name}</span></div>
+        <div class="ac-row"><span>电量</span><span class="ac-bat"><i style="width:${bat}%"></i></span>${bat}%<span class="ac-st ${stCls}">${st}</span></div>
+      </div>`;
+    }
+    $('#agvGrid').innerHTML = html;
+    panel.classList.toggle('open', blocksOpen);
+    fitAgvPanel();
+  }
+
+  /* AGV 面板高度：底部对齐「安全生产」卡片，上限 520px 且始终不超出视窗 */
+  function fitAgvPanel(){
+    const panel = $('#agvPanel'), grid = $('#agvGrid');
+    if(!panel.classList.contains('open')) return;
+    const rect = panel.getBoundingClientRect();
+    const scale = panel.offsetWidth ? (rect.width / panel.offsetWidth) : 1;
+    const hd = panel.querySelector('.agv-hd');
+    const hdH = hd ? hd.offsetHeight + parseFloat(getComputedStyle(hd).marginBottom || 0) : 0;
+    const padV = 22; // 面板上下 padding 10*2 + 边框 2
+    // 目标底边：安全生产卡片底部；取不到时退化为视口底部留 12px
+    const safety = Array.from(document.querySelectorAll('#opsGrid .card')).find(c=>{
+      const h = c.querySelector('.p-head'); return h && h.textContent.includes('安全生产');
+    });
+    const targetBottom = Math.min(
+      safety ? safety.getBoundingClientRect().bottom : window.innerHeight - 12,
+      window.innerHeight - 12
+    );
+    const avail = (targetBottom - rect.top) / (scale || 1) - hdH - padV;
+    grid.style.maxHeight = Math.max(120, Math.min(520, Math.floor(avail))) + 'px';
+  }
+  window.addEventListener('resize', fitAgvPanel);
+
   let curModel = 'overview';
+  let blocksOpen = false;
+  // 主按钮统一控制左侧两块：楼层切换 + AGV详情
+  function setBlocks(open){
+    blocksOpen = open;
+    $('#tabOverview').classList.toggle('open', open);
+    $('#floorMenu').classList.toggle('open', open);
+    const m = MODEL_VIEWS[curModel];
+    $('#agvPanel').classList.toggle('open', open && !!(m && m.agv));
+    fitAgvPanel();
+  }
   function switchModel(key){
     const m = MODEL_VIEWS[key]; if(!m) return;
     curModel = key;
     img.src = m.src; img.alt = m.alt;
-    $$('.c-top .tab').forEach(t=>t.classList.toggle('active', t.matches(m.tab)));
-    // 工作站下拉仅一层显示
+    // 主按钮 / 楼层项高亮
+    $('#tabOverview').classList.toggle('active', key==='overview');
+    $('#tabOverview').classList.toggle('tab-main', true);
+    $$('#floorMenu .tab').forEach(t=>t.classList.toggle('active', t.dataset.model===key));
+    // 智能工作站按钮：仅一层 / 二层显示；选中一二层时默认展开并高亮所属工作站
     $('#stationSel').hidden = !m.station;
-    if(!m.station) stationPop.classList.remove('open');
+    if(m.station) stationPop.classList.add('open');
+    else stationPop.classList.remove('open');
+    if(typeof updateStationHighlight==='function') updateStationHighlight(key);
+    // 选中楼层后渲染 AGV；面板显隐由 setBlocks 统一控制
+    renderAgv(key);
     // 换图即复位视角，避免沿用上一张图的旋转/平移/缩放
     if(roamTimer) setRoam(false);
     Object.assign(view,{x:0,y:0,s:1,r:0}); applyView();
   }
-  $('#tabOverview').addEventListener('click',()=>switchModel('overview'));
-  $('#tabLine').addEventListener('click',()=>switchModel('line'));
-  $('#tabFloor2').addEventListener('click',()=>switchModel('floor2'));
-  $('#tabFloor3').addEventListener('click',()=>switchModel('floor3'));
+  // 主按钮：切回脉动智能工厂总览图，并统一展开/收起「楼层切换」+「AGV详情」两块
+  $('#tabOverview').addEventListener('click',()=>{
+    switchModel('overview');
+    setBlocks(!blocksOpen);
+  });
+  $$('#floorMenu .tab').forEach(t=>t.addEventListener('click',e=>{
+    e.stopPropagation(); // 防止冒泡到 document 立即关闭刚展开的智能工作站下拉
+    switchModel(t.dataset.model);
+  }));
   let drag = null;
   box.addEventListener('pointerdown',e=>{
     if(e.button!==0 && e.button!==1) return;
@@ -1794,6 +2057,32 @@
     s+=`<text x="${cx}" y="${cy+11}" fill="#7FA8BF" font-size="8" text-anchor="middle">件</text>`;
     return `<svg class="pie-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
   }
+  /* 设备监控：大饼图（在线 / 离线 / 故障，数量 + 占比） */
+  function devicePie(){
+    const items=[{l:'在线',v:162,c:CY},{l:'离线',v:2,c:BL},{l:'故障',v:1,c:RD}];
+    const total=items.reduce((a,b)=>a+b.v,0),cx=50,cy=50,r=40;
+    let ang=-Math.PI/2,s='';
+    items.forEach((it,i)=>{
+      const a2=ang+it.v/total*Math.PI*2;
+      const x1=cx+r*Math.cos(ang),y1=cy+r*Math.sin(ang);
+      const x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+      const large=(a2-ang)>Math.PI?1:0;
+      s+=`<path d="M${cx} ${cy} L${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z"
+        fill="${it.c}" opacity=".88" stroke="rgba(11,44,71,.75)" stroke-width="1" class="donut-anim" style="animation-delay:${i*80}ms"
+        data-tip="${tipEsc(it.l+'：'+it.v+' 台 · '+(it.v/total*100).toFixed(1)+'%')}"/>`;
+      ang=a2;
+    });
+    s+=`<circle cx="${cx}" cy="${cy}" r="23" fill="#0B2C47"/>`;
+    s+=`<text x="${cx}" y="${cy-1}" fill="#EAF6FF" font-size="20" font-weight="700" text-anchor="middle">${total}</text>`;
+    s+=`<text x="${cx}" y="${cy+13}" fill="#BFD4E2" font-size="11" text-anchor="middle">台</text>`;
+    const legend=items.map(it=>
+      `<div class="pl"><i style="background:${it.c}"></i><span>${it.l}</span><b>${it.v}</b><em>${(it.v/total*100).toFixed(1)}%</em></div>`
+    ).join('');
+    return `<div class="dev-pie">
+      <svg class="pie-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">${s}</svg>
+      <div class="dev-legend">${legend}</div>
+    </div>`;
+  }
   /* 紧凑环形：文字按小尺寸重新配比（在线/离线） */
   function smallRing(pct,color,num,sub){
     const R=42,circ=2*Math.PI*R,off=circ*(1-Math.min(100,pct)/100);
@@ -1810,6 +2099,15 @@
   /* 顶部小卡片 */
   function miniCard(v,u,l,c,dec,fmt){
     return `<div class="mc" style="--accent:${c}" data-tip="${tipEsc(l+'：'+v+' '+u)}"><div class="mc-v"><span data-count="${v}" data-dec="${dec||0}" data-fmt="${fmt||''}">0</span><small>${u}</small></div><div class="mc-l">${l}</div></div>`;
+  }
+  /* 质量管控：单行横向条形（整行填充 + 左侧指标名 + 右侧数值） */
+  function qualityHBar(l,v,max){
+    const pct=(v/max*100).toFixed(1);
+    return `<div class="qh-row">
+      <i class="hb-fill" data-w="${pct}"></i>
+      <span class="qh-lbl">${l}</span>
+      <span class="qh-val"><span data-count="${v}" data-fmt="comma">0</span></span>
+    </div>`;
   }
 
   /* ---- 绿色低碳：蓝色工业风小图标 ---- */
@@ -1950,72 +2248,115 @@
     };
     return `<svg viewBox="0 0 40 40" aria-hidden="true">${shapes[type]||shapes.carbon}</svg>`;
   }
-  /* 两列三行：首行 碳排放/碳减排，中间 用电/用水，末行 光伏发电/充电桩 */
-  function lowCarbonGrid(){
-    const items=[
-      ['carbon','1,360','碳排放(t)'],
-      ['reduction','328','碳减排(t)'],
-      ['electric','1,416','用电(万kWh)'],
-      ['water','20.6','用水(t)'],
-      ['solar','1,410','光伏发电(万kWh)'],
-      ['charge','6','充电桩(个)']
+  /* ---- 智能仓储：四库区卡片 + 生产中/库存 双曲线面积图 ---- */
+  const WH_ICONS={
+    pallet:`<rect x="3" y="12.5" width="18" height="7" rx="1"/><path d="M3 16h18M6.5 12.5v7M17.5 12.5v7"/>`,
+    box:`<path d="M12 3 3 7.5l9 4.5 9-4.5L12 3z"/><path d="M3 7.5v9l9 4.5 9-4.5v-9M12 12v9"/>`,
+    pipe:`<rect x="3" y="6.5" width="18" height="4.5" rx="2.2"/><rect x="3" y="13" width="18" height="4.5" rx="2.2"/>`,
+    wall:`<rect x="4" y="4" width="7" height="16" rx="1"/><rect x="13" y="4" width="7" height="16" rx="1"/>`
+  };
+  /* 双曲线面积图：viewBox 横向拉伸，文字全部交给 HTML，避免非均匀缩放把字压扁 */
+  function whAreaSvg(prod,stock){
+    const w=400,h=100,top=6,bot=5;
+    const max=Math.max(...prod,...stock)*1.12;
+    const yOf=v=>h-bot-(v/max)*(h-top-bot);
+    const xs=[0,w/3,w*2/3,w];
+    const line=arr=>arr.map((v,i)=>(i?'L':'M')+xs[i].toFixed(1)+' '+yOf(v).toFixed(1)).join(' ');
+    const area=arr=>`${line(arr)} L${w} ${h-bot} L0 ${h-bot} Z`;
+    let s=`<svg class="wh-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="生产中与库存对比">`;
+    s+=`<defs>
+      <linearGradient id="whFillP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CY}" stop-opacity=".58"/><stop offset="1" stop-color="${CY}" stop-opacity=".08"/></linearGradient>
+      <linearGradient id="whFillS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${GR}" stop-opacity=".52"/><stop offset="1" stop-color="${GR}" stop-opacity=".07"/></linearGradient>
+    </defs>`;
+    [1/3,2/3].forEach(t=>{
+      const yy=(top+(h-top-bot)*t).toFixed(1);
+      s+=`<line x1="0" y1="${yy}" x2="${w}" y2="${yy}" stroke="rgba(150,205,220,.13)" stroke-dasharray="3 4"/>`;
+    });
+    s+=`<path d="${area(prod)}" fill="url(#whFillP)"/><path d="${line(prod)}" fill="none" stroke="${CY}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s+=`<path d="${area(stock)}" fill="url(#whFillS)"/><path d="${line(stock)}" fill="none" stroke="${GR}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    prod.forEach((v,i)=>{ s+=`<circle cx="${xs[i].toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="2.5" fill="${CY}"/>`; });
+    stock.forEach((v,i)=>{ s+=`<circle cx="${xs[i].toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="2.5" fill="${GR}"/>`; });
+    return s+`</svg>`;
+  }
+  function whBody(){
+    /* 卡片为各库区总量（生产中 + 库存）；演示值，待 WMS 接入后替换 */
+    const zones=[
+      ['托盘区',420,'托',CY,'pallet'],
+      ['料箱区',1240,'箱',GR,'box'],
+      ['管材区',420,'根',BL,'pipe'],
+      ['双皮墙',380,'个','#2E9C74','wall']
     ];
-    return `<div class="lc-grid">${items.map(([ic,v,l],i)=>`
-      <div class="lc-item fade-up" style="animation-delay:${i*55}ms" data-tip="${tipEsc(l+'：'+v)}">
-        <div class="lc-icon">${lcIcon(ic)}</div>
-        <div class="lc-data">
-          <div class="lc-v"><span data-count="${v.replace(/,/g,'')}" data-dec="${v.includes('.')?1:0}" data-fmt="${v.includes(',')?'comma':''}">0</span></div>
-          <div class="lc-l">${l}</div>
-        </div>
-      </div>`).join('')}</div>`;
+    const cards=zones.map(([n,v,u,c,ic])=>`
+      <div class="wh-card" style="--wc:${c}">
+        <svg class="wh-ic" viewBox="0 0 24 24" aria-hidden="true">${WH_ICONS[ic]}</svg>
+        <div class="wh-meta"><span class="wh-k">${n}</span><span class="wh-v"><span data-count="${v}" data-fmt="comma">0</span><small>${u}</small></span></div>
+      </div>`).join('');
+    return `<div class="wh-wrap">
+      <div class="wh-cards">${cards}</div>
+      <div class="wh-chart">
+        <div class="wh-lg"><span><i style="background:${CY}"></i>生产中</span><span><i style="background:${GR}"></i>库存</span></div>
+        ${whAreaSvg([260,560,300,100],[160,680,120,280])}
+        <div class="wh-x"><span>托盘区</span><span>料箱区</span><span>管材区</span><span>双皮墙</span></div>
+      </div>
+    </div>`;
   }
 
-  /* ---- 工厂产能：上排三指标 + 产能利用率柱状图（1-6月） ---- */
+  /* 累计光伏发电 + 噪声 / 粉尘 / VOCs 三项 */
+  function lowCarbonGrid(){
+    const env=[
+      ['噪声','62','dB',OR],
+      ['粉尘','3.8','mg/m³','#BFD4E2'],
+      ['VOCs','0.42','mg/m³',GR]
+    ];
+    return `<div class="glc-wrap">
+      <div class="glc-hero fade-up" data-tip="${tipEsc('累计光伏发电：1,410 万kWh')}">
+        <div class="lc-icon">${lcIcon('solar')}</div>
+        <div>
+          <div class="glc-v"><span data-count="1410" data-fmt="comma">0</span><small>万kWh</small></div>
+          <div class="glc-l">累计光伏发电</div>
+        </div>
+      </div>
+      <div class="glc-env">
+        <div class="glc-env-grid">
+          ${env.map(([l,v,u,c],i)=>`
+            <div class="glc-ev fade-up" style="--wc:${c};animation-delay:${60+i*45}ms"
+              data-tip="${tipEsc(l+'：'+v+' '+u)}">
+              <div class="glc-n"><span data-count="${v}" data-dec="${v.includes('.')?v.split('.')[1].length:0}">0</span><small>${u}</small></div>
+              <div class="glc-k"><i style="background:${c}"></i>${l}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ---- 工厂产能：月产能（个） / 总产能（个） / 产能柱状图（月，400-600） ---- */
   function capacityBody(){
-    const util=[86.4,88.2,85.6,90.4,89.1,92.6];
-    const w=520,h=176,L=34,R=6,T=24,B=20,plotW=w-L-R,plotH=h-T-B;
-    const yOf=v=>T+plotH-(v-70)/30*plotH;
-    const step=plotW/6, bw=Math.max(8,step*0.34);
+    const cap=[432,458,476,495,512,530,548,505,566,578,552,568];
+    const total=cap.reduce((a,b)=>a+b,0);
+    // 与下方质量管控曲线保持一致：该卡 svg 实际宽约 155px，19 单位 ≈ 曲线图 9 单位的可视字号
+    const AXIS_FS=19, LEGEND_FS=19;
+    const w=520,h=176,L=60,R=6,T=30,B=46,plotW=w-L-R,plotH=h-T-B;
+    const yOf=v=>T+plotH-(v-400)/200*plotH;
+    const step=plotW/12, bw=Math.max(6,step*0.46);
     let s=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
-    s+=`<rect x="${L}" y="4" width="8" height="8" fill="${CY}"/><text x="${L+11}" y="12" fill="#BFD4E2" font-size="9">产能利用率</text>`;
-    [70,80,90,100].forEach(v=>{
+    s+=`<rect x="${L}" y="8" width="12" height="12" fill="${CY}"/><text x="${L+17}" y="28" fill="#BFD4E2" font-size="${LEGEND_FS}">产能（个）</text>`;
+    [400,450,500,550,600].forEach(v=>{
       const yy=yOf(v);
       s+=`<line x1="${L}" y1="${yy.toFixed(1)}" x2="${w-R}" y2="${yy.toFixed(1)}" stroke="rgba(150,205,220,.13)" stroke-dasharray="3 3"/>`;
-      s+=`<text x="${L-4}" y="${(yy+3).toFixed(1)}" fill="#7FA8BF" font-size="8" text-anchor="end">${v}%</text>`;
+      s+=`<text x="${L-5}" y="${(yy+AXIS_FS*0.35).toFixed(1)}" fill="#BFD4E2" font-size="${AXIS_FS}" font-weight="600" text-anchor="end">${v}</text>`;
     });
-    util.forEach((v,i)=>{
+    cap.forEach((v,i)=>{
       const cx=L+i*step+step/2, y=yOf(v);
-      s+=`<rect class="bar-anim" x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(T+plotH-y).toFixed(1)}" rx="1" fill="${CY}" style="animation-delay:${i*45}ms" data-tip="${tipEsc((i+1)+'月 · 产能利用率：'+v+'%')}"/>`;
-      s+=`<text x="${cx.toFixed(1)}" y="${h-5}" fill="#7FA8BF" font-size="8" text-anchor="middle">${i+1}月</text>`;
+      s+=`<rect class="bar-anim" x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(T+plotH-y).toFixed(1)}" rx="1" fill="${CY}" style="animation-delay:${i*35}ms" data-tip="${tipEsc((i+1)+'月 · 产能：'+v+'个')}"/>`;
+      // 与质量管控曲线一致：每两月标注一次，字号匹配且不再旋转，避免重叠
+      if(i%2===0) s+=`<text x="${cx.toFixed(1)}" y="${h-6}" fill="#BFD4E2" font-size="${AXIS_FS}" text-anchor="middle">${i+1}月</text>`;
     });
     s+=`</svg>`;
     return `<div class="capboard">
-      <div class="cb-hero">
-        <div class="cb-num"><span data-count="620">0</span></div>
-        <svg class="cb-cube" viewBox="0 0 120 96" aria-label="日产能立方体" role="img">
-          <defs>
-            <linearGradient id="cubeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fbfe8"/><stop offset="1" stop-color="#1a6aa8"/></linearGradient>
-            <linearGradient id="cubeL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b6ea8"/><stop offset="1" stop-color="#0c3f6e"/></linearGradient>
-            <linearGradient id="cubeR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123f6c"/><stop offset="1" stop-color="#082b50"/></linearGradient>
-            <radialGradient id="cubeCore" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#eafcff"/><stop offset="45%" stop-color="#7fe6f5"/><stop offset="1" stop-color="#2aa7d8"/></radialGradient>
-            <linearGradient id="cubeRing" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2aa7d8" stop-opacity="0"/><stop offset="50%" stop-color="#6fdcea" stop-opacity=".9"/><stop offset="1" stop-color="#2aa7d8" stop-opacity="0"/></linearGradient>
-            <linearGradient id="cubeBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8feaf5" stop-opacity="0"/><stop offset="55%" stop-color="#6fdcea" stop-opacity=".28"/><stop offset="100%" stop-color="#bff6ff" stop-opacity=".72"/></linearGradient>
-          </defs>
-          <polygon points="52,62 68,62 74,2 46,2" fill="url(#cubeBeam)"/>
-          <polygon points="57,62 63,62 66,6 54,6" fill="url(#cubeBeam)" opacity=".7"/>
-          <ellipse cx="60" cy="82" rx="46" ry="10" fill="none" stroke="url(#cubeRing)" stroke-width="1.4"/>
-          <ellipse cx="60" cy="82" rx="34" ry="7" fill="none" stroke="url(#cubeRing)" stroke-width="1" opacity=".5"/>
-          <polygon points="60,44 100,62 60,80 20,62" fill="url(#cubeTop)" stroke="#6fdcea" stroke-width=".8"/>
-          <polygon points="20,62 60,80 60,92 20,74" fill="url(#cubeL)" stroke="#3f97cc" stroke-width=".5"/>
-          <polygon points="60,80 100,62 100,74 60,92" fill="url(#cubeR)" stroke="#3f97cc" stroke-width=".5"/>
-          <polygon points="60,53 74,62 60,71 46,62" fill="url(#cubeCore)"/>
-        </svg>
-        <div class="cb-label">日产能(件)</div>
-      </div>
       <div class="cap-right">
         <div class="capboard-top">
-          <div class="cb-metric"><div class="cb-mv"><span data-count="12860" data-fmt="comma">0</span><small>m³</small></div><div class="cb-ml">月产能</div></div>
-          <div class="cb-metric"><div class="cb-mv"><span data-count="150100" data-fmt="comma">0</span><small>m³</small></div><div class="cb-ml">总产能</div></div>
+          <div class="cb-metric"><div class="cb-mv"><span data-count="${cap[11]}">0</span></div><div class="cb-ml">月产能（个）</div></div>
+          <div class="cb-metric"><div class="cb-mv"><span data-count="${total}" data-fmt="comma">0</span></div><div class="cb-ml">总产能（个）</div></div>
         </div>
         <div class="capboard-chart">${s}</div>
       </div>
@@ -2277,8 +2618,8 @@
   function qaPassPies(){
     return `<div class="pie-pair">
       <div class="pp-unit fade-up">
-        <div class="pp-name">首次检验合格率</div>
-        ${pieDonut(96.8,CY,'96.8%','首次检验合格率')}
+        <div class="pp-name">一次检验合格率</div>
+        ${pieDonut(96.8,CY,'96.8%','一次检验合格率')}
         <div class="pp-val">合格 12,960 / 检验 13,388 件</div>
       </div>
       <div class="pp-unit fade-up" style="animation-delay:90ms">
@@ -2436,8 +2777,8 @@
       </div>`).join('')}</div>`;
   }
 
-  /* 半圆仪表：粗圆弧 + 中心大数值 + 下方色块标签（参考图样式） */
-  function halfGauge(pct,color,center,unit,label,tip){
+  /* 半圆仪表：粗圆弧 + 中心大数值 + 下方色块标签 */
+  function halfGauge(pct,color,center,unit,label){
     const r=40,w=9,cx=52,cy=58;
     const pt=(rad,a)=>[cx+rad*Math.cos(a*Math.PI/180),cy-rad*Math.sin(a*Math.PI/180)];
     const arc=(rad,a0,a1)=>{
@@ -2447,82 +2788,69 @@
     return `<svg viewBox="0 0 104 66" preserveAspectRatio="xMidYMid meet">
       <path d="${arc(r,0,180)}" fill="none" stroke="rgba(150,205,220,.16)" stroke-width="${w}" stroke-linecap="round"/>
       <path class="donut-anim" d="${arc(r,0,180*Math.min(100,Math.max(0,pct))/100)}" fill="none" stroke="${color}"
-        stroke-width="${w}" stroke-linecap="round" data-tip="${tipEsc(tip)}"/>
+        stroke-width="${w}" stroke-linecap="round"/>
       <text x="52" y="50" text-anchor="middle" fill="#EAF6FB" font-size="21" font-weight="700">${center}<tspan font-size="10" font-weight="400" fill="#9FB9C9" dx="1">${unit}</tspan></text>
     </svg><div class="af-glbl"><i style="background:${color};box-shadow:0 0 6px ${color}"></i>${label}</div>`;
   }
+  /* 安全生产：年度安全生产天数 / 年度安全检查次数，双半圆仪表 */
   function safetyBody(){
     /* 演示指标：数值为原型占位，待 MES 安全模块上线后按真实台账替换 */
     return `<div class="af-body">
       <div class="af-rings">
-        <div class="af-ring fade-up">${halfGauge(75,CY,'125','人','施工作业人数','施工作业人数：125 人')}</div>
-        <div class="af-ring fade-up" style="animation-delay:60ms">${halfGauge(50,GR,'15','天','安全生产天数','安全生产天数：15 天')}</div>
+        <div class="af-ring fade-up">${halfGauge(96,CY,'350','天','年度安全生产天数')}</div>
+        <div class="af-ring fade-up" style="animation-delay:60ms">${halfGauge(80,GR,'48','次','年度安全检查次数')}</div>
       </div>
     </div>`;
   }
 
-  /* ---- 运营分析 8 模块数据（聚焦型布局，减少拥挤） ---- */
+  /* ---- 运营分析 7 模块数据（聚焦型布局，智能仓储独占整行） ---- */
   const MONTHS=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
   const OPS = [
-    /* 1 工厂产能：上排日产能立方体/月产能/总产能 + 产能利用率柱状图 */
+    /* 1 工厂产能：月产能/总产能（个） + 12个月产能柱状图（400-600） */
     { title:'工厂产能', accent:CY, detail:'capacity', focus:true,
       body:capacityBody() },
-    /* 2 工厂订单：六边形项目数 + 构件/混凝土模块 方量双斜纹柱对比 */
-    { title:'工厂订单', accent:GR, focus:true,
+    /* 2 工厂库存：icon + 文字 + 数量（线上模块数 / 库存模块数） */
+    { title:'工厂库存', accent:GR, focus:true,
       body:`
-        <div class="ord-body">
-          <div class="hex-wrap">${hexBadge('48','个','项目数',GR)}</div>
-          <div class="hatch-bars">
-            <div><div class="hb-top"><span>构件方量</span><b style="--bar-c:${CY}"><span data-count="24600" data-fmt="comma">0</span><small>m³</small></b></div>
-              <div class="hb-track"><i class="hb-fill" data-w="100" style="--bar-c:${CY}"></i></div></div>
-            <div><div class="hb-top"><span>混凝土模块方量</span><b style="--bar-c:${GR}"><span data-count="18320" data-fmt="comma">0</span><small>㎡</small></b></div>
-              <div class="hb-track"><i class="hb-fill" data-w="74" style="--bar-c:${GR}"></i></div></div>
+        <div class="inv-list">
+          <div class="inv-row">
+            <svg class="inv-ic" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="5" width="8" height="6" rx="1"/><rect x="13" y="5" width="8" height="6" rx="1"/>
+              <rect x="3" y="13" width="8" height="6" rx="1"/><path d="M13 16h6m-2.4-2.4L18.6 16l-2 2.4"/>
+            </svg>
+            <span class="inv-lbl">线上模块数</span>
+            <span class="inv-val"><span data-count="1260" data-fmt="comma">0</span><small>个</small></span>
+          </div>
+          <div class="inv-row">
+            <svg class="inv-ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3 3 7l9 4 9-4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/>
+            </svg>
+            <span class="inv-lbl">库存模块数</span>
+            <span class="inv-val"><span data-count="12680" data-fmt="comma">0</span><small>个</small></span>
           </div>
         </div>` },
-    /* 3 质量管控：合格率双卡片 + 12 个月合格/不合格数量双轴面积曲线 */
+    /* 3 质量管控：五项检验指标横向条形图（原材料/入库/成品/首件/出货） */
     { title:'质量管控', accent:CY, detail:'quality', focus:true,
-      body:`
-        <div class="mini-cards">
-          ${miniCard(96.8,'%','首次检验合格率',CY,1)}
-          ${miniCard(99.2,'%','出厂合格率',GR,1)}
-        </div>
-        <div class="axis-wrap">${dualAxisArea(
-          [1180,1205,1190,1218,1200,1232,1225,1240,1230,1252,1248,1262],
-          [26,24,27,22,25,20,19,21,18,17,16,15],CY,GR,MONTHS)}</div>` },
-    /* 4 设备监控：覆盖率/OEE 卡片 + 在线/离线双环 + 在线率/离线率 */
+      body:`<div class="qhbars">
+        ${qualityHBar('原材料检验次数',1860,2150)}
+        ${qualityHBar('入库检验项数',1240,2150)}
+        ${qualityHBar('成品检验次数',2150,2150)}
+        ${qualityHBar('首件检验次数',960,2150)}
+        ${qualityHBar('出货检验次数',1520,2150)}
+      </div>` },
+    /* 4 设备监控：设备总数/OEE + 在线/离线/故障大饼图 */
     { title:'设备监控', accent:GR, detail:'equipment', focus:true,
       body:`
         <div class="mini-cards">
-          ${miniCard(100,'%','数字化覆盖率',CY)}
+          ${miniCard(165,'台','设备总数',CY)}
           ${miniCard(82.6,'%','OEE',GR,1)}
         </div>
-        <div class="ring-pair">
-          <div class="ring-unit">${smallRing(98.2,CY,'162','在线')}
-            <div class="ru-cap">在线率 <b>98.2%</b></div></div>
-          <div class="ring-unit">${smallRing(1.8,BL,'3','离线')}
-            <div class="ru-cap">离线率 <b>1.8%</b></div></div>
-        </div>` },
-    /* 5 智能仓储：库存数量/使用率卡片 + 四类使用数量饼图 */
-    { title:'智能仓储', accent:CY, focus:true,
-      body:`
-        <div class="mini-cards">
-          ${miniCard(12680,'件','库存数量',CY,0,'comma')}
-          ${miniCard(74.6,'%','库存使用率',GR,1)}
-        </div>
-        <div class="pie-row">
-          ${pieChart([{l:'成品',v:4620,c:CY},{l:'半成品',v:3210,c:GR},{l:'立库',v:3150,c:BL},{l:'堆场',v:1700,c:'#2E9C74'}])}
-          <div class="pie-legend">
-            <div class="pl"><i style="background:${CY}"></i>成品<b>4,620</b></div>
-            <div class="pl"><i style="background:${GR}"></i>半成品<b>3,210</b></div>
-            <div class="pl"><i style="background:${BL}"></i>立库<b>3,150</b></div>
-            <div class="pl"><i style="background:#2E9C74"></i>堆场<b>1,700</b></div>
-          </div>
-        </div>` },
-    /* 6 物流运输：三指标 + 配送状态分段条 */
-    { title:'物流运输', accent:GR, detail:'logistics', focus:true, body:logisticsBody() },
-    /* 7 绿色低碳：两列三行图标指标，单位随标签展示 */
+        ${devicePie()}` },
+    /* 5 智能仓储：左侧四库区卡片（2×2）+ 右侧生产中/库存双曲线面积图 */
+    { title:'智能仓储', accent:CY, focus:true, wide:true, body:whBody() },
+    /* 6 绿色低碳：两列三行图标指标，单位随标签展示 */
     { title:'绿色低碳', accent:CY, focus:true, body:lowCarbonGrid() },
-    /* 8 安全生产：施工人数 / 安全生产天数 双半圆仪表 */
+    /* 7 安全生产：年度安全生产天数 / 年度安全检查次数，双半圆仪表 */
     { title:'安全生产', accent:GR, focus:true, body:safetyBody() }
   ];
 
@@ -2541,7 +2869,7 @@
         <div class="lean-chart">${m.viz}</div>
         ${m.note?`<div class="lean-note">${m.note}</div>`:''}`;
     }
-    return `<div class="panel card fade-up" style="--accent:${m.accent};animation-delay:${i*55}ms">
+    return `<div class="panel card fade-up${m.wide?' wide':''}" style="--accent:${m.accent};animation-delay:${i*55}ms">
       <div${headAttr}><i class="dia"></i>${m.title}${btn}</div>
       <div class="ops-card-body${m.focus?' focus':''}">${inner}</div>
       </div>`;
@@ -2729,20 +3057,55 @@
       <text x="50" y="55" fill="${color}" font-size="20" font-weight="700" text-anchor="middle">${num}</text>
     </svg>`;
   }
-  /* 详情：构件 / 混凝土模块 双饼图 */
+  /* 详情：PC / MIC 近12个月产能完成率平滑曲线面积图 */
   function piePair(){
-    return `<div class="pie-pair">
-      <div class="pp-unit fade-up">
-        <div class="pp-name">构件</div>
-        ${pieDonut(66.9,CY,'66.9%','构件')}
-        <div class="pp-val">8,600 m³</div>
-      </div>
-      <div class="pp-unit fade-up" style="animation-delay:90ms">
-        <div class="pp-name">混凝土模块</div>
-        ${pieDonut(33.1,GR,'33.1%','混凝土模块')}
-        <div class="pp-val">4,260 ㎡</div>
-      </div>
-    </div>`;
+    const groups=[
+      {n:'PC', c:CY, trend:[84,86,85,88,87,89,88,90,89,88,90,90]},
+      {n:'MIC',c:GR, trend:[90,91,90,92,93,92,94,93,94,95,94,94.7]}
+    ];
+    const MON=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+    const w=520,h=200,L=36,R=10,T=30,B=h-20, pw=w-L-R, ph=B-T;
+    const yMin=80,yMax=100;
+    const y=v=>B-(v-yMin)/(yMax-yMin)*ph;
+    const x=i=>L+pw*(i+.5)/12;
+    /* Catmull-Rom 转 cubic Bézier：平滑曲线路径 */
+    const curve=pts=>{
+      let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+      for(let i=0;i<pts.length-1;i++){
+        const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+        const c1x=p1[0]+(p2[0]-p0[0])/6, c1y=p1[1]+(p2[1]-p0[1])/6;
+        const c2x=p2[0]-(p3[0]-p1[0])/6, c2y=p2[1]-(p3[1]-p1[1])/6;
+        d+=` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+      }
+      return d;
+    };
+    let s=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
+    /* 标题 / 图例 */
+    s+=`<text x="${L}" y="14" fill="#9FC4D8" font-size="11">近12个月完成率趋势（%）</text>`;
+    s+=`<rect x="${L+215}" y="6" width="10" height="8" fill="${CY}"/><text x="${L+230}" y="14" fill="#C9DFEA" font-size="11">PC</text>`;
+    s+=`<rect x="${L+268}" y="6" width="10" height="8" fill="${GR}"/><text x="${L+283}" y="14" fill="#C9DFEA" font-size="11">MIC</text>`;
+    /* 网格 / 纵轴刻度 */
+    for(let k=0;k<=4;k++){
+      const yy=T+ph*k/4, val=yMax-(yMax-yMin)*k/4;
+      s+=`<line x1="${L}" y1="${yy.toFixed(1)}" x2="${w-R}" y2="${yy.toFixed(1)}" stroke="rgba(150,205,220,.12)" stroke-dasharray="3 4"/>`;
+      s+=`<text x="${L-4}" y="${(yy+3).toFixed(1)}" fill="#9FC4D8" font-size="10" text-anchor="end">${Math.round(val)}</text>`;
+    }
+    /* 平滑曲线 + 渐变面积填充 */
+    groups.forEach((g,gi)=>{
+      const pts=g.trend.map((v,i)=>[x(i),y(v)]);
+      const line=curve(pts);
+      const area=line+` L${pts[pts.length-1][0].toFixed(1)},${B} L${pts[0][0].toFixed(1)},${B} Z`;
+      const gr='capArea'+gi;
+      s+=`<defs><linearGradient id="${gr}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${g.c}" stop-opacity=".38"/><stop offset="1" stop-color="${g.c}" stop-opacity="0"/></linearGradient></defs>`;
+      s+=`<path d="${area}" fill="url(#${gr})"/>`;
+      s+=`<path d="${line}" fill="none" stroke="${g.c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      pts.forEach((p,i)=>{
+        s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4" fill="${g.c}" stroke="#0B233A" stroke-width="1" data-tip="${tipEsc(MON[i]+' · '+g.n+'完成率：'+g.trend[i]+'%')}"/>`;
+      });
+    });
+    MON.forEach((m,i)=>{ s+=`<text x="${x(i).toFixed(1)}" y="${h-4}" fill="#9FC4D8" font-size="10" text-anchor="middle">${m}</text>`; });
+    return s+`</svg>`;
   }
 
   /* 详情：综合生产关键指标（图标 + 数值 + 单位）PC/Mic 项目交付 6 项，3×2 铺满 */
@@ -2775,12 +3138,11 @@
     ];
     return `<div class="pd-grid">${items.map((it,i)=>`
       <div class="pd-item fade-up" style="animation-delay:${i*55}ms;--accent:${[CY,GR,CY,GR][i]}"
-        data-tip="${tipEsc(it.l+'：'+it.v+' '+it.u+' · '+it.s)}">
+        data-tip="${tipEsc(it.l+'：'+it.v+' '+it.u)}">
         <div class="pd-ic">${lcIcon(it.ic)}</div>
         <div class="pd-data">
           <div class="pd-v"><span data-count="${it.v}" data-fmt="${it.fmt}">0</span><small>${it.u}</small></div>
           <div class="pd-l">${it.l}</div>
-          <div class="pd-s">${it.s}</div>
         </div>
       </div>`).join('')}</div>`;
   }
@@ -3036,22 +3398,22 @@
   const DETAIL = {
     capacity:{title:'工厂产能详情',sub:'计划产能 vs 生产量 · 利用率 · 项目需求',
       kpis:[
-        {l:'生产量 / 计划产能',v:'12,860',u:'m³',s:'构件 8,600 · 混凝土模块 4,260',c:CY},
-        {l:'产能利用率',v:'86.4',u:'%',s:'当年累计',c:GR},
+        {l:'生产量 / 计划产能',v:'568',u:'个',s:'12月 · 计划 600',c:CY},
+        {l:'产能利用率',v:'94.7',u:'%',s:'12月累计',c:GR},
         {l:'全部工单',v:'50',u:'张',s:'待接单12 · 异常28',c:BL},
-        {l:'历史最高产能',v:'6,250',u:'m³',s:'单月历史峰值',c:GR}],
+        {l:'历史最高产能',v:'578',u:'个',s:'单月历史峰值',c:GR}],
       charts:[
         {h:'计划产能 vs 生产量',t:'bars2',d:{cats:MONTHS,
-          series:[[1050,1080,1110,1140,1170,1200,1230,1260,1290,1320,1350,1380],
-                  [908,934,959,985,1011,1037,1063,1089,1115,1140,1166,1192]],
+          series:[[420,440,460,480,500,520,540,560,580,600,590,600],
+                  [432,458,476,495,512,530,548,505,566,578,552,568]],
           colors:[BL,CY],labels:['计划产能','生产量'],mode:'grouped'}},
-        {h:'全年产量',t:'bars2',d:{
+        {h:'全年分类产量分布',t:'bars2',d:{
           cats:['混凝土模块','模块组件','构件'],
           series:[[6,4,2],[0,0,0],[3,1,1],[2,2,1],[7,9,12]],
           colors:[CY,BL,GR,'#2E9C74',RD],
           labels:['待接单','待生产','生产中','已完成','异常'],mode:'stacked'}},
-        {h:'产能结构占比',t:'piePair'},
-        {h:'产能利用率',t:'funnel'},
+        {h:'PC / MIC 产能完成率分析',n:'近12个月完成率趋势',t:'piePair'},
+        {h:'产能转化分析',t:'funnel'},
         {h:'项目数量 / 需求量',t:'projectDemand'},
         {h:'综合生产关键指标',t:'kmGrid'}]},
     equipment:{title:'设备监控详情',sub:'在线状态 · 运行时长 · OEE · 无故障天数',
@@ -3061,8 +3423,8 @@
         {l:'无故障运行天数',v:'96',u:'天',s:'连续无故障',c:GR},
         {l:'设备综合效率 OEE',v:'82.6',u:'%',s:'当月累计',c:GR}],
       charts:[
-        {h:'设备在线率',t:'deviceStatus'},
-        {h:'综合运行时长',t:'runtimeDonut'},
+        {h:'设备在线率分析',t:'deviceStatus'},
+        {h:'综合运行时长分析',t:'runtimeDonut'},
         {h:'OEE 趋势（%）',t:'oeeTrend'},
         {h:'无故障运行天数',t:'faultFree'},
         {h:'OEE 分组',t:'oeeGroup'},
@@ -3075,7 +3437,7 @@
         {l:'出货合格率',v:'94.6',u:'%',s:'按周统计',c:BL}],
       charts:[
         {h:'来料入库检验',n:'本年12月 · 检验状态',t:'qaDelivery'},
-        {h:'首次 / 成品合格率',n:'双饼图',t:'qaPassPies'},
+        {h:'一次检验合格率 / 成品合格率',n:'双饼图',t:'qaPassPies'},
         {h:'待复检分析',n:'物料分类 × 状态',t:'qaRecheck'},
         {h:'过程检验',n:'产品类型 · 合格 / 不合格 · 件',t:'qaProcessCheck'},
         {h:'出货合格率趋势',n:'物料分类 · 件',t:'qaPassTrend'},
@@ -3094,7 +3456,7 @@
         {h:'准时率 + 执行率',n:'签收数量 · 单',t:'lgRateSign'},
         {h:'发货状态VS物流进度',n:'发货单状态 / 物流签收进度',t:'lgStorageKit'},
         {h:'在途配送趋势',n:'本年12个月 · 状态',t:'lgTransitTrend'},
-        {h:'发货进度',n:'已发/总交付物 · 重量VS体积',t:'lgLogisticsDetail'}]}
+        {h:'发货进度分析',n:'已发/总交付物 · 重量VS体积',t:'lgLogisticsDetail'}]}
   };
 
   function detailChartHTML(c,i){
@@ -3184,9 +3546,8 @@
     closeDetail();
     closeWo();
     const factory=v==='factory';
-    // 单按钮：文字跟随当前视图，点击即切到另一视图
-    $('#viewName').textContent = factory ? '工厂概况' : '运营分析';
-    $('#viewToggle').title = factory ? '点击切换到：运营分析' : '点击切换到：工厂概况';
+    // 顶部并列双按钮：高亮当前视图
+    $$('#viewSwitch button').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
     $('#viewOps').classList.toggle('active',!factory);
     $('#viewFactory').classList.toggle('active',factory);
     const root = factory ? $('#viewFactory') : $('#viewOps');
@@ -3196,7 +3557,13 @@
     });
     animateView(root);
   }
-  $('#viewToggle').addEventListener('click',()=>switchView(curView==='ops'?'factory':'ops'));
+  $$('#viewSwitch button').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+
+  /* ---- 右栏顶部：数字孪生按钮（工作站工序 + 数字孪生视频两模块同时展示） ---- */
+  $$('#rViewSwitch button').forEach(b=>b.addEventListener('click',()=>{
+    $$('#rViewSwitch button').forEach(x=>x.classList.toggle('active', x===b));
+    if($('#wsVideo')) $('#wsVideo').play().catch(()=>{});
+  }));
 
   /* 详情入口（事件委托）：点击标题或隐藏的详情按钮 */
   $('#opsGrid').addEventListener('click',e=>{
@@ -3350,6 +3717,8 @@
     $$('.sm-cam-item').forEach(x=>x.classList.toggle('active',x===item));
     openStage(item.dataset.name,SM_VIDEO,'video');
   });
+  /* 初始化右栏工作站工序（默认 A01 墙板拼装） */
+  renderSop('A01');
 })();
 </script>
 </body>
