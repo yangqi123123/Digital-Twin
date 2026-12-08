@@ -87,7 +87,11 @@
   .hero-entry .h-dot{width:9px;height:9px;border-radius:50%;background:var(--state-ok);box-shadow:0 0 10px rgba(79,214,155,.85);}
 
   /* ============ 正方形模块入口(card) · 科技感切角边框 ============ */
-  .module-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px;}
+  /* 7 个模块：12 列网格，首行 4 个各占 3 列、次行 3 个各占 4 列；两行等高铺满，右下不留空洞 */
+  .module-grid{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(2,minmax(0,1fr));
+    gap:9px;margin-top:10px;height:calc(100% - 96px);}
+  .module-grid .tile{grid-column:span 3;aspect-ratio:auto;height:100%;min-height:0;}
+  .module-grid .tile:nth-child(n+5){grid-column:span 4;}
   .tile{--tc:var(--brand-cyan);--trgb:111,220,234;
     position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
     aspect-ratio:1;padding:12px 6px 15px;text-align:center;overflow:hidden;cursor:pointer;
@@ -115,7 +119,7 @@
     font-weight:600;letter-spacing:.5px;text-shadow:0 2px 6px rgba(0,0,0,.6);}
   .tile .t-dot{position:absolute;right:9px;top:9px;width:6px;height:6px;border-radius:50%;z-index:2;
     background:var(--state-ok);box-shadow:0 0 8px rgba(79,214,155,.9);}
-  /* 8个运营模块先蓝后绿 */
+  /* 7 个运营模块先蓝后绿 */
   .module-grid .tile:nth-child(2n){--tc:var(--state-ok);--trgb:79,214,155;}
   /* 参观屏/生产屏 正方形网格：行高填满面板，消除底部留白 */
   .square-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:12px;height:100%;}
@@ -198,7 +202,7 @@
     </div>
   </header>
 
-  <!-- 左上：指挥中心（指挥大屏 + 8 个运营模块） -->
+  <!-- 左上：指挥中心（指挥大屏 + 7 个运营模块） -->
   <section class="panel cmd">
     <div class="p-head"><i class="dia"></i>指挥中心</div>
     <div class="p-body">
@@ -262,12 +266,12 @@
   const ICON_SUB_IMG=IC_BASE+'ic_指挥屏子项.png';
   const imgIc=src=>`<img src="${src}" alt="">`;
 
-  // 8 个运营模块（点击进指挥大屏）—— 统一用「指挥屏子项」图标
+  // 7 个运营模块（与指挥大屏左栏卡片一一对应，点击进指挥大屏）—— 统一用「指挥屏子项」图标
   const MODULES=[
-    {n:'工厂产能'},{n:'工厂订单'},
+    {n:'工厂产能'},{n:'工厂库存'},
     {n:'质量管控'},{n:'设备监控'},
-    {n:'智能仓库'},{n:'物流运输'},
-    {n:'绿色低碳'},{n:'安全生产'}
+    {n:'智能仓储'},{n:'绿色低碳'},
+    {n:'安全生产'}
   ];
   document.getElementById('moduleGrid').innerHTML=MODULES.map(m=>`
     <button class="tile" data-href="Commanding%20_screens/pages/指挥大屏.html" title="进入指挥大屏 · ${m.n}">
