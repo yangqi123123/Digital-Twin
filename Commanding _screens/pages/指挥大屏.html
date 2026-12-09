@@ -78,7 +78,19 @@
   /* 右栏 · 工作站工序（3×2） / 数字孪生视频（两模块同时展示） */
   [hidden]{display:none!important;}
   /* 工作站：工艺流程 3×2 六格（标题 + 图片，高亮当前工序） */
-  .p1{flex:0 0 58%;}
+  .p1{flex:0 0 32%;}
+  /* 重点工作站：左侧工作站照片 + 右侧重点工艺流程宫格 */
+  .station-focus{flex:1;min-height:0;display:flex;gap:10px;padding:10px 12px 12px;}
+  .sf-photo{position:relative;flex:0 0 var(--photo-flex,40%);min-width:0;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;border:1px solid var(--border-soft);border-radius:3px;background:#fff;cursor:zoom-in;}
+  /* 同图模糊铺底，让实拍照片的留白区域自然融入画面，不拉伸不变形 */
+  .sf-photo::before{content:"";position:absolute;inset:-8%;background-image:var(--photo,none);
+    background-position:center;background-size:cover;filter:blur(10px);transform:scale(1.08);}
+  .sf-photo img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block;}
+  .sf-name{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;text-align:center;
+    background:linear-gradient(0deg,rgba(3,18,34,.94),rgba(3,18,34,0));
+    font-size:12px;letter-spacing:.5px;color:var(--text-primary);pointer-events:none;}
+  .station-focus .sop-grid{padding:0;}
   .sop-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);
     gap:8px;flex:1;min-height:0;padding:10px 12px 12px;}
   .sop-cell{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;
@@ -87,8 +99,12 @@
   .sop-cell:hover{border-color:rgba(111,220,234,.6);}
   .sop-cell.on{border-color:var(--brand-cyan);
     box-shadow:0 0 16px var(--glow-primary) inset,0 0 10px var(--glow-primary);}
-  .sop-cell .sc-pic{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--bg-deep);cursor:zoom-in;}
-  .sop-cell img{width:100%;height:100%;object-fit:cover;display:block;}
+  .sop-cell .sc-pic{position:relative;flex:1;min-height:0;overflow:hidden;background:#fff;cursor:zoom-in;}
+  /* 图片保持原始比例完整显示；白色工序图与单元格白底自然融合，不拉伸不变形 */
+  .sop-cell img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block;}
+  /* 实拍照片类工序图：同图模糊铺底，避免纯白留白显得突兀 */
+  .sop-cell.photo-cell .sc-pic::before{content:"";position:absolute;inset:-8%;background-image:var(--pic,none);
+    background-position:center;background-size:cover;filter:blur(10px);transform:scale(1.08);}
   .sop-cell .sc-pic .fs-btn{width:24px;height:24px;right:4px;bottom:4px;border-radius:4px;}
   .sop-cell .sc-pic .fs-btn svg{width:14px;height:14px;}
   .sop-cell:hover .sc-pic .fs-btn{opacity:1;transform:scale(1);}
@@ -98,10 +114,32 @@
   .sop-cell.on .sc-t{color:var(--text-primary);}
   .sop-cell .sc-n{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--text-tertiary);}
   .sop-cell.on .sc-n{color:var(--brand-cyan);}
-  /* 数字孪生：只展示视频，占满剩余高度 */
+  /* 重点工作站：工序文字覆盖在图片底部，与数字孪生视角切换的图下文一致 */
+  .station-focus .sop-cell .sc-t{position:absolute;left:0;right:0;bottom:0;z-index:2;display:block;
+    padding:5px 7px 4px;font-size:12px;line-height:1.2;letter-spacing:.2px;color:#fff;text-align:center;
+    background:linear-gradient(0deg,rgba(3,18,34,.94),rgba(3,18,34,0));border-top:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}
+  .station-focus .sop-cell.on .sc-t{color:#fff;}
+  .station-focus .sop-cell .sc-n{margin-right:4px;color:var(--brand-cyan);}
+  .station-focus .sop-cell.photo-cell .sc-t{flex-basis:auto;padding:5px 7px 4px;font-size:11px;line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* 实拍照片类工序名称较长，允许两行显示，避免省略号截断 */
+  .sop-cell.photo-cell .sc-t{flex-basis:38px;white-space:normal;line-height:1.15;font-size:10px;padding:1px 4px;}
+  /* 数字孪生：上方当前视频 + 下方 4 个不同角度小视频 */
   .p2{flex:1 1 0;}
-  .twin-shot{flex:1;min-height:0;margin:8px 12px 10px;overflow:hidden;position:relative;border:1px solid var(--border-soft);border-radius:2px;background:var(--bg-deep);}
+  .twin-shot{flex:1;min-height:0;margin:8px 12px 6px;overflow:hidden;position:relative;border:1px solid var(--border-soft);border-radius:2px;background:var(--bg-deep);}
   .twin-shot img,.twin-shot video{width:100%;height:100%;object-fit:cover;display:block;}
+  .twin-angles{flex:0 0 96px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px 10px;}
+  .ta-item{position:relative;min-width:0;height:100%;cursor:pointer;}
+  .ta-name{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:3px 2px 2px;
+    text-align:center;font-size:12px;letter-spacing:.5px;color:#fff;
+    background:linear-gradient(0deg,rgba(3,18,34,.9),rgba(3,18,34,0));
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}
+  .ta-item.on .ta-name{color:var(--brand-cyan);text-shadow:0 0 8px var(--glow-primary);}
+  .ta-media{position:absolute;inset:0;overflow:hidden;border:1px solid var(--border-soft);
+    border-radius:2px;background:var(--bg-deep);}
+  .ta-item.on .ta-media{border-color:var(--brand-cyan);box-shadow:0 0 10px var(--glow-primary) inset;}
+  .ta-media video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
   /* 统一全屏组件：hover 媒体区时右下角显示深蓝圆角方块 + 四角图标 */
   .fs-btn{position:absolute;right:8px;bottom:8px;width:34px;height:34px;z-index:5;
     display:flex;align-items:center;justify-content:center;padding:0;
@@ -157,13 +195,16 @@
   .agv-card .ac-l1{display:flex;align-items:center;gap:6px;}
   .agv-card .ac-no{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.5px;flex:0 0 auto;}
   .agv-card .ac-name{font-size:12px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .agv-card .ac-row{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary);margin-top:2px;}
-  .agv-card .ac-bat{flex:1;height:5px;border-radius:4px;background:rgba(150,205,220,.14);overflow:hidden;}
-  .agv-card .ac-bat i{display:block;height:100%;background:var(--accent);}
-  .agv-card .ac-st{margin-left:auto;font-size:11px;}
-  .agv-card .ac-st.run{color:var(--brand-cyan);}
-  .agv-card .ac-st.idle{color:var(--text-tertiary);}
-  .agv-card .ac-st.charge{color:var(--state-warn);}
+  .agv-card .ac-labels{display:grid;grid-template-columns:1fr 1fr auto;gap:4px;margin-top:3px;
+    font-size:9px;color:var(--text-tertiary);}
+  .agv-card .ac-labels span:last-child{text-align:center;}
+  .agv-card .ac-metrics{display:grid;grid-template-columns:1fr 1fr auto;gap:4px;align-items:center;margin-top:1px;}
+  .agv-card .ac-metric{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--text-primary);}
+  .agv-card .ac-metric svg{width:15px;height:12px;flex:0 0 auto;color:var(--accent);}
+  .agv-card .ac-status{font-size:10px;line-height:1.2;padding:2px 5px;border-radius:3px;white-space:nowrap;}
+  .agv-card .ac-status.run{color:#7CE0A8;background:rgba(46,204,113,.18);}
+  .agv-card .ac-status.idle{color:#9FD8FF;background:rgba(80,170,230,.16);}
+  .agv-card .ac-status.charge{color:var(--state-warn);background:rgba(255,183,77,.16);}
   .c-tools{position:absolute;right:10px;top:16px;z-index:6;pointer-events:auto;}
   .tool{height:36px;padding:0 16px;font-size:16px;border:1px solid var(--border-soft);border-radius:4px;
     color:var(--text-secondary);background:var(--gradient-panel);}
@@ -294,11 +335,6 @@
   .modal-head button:hover{color:var(--brand-cyan);}
   .modal-body{padding:12px;display:flex;align-items:center;justify-content:center;min-height:0;}
   .modal-body img{max-width:100%;max-height:628px;object-fit:contain;display:block;}
-  .toast{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:40;
-    padding:8px 20px;font-size:14px;color:var(--text-primary);background:rgba(11,44,71,.95);
-    border:1px solid var(--border-base);border-radius:4px;opacity:0;pointer-events:none;
-    transition:opacity .25s;}
-  .toast.show{opacity:1;}
   /* 图表 hover 小标签 */
   /* 跟随 #stage 的 --s 等比缩放：标签挂在 stage 外不受 transform 影响，需手动按 --s 缩放，否则相对页面过大 */
   .chart-tip{position:fixed;z-index:80;display:none;pointer-events:none;
@@ -1057,8 +1093,10 @@
   .panel-fs-body .inv-val{font-size:clamp(30px,4.2vw,72px);}
   .panel-fs-body .inv-val small{font-size:clamp(14px,1.4vw,26px);}
   .panel-fs-body .sop-grid{gap:18px;padding:22px;}
-  .panel-fs-body .sop-cell .sc-t{height:42px;font-size:clamp(14px,1.4vw,24px);}
-  .panel-fs-body .sop-cell .sc-n{font-size:clamp(14px,1.5vw,26px);}
+  .panel-fs-body .station-focus .sop-cell .sc-t{height:auto;font-size:clamp(14px,1.4vw,24px);}
+  /* 8 项 4×2 的实拍工序：放大层标签覆盖在图片底部，字号收敛，避免文字溢出 */
+  .panel-fs-body .station-focus .sop-cell.photo-cell .sc-t{flex-basis:auto!important;font-size:clamp(11px,0.85vw,15px)!important;line-height:1.2!important;}
+  .panel-fs-body .station-focus .sop-cell .sc-n{font-size:clamp(14px,1.5vw,26px);}
   .panel-fs-body .factory-view{padding:0;gap:18px;}
   .panel-fs-body .fac-hero{flex:0 0 24%;height:auto;gap:18px;}
   .panel-fs-body .fac-tile{padding:22px;}
@@ -1074,8 +1112,14 @@
   /* 工作站工艺流程放大：工艺流程 + 数字孪生两块横向并排 */
   .panel-fs-body>.fs-twin-row{display:flex;gap:18px;}
   .panel-fs-body .fs-twin-row>.panel{height:100%!important;min-width:0;}
-  .panel-fs-body .fs-twin-row>.p1{flex:0 0 58%!important;}
+  .panel-fs-body .fs-twin-row>.p1{flex:0 0 48%!important;}
   .panel-fs-body .fs-twin-row>.p2{flex:1 1 0!important;}
+  .panel-fs-body .station-focus{gap:18px;padding:22px;}
+  .panel-fs-body .sf-photo{flex:0 0 40%;}
+  .panel-fs-body .sf-name{font-size:clamp(14px,1.1vw,22px);}
+  .panel-fs-body .twin-angles{flex-basis:180px;gap:18px;padding:0 20px 20px;}
+  .panel-fs-body .ta-name{font-size:clamp(14px,1vw,22px);padding:8px 4px 5px;}
+  .panel-fs-body .twin-shot{margin:18px 20px 10px;}
 
 </style>
 </head>
@@ -1165,8 +1209,11 @@
           <button data-rview="twin" class="active"><span class="rv-name">数字孪生</span></button>
         </div>
         <div class="panel p1" id="rPanelTask">
-          <div class="p-head"><i class="dia"></i>工作站工艺流程<button class="panel-fs-btn" data-panel-fs="process" aria-label="全屏查看工作站工艺流程与数字孪生"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
-          <div class="sop-grid" id="sopGrid"></div>
+          <div class="p-head"><i class="dia"></i>重点工作站<button class="panel-fs-btn" data-panel-fs="process" aria-label="全屏查看重点工作站与数字孪生"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+          <div class="station-focus">
+            <div class="sf-photo" id="sfPhotoWrap"><img id="stationPhoto" src="../assets/images/station-wall-photo2.png" alt="工作站照片"></div>
+            <div class="sop-grid" id="sopGrid"></div>
+          </div>
         </div>
 
         <div class="panel p2" id="rPanelTwin">
@@ -1176,6 +1223,7 @@
             <img id="wsShot" src="../assets/images/参观大屏-墙板拼装.png" alt="数字孪生画面" hidden>
             <button class="fs-btn" aria-label="全屏查看数字孪生画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
           </div>
+          <div class="twin-angles" id="twinAngles"></div>
         </div>
       </div>
 
@@ -1257,7 +1305,6 @@
       <img id="camStageImg" alt="监控全屏画面">
       <video id="camStageVideo" muted autoplay loop playsinline controls></video>
     </div>
-    <div class="toast" id="toast"></div>
     <!-- 面板放大层放在 #screen 内：只在原型主区域展开，并随原型一起缩放 -->
     <div class="panel-fs" id="panelFs" role="dialog" aria-modal="true" aria-labelledby="panelFsTitle">
       <div class="panel-fs-frame">
@@ -1290,13 +1337,6 @@
       Math.min(innerWidth/2600, innerHeight/800));
   }
   addEventListener('resize',fit); fit();
-
-  /* 提示 */
-  let toastTimer;
-  function toast(msg){
-    const el = $('#toast'); el.textContent = msg; el.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('show'),2200);
-  }
 
   /* 图表 hover 小标签：把 data-tip 文本按「标题 / 指标行」纵向排版 */
   const escTip = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -1358,6 +1398,107 @@
     btn.addEventListener('click',()=>openModal(btn.dataset.title,btn.dataset.img));
   });
 
+  /* 重点工作站：左侧照片 + 右侧重点工艺流程（A01~A11、B01 已按新素材改造） */
+  const STATION_FOCUS = {
+    A01:{ photo:'station-wall-photo2.png', steps:[
+      {n:'AGV上料并输送到粗调整位置', img:'station-wall-step1.png'},
+      {n:'墙板固定、脱离料架',        img:'station-wall-step2.png'},
+      {n:'墙板精确调整定位',          img:'station-wall-step3.png'},
+      {n:'墙板点焊下料',              img:'station-wall-step4.png'}
+    ]},
+    A02:{ photo:'station-weld-photo.jpg', photoSteps:true, steps:[
+      {n:'模块拼装（墙板）', img:'station-weld-step1.jpg'},
+      {n:'模块拼装（浇筑）', img:'station-weld-step2.jpg'},
+      {n:'模块工厂吊装',     img:'station-weld-step3.jpg'}
+    ]},
+    A03:{ photo:'station-floor-photo.png', photoSteps:true, steps:[
+      {n:'便携式AGV清洗',           img:'station-floor-step1.jpg'},
+      {n:'激光测控全自动混凝土整平', img:'station-floor-step2.jpg'},
+      {n:'门洞导向余料自清理',       img:'station-floor-step3.jpg'}
+    ]},
+    A04:{ photo:'station-door-photo2.png', photoSteps:true, steps:[
+      {n:'系统调度指令',                 img:'station-door2-step1.png'},
+      {n:'仓库自动出库对应模块的门框窗框', img:'station-door2-step2.png'},
+      {n:'输送系统将门框窗框送到安装工位', img:'station-door2-step3.png'},
+      {n:'人工操作KBK平衡吊夹爪至产品面',  img:'station-door2-step4.png'},
+      {n:'按取料按钮，夹具夹紧产品，自动识别平衡重量', img:'station-door2-step5.png'},
+      {n:'安装门框窗框',                 img:'station-door2-step6.png'}
+    ]},
+    A05:{ photo:'station-glue-photo.png', photoSteps:true, steps:[
+      {n:'MIC模块移载到下一工位自动打胶', img:'station-glue-step1.png'},
+      {n:'MIC模块移载到下一工位',         img:'station-glue-step2.png'}
+    ]},
+    /* A06/A08：墙面喷涂 / 墙面底漆喷涂。8 道工序、4 张工序图，按顺序每张覆盖 2 道工序 */
+    A06:{ photo:'station-spray-photo.jpg', photoSteps:true, steps:[
+      {n:'模台就位',     img:'station-spray-step1.png'},
+      {n:'方案导入',     img:'station-spray-step1.png'},
+      {n:'内墙腻子搅拌', img:'station-spray-step2.jpg'},
+      {n:'内墙腻子喷涂', img:'station-spray-step2.jpg'},
+      {n:'模台下行',     img:'station-spray-step3.png'},
+      {n:'外墙腻子喷涂', img:'station-spray-step3.png'},
+      {n:'通风净化',     img:'station-spray-step4.jpg'},
+      {n:'模台送出',     img:'station-spray-step4.jpg'}
+    ]},
+    /* A07：腻子喷涂打磨。8 道工序，前 4 道用 step1，后 4 道用 step2 */
+    A07:{ photo:'station-sanding-photo.jpg', photoSteps:true, steps:[
+      {n:'模台就位',           img:'station-sanding-step1.png'},
+      {n:'定位扫描',           img:'station-sanding-step1.png'},
+      {n:'路径规划',           img:'station-sanding-step1.png'},
+      {n:'粗磨',               img:'station-sanding-step1.png'},
+      {n:'补磨',               img:'station-sanding-step2.jpg'},
+      {n:'阴角与洞口边角打磨', img:'station-sanding-step2.jpg'},
+      {n:'模台送出',           img:'station-sanding-step2.jpg'},
+      {n:'合计',               img:'station-sanding-step2.jpg'}
+    ]},
+    A08:{ photo:'station-spray-photo.jpg', photoSteps:true, steps:[
+      {n:'模台就位',     img:'station-spray-step1.png'},
+      {n:'方案导入',     img:'station-spray-step1.png'},
+      {n:'内墙腻子搅拌', img:'station-spray-step2.jpg'},
+      {n:'内墙腻子喷涂', img:'station-spray-step2.jpg'},
+      {n:'模台下行',     img:'station-spray-step3.png'},
+      {n:'外墙腻子喷涂', img:'station-spray-step3.png'},
+      {n:'通风净化',     img:'station-spray-step4.jpg'},
+      {n:'模台送出',     img:'station-spray-step4.jpg'}
+    ]},
+    /* A09：地砖铺贴。9 道工序；规划/上料三步共用实拍图，AGV 换料复用 AGV 作业图 */
+    A09:{ photo:'station-tile-photo.jpg', photoSteps:true, steps:[
+      {n:'模台就位与校准',       img:'station-tile-step1.png'},
+      {n:'定位扫描与数据采集',   img:'station-tile-step2.jpg'},
+      {n:'智能排砖方案规划',     img:'station-tile-step3.jpg'},
+      {n:'运动路径协同规划',     img:'station-tile-step3.jpg'},
+      {n:'物料装载与人工上料',   img:'station-tile-step3.jpg'},
+      {n:'AGV入位MIC作业区',     img:'station-tile-step4.png'},
+      {n:'循环铺贴',             img:'station-tile-step5.png'},
+      {n:'AGV换料与无缝轮换',    img:'station-tile-step4.png'},
+      {n:'模台送出',             img:'station-tile-step3.jpg'}
+    ]},
+    /* A10：顶板安装 */
+    A10:{ photo:'station-ceiling-photo.png', photoSteps:true, steps:[
+      {n:'顶板安装', img:'station-ceiling-step1.jpg'},
+      {n:'顶板拼接', img:'station-ceiling-step2.jpg'},
+      {n:'顶板焊接', img:'station-ceiling-step3.jpg'}
+    ]},
+    /* A11：洁具柜体上料 */
+    A11:{ photo:'station-sanitary-photo.png', photoSteps:true, steps:[
+      {n:'马桶搬运', img:'station-sanitary-step1.png'},
+      {n:'洁具搬运', img:'station-sanitary-step2.png'},
+      {n:'柜体搬运', img:'station-sanitary-step3.png'}
+    ]},
+    /* B01：钢筋网片生产 */
+    B01:{ photo:'station-mesh-photo.png', photoSteps:true, steps:[
+      {n:'调直切断', img:'station-mesh-step1.jpg'},
+      {n:'上料摆放', img:'station-mesh-step2.jpg'},
+      {n:'绑扎成型', img:'station-mesh-step3.jpg'},
+      {n:'网片存储', img:'station-mesh-step4.jpg'},
+      {n:'网片投放', img:'station-mesh-step5.png'}
+    ]}
+  };
+  function focusPhoto(code){
+    const f = STATION_FOCUS[code];
+    if(f) return '../assets/images/'+f.photo;
+    const st = STATIONS.find(s=>s.code===code);
+    return st ? st.img : '../assets/images/station-wall-photo2.png';
+  }
   /* 各工作站工艺流程（阶段级，取自对应生产屏 SOP_STANDARDS 前6格） */
   const STATION_SOP = {
     A01:[{n:'作业前准备',img:'sop-assembly-01.png'}, {n:'首面墙板吊装精拼装',img:'sop-assembly-05.png'}, {n:'其余墙板吊装整体拼装',img:'sop-assembly-09.png'}, {n:'焊缝焊接设备归位',img:'sop-assembly-13.png'}, {n:'开机初始化',img:'sop-assembly-05.png'}, {n:'AGV自动上料',img:'sop-assembly-06.png'}],
@@ -1375,11 +1516,31 @@
   };
   let curSopStep = 0;
   function renderSop(code){
-    const arr = STATION_SOP[code] || STATION_SOP.A01;
+    const focus = STATION_FOCUS[code];
+    const arr = focus ? focus.steps : (STATION_SOP[code] || STATION_SOP.A01);
     if(curSopStep >= arr.length) curSopStep = 0;
-    $('#sopGrid').innerHTML = arr.map((c,i)=>
-      `<div class="sop-cell ${i===curSopStep?'on':''}" data-i="${i}" data-tip="${tipEsc('工序 '+(i+1)+'：'+c.n)}">
-        <div class="sc-pic"><img src="../assets/images/${c.img}" alt="${c.n}" loading="lazy">
+    const st = STATIONS.find(s=>s.code===code);
+    const photo = focusPhoto(code);
+    const photoEl = $('#stationPhoto');
+    if(photoEl){
+      photoEl.src = photo;
+      photoEl.alt = (st?st.name:'工作站')+'照片';
+      $('#sfPhotoWrap').style.setProperty('--photo', `url("${photo}")`);
+      $('#sfPhotoWrap').dataset.title = (st?st.name:'工作站')+'照片';
+      const label = $('#sfPhotoWrap .sf-name');
+      if(label) label.textContent = st ? st.name : '工作站照片';
+      else $('#sfPhotoWrap').insertAdjacentHTML('beforeend',`<span class="sf-name">${st?st.name:'工作站照片'}</span>`);
+    }
+    const grid = $('#sopGrid');
+    // 实拍照片工序：3/4 项横排，5~7 项 3 列多行，8 项 4×2，9 项 3×3；其余 4 项 2×2、6 项 3×2
+    const cols = focus && focus.photoSteps ? (arr.length===9 ? 3 : (arr.length>=8 ? 4 : (arr.length>4 ? 3 : arr.length))) : (arr.length===3 ? 3 : (arr.length<=4 ? 2 : 3));
+    // 实拍照片横排时照片区收窄，给工序图留足宽度
+    grid.parentElement.style.setProperty('--photo-flex', focus && focus.photoSteps ? '28%' : '40%');
+    grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+    grid.style.gridTemplateRows = `repeat(${Math.ceil(arr.length/cols)},1fr)`;
+    grid.innerHTML = arr.map((c,i)=>
+      `<div class="sop-cell ${focus&&focus.photoSteps?'photo-cell ':''}${i===curSopStep?'on':''}" data-i="${i}" data-tip="${tipEsc('工序 '+(i+1)+'：'+c.n)}">
+        <div class="sc-pic" style="--pic:url('../assets/images/${c.img}')"><img src="../assets/images/${c.img}" alt="${c.n}" loading="lazy">
           <span class="fs-btn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></span>
         </div>
         <div class="sc-t"><span class="sc-n">${String(i+1).padStart(2,'0')}</span>${c.n}</div>
@@ -1393,6 +1554,10 @@
       }
     }));
   }
+  // 点击工作站照片放大
+  $('#sfPhotoWrap').addEventListener('click',()=>{
+    openStage($('#sfPhotoWrap').dataset.title||'工作站照片', $('#stationPhoto').src, 'image');
+  });
   /* 工作站切换：一层 11 个入口下拉（右侧按楼层显示） */
   // 数字孪生固定播放原始作业视频（与 docs/01标准作业工序-视频/video(2).mp4 为同一文件）
   const TWIN_VIDEO = '../assets/images/标准作业工序.mp4';
@@ -1415,6 +1580,45 @@
       still.hidden = true;
     });
   });
+
+  /* 数字孪生四角度：同一视频取 4 个不同时间点作为首帧，点击小窗把大画面切到该角度 */
+  const TWIN_ANGLES = [
+    {name:'全景视角', at:8},
+    {name:'侧面视角', at:72},
+    {name:'俯视视角', at:145},
+    {name:'局部特写', at:218}
+  ];
+  function renderTwinAngles(){
+    const box = $('#twinAngles');
+    if(!box) return;
+    box.innerHTML = TWIN_ANGLES.map((a,i)=>
+      `<div class="ta-item${i===0?' on':''}" data-i="${i}" data-at="${a.at}" data-tip="${tipEsc(a.name+' · '+a.at+'s')}">
+        <div class="ta-media"><video src="${TWIN_VIDEO}" muted autoplay loop playsinline preload="auto"
+          data-seek="${a.at}" aria-label="${a.name}视频"></video>
+          <div class="ta-name">${a.name}</div>
+        </div>
+      </div>`).join('');
+    // 四个角度从不同时间点起播：进入页面时首帧画面各不相同
+    $$('#twinAngles video').forEach(v=>{
+      const at = +v.dataset.seek;
+      try{ v.currentTime = at; }catch(e){
+        v.addEventListener('loadedmetadata',()=>{ try{ v.currentTime=at; }catch(e2){} },{once:true});
+      }
+      v.addEventListener('error',()=>{});
+    });
+    // 点击角度小窗：大画面跳转到对应时间并播放，同时高亮
+    $$('#twinAngles .ta-item').forEach(item=>{
+      item.addEventListener('click',()=>{
+        const i = +item.dataset.i, at = +item.dataset.at;
+        $$('#twinAngles .ta-item').forEach(x=>x.classList.toggle('on', x===item));
+        const main = $('#wsVideo');
+        if(main){
+          try{ main.currentTime = at; }catch(e){}
+          main.play().catch(()=>{});
+        }
+      });
+    });
+  }
 
   // 全量 12 个工作站：一层 11 个（A01~A11） + 二层钢筋网片生产工作站（B01）
   const STATIONS = [
@@ -1482,7 +1686,6 @@
       syncStationMedia();
       // 点击后保持下拉面板展开，便于继续切换工作站
       stationPop.classList.add('open');
-      toast('已切换至 ' + st.name);
     });
   });
   document.addEventListener('click', ()=>stationPop.classList.remove('open'));
@@ -1793,10 +1996,6 @@
     if (!document.fullscreenElement) camStage.style.display = 'none';
   });
 
-  /* 顶部视角切换：其余界面按独立 HTML 文件后续制作 */
-  $$('.tab[data-soon]').forEach(tab=>{
-    tab.addEventListener('click',()=>toast('「'+tab.dataset.soon+'」界面待下发指令后独立制作'));
-  });
 
   /* 底部“功能”按钮：点击展开功能浮窗（功能逻辑先不实现） */
   const footMenu = $('#footMenu');
@@ -1815,7 +2014,6 @@
   document.addEventListener('click',e=>{ if(!e.target.closest('.foot-tools')) footMenu.classList.remove('open'); });
   $$('#footMenu button').forEach(b=>b.addEventListener('click',()=>{
     if(b.id==='workstationMonitorBtn') return;   // 工位监控有独立弹窗
-    toast('请到客户端查看');
   }));
   const roamMenu = $('#roamMenu');
   let roamTimer = null;
@@ -1827,16 +2025,13 @@
         if(view.x < -140) view.x = 0;
         applyView();
       },80);
-      toast('自动漫游已开启');
     }else{
-      toast('自动漫游已停止');
     }
     roamMenu.classList.remove('open');
   }
   $('#roamStart').addEventListener('click',()=>setRoam(true));
   $('#roamStop').addEventListener('click',()=>setRoam(false));
 
-  $('#fullBtn').addEventListener('click',()=>toast('请到客户端查看'));
 
   /* 模型：左键旋转 / 中键平移 / 滚轮缩放 / 视角保存 */
   const view = Object.assign({x:0,y:0,s:1,r:0}, (()=>{
@@ -1852,11 +2047,11 @@
   const MODEL_VIEWS = {
     overview:{ src:'../assets/images/01-园区总览.png', alt:'园区总览三维实时模型', tab:'#tabOverview', station:false, agv:false, label:'脉动智能工厂' },
     line:{ src:'../assets/images/一层脉动产线模型.png', alt:'一层脉动产线模型', tab:'#tabLine', station:true,  agv:true,  label:'一层脉动产线', n:13, split:8 },
-    floor2:{ src:'../assets/images/二层钢筋加工模型.png', alt:'二层钢筋加工模型', tab:'#tabFloor2', station:true,  agv:false, label:'二层钢筋加工', n:0,  split:0 },
+    floor2:{ src:'../assets/images/二层钢筋加工模型.png', alt:'二层钢筋加工模型', tab:'#tabFloor2', station:true,  agv:true,  label:'二层钢筋加工', n:13, split:8 },
     floor3:{ src:'../assets/images/三层立体仓储模型.png', alt:'三层立体仓储模型', tab:'#tabFloor3', station:false, agv:true,  label:'三层立体仓储', n:15, split:12 }
   };
 
-  /* AGV 小车清单：按现场清单楼层归属（001~010、015~019 三楼；011~014、020~028 一楼；二楼无） */
+  /* AGV 小车清单：按现场清单楼层归属（001~010、015~019 三楼；011~014、020~028 一楼；二楼与一层一致） */
   const AGV_FLOORS = {
     line:[
       {no:'011',name:'1.5T潜伏顶升AGV—A15'}, {no:'012',name:'1.5T潜伏顶升AGV—A15'},
@@ -1875,8 +2070,24 @@
       {no:'017',name:'2T全向AGV'}, {no:'018',name:'CTU—P5—L'}, {no:'019',name:'CTU—P5—L'}
     ]
   };
-  /* AGV 电量 / 运行状态为演示值 */
-  const AGV_STATUS=['运行中','待命','运行中','充电中','运行中','待命'];
+  // 二层与一层展示同一批 AGV 数据
+  AGV_FLOORS.floor2 = AGV_FLOORS.line.slice();
+  /* AGV 详情面板使用缩略名称，编号保持不变；完整名称保留在悬浮提示中 */
+  const AGV_NAME_ALIASES = {
+    '1.5T潜伏顶升AGV—A15':'A15',
+    'CTU—P5—L':'P5L',
+    '1.6T搬运式叉车AGV':'搬运式FMR',
+    '2T前移式叉车AGV':'前移式FMR',
+    '2T全向AGV':'管材AGV',
+    'AGV-20（3.9x2.4）':'AGV -20',
+    'AGV-20（6x2.4）':'AGV-20',
+    'AGV-20（6x2.9）剪刀叉':'AGV-20',
+    'AGV-40（6x2.9）':'AGV-40'
+  };
+  function agvDisplayName(name){ return AGV_NAME_ALIASES[name] || name; }
+  /* AGV 电量 / 网络 / 运行状态为演示值 */
+  const AGV_STATUS=['工作中','调度中','工作中','充电中','工作中','调度中'];
+  const AGV_NET=[106,111,113,7,9,8,14];
   function renderAgv(key){
     const m=MODEL_VIEWS[key], panel=$('#agvPanel');
     if(!m.agv){ panel.classList.remove('open'); $('#agvGrid').innerHTML=''; return; }
@@ -1887,11 +2098,19 @@
       const a=list[i];
       const c = i<m.split ? 'var(--brand-cyan)' : 'var(--state-ok)';
       const bat = 55 + ((i*17)%44);
+      const net = AGV_NET[i % AGV_NET.length];
       const st = AGV_STATUS[i % AGV_STATUS.length];
-      const stCls = st==='运行中'?'run':st==='待命'?'idle':'charge';
+      const stCls = st==='工作中'?'run':st==='调度中'?'idle':'charge';
+      const batIcon = `<svg viewBox="0 0 20 12" aria-hidden="true"><rect x="1" y="2" width="15" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="17" y="5" width="2" height="3" rx=".5" fill="currentColor"/><rect x="2.8" y="3.8" width="${(11.4*bat/100).toFixed(1)}" height="5.4" rx=".6" fill="currentColor"/></svg>`;
+      const wifiIcon = `<svg viewBox="0 0 18 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 4.4C4.6 1.3 13.4 1.3 17 4.4"/><path d="M3.6 7.2C6.2 5 11.8 5 14.4 7.2"/><path d="M6.3 9.8C7.6 8.8 10.4 8.8 11.7 9.8"/><circle cx="9" cy="11" r=".8" fill="currentColor" stroke="none"/></svg>`;
       html += `<div class="agv-card" style="--accent:${c}">
-        <div class="ac-l1"><span class="ac-no">${a.no}</span><span class="ac-name">${a.name}</span></div>
-        <div class="ac-row"><span>电量</span><span class="ac-bat"><i style="width:${bat}%"></i></span>${bat}%<span class="ac-st ${stCls}">${st}</span></div>
+        <div class="ac-l1"><span class="ac-no">${a.no}</span><span class="ac-name" title="${a.name}">${agvDisplayName(a.name)}</span></div>
+        <div class="ac-labels"><span>电量</span><span>网络</span><span>状态</span></div>
+        <div class="ac-metrics">
+          <span class="ac-metric">${bat}${batIcon}</span>
+          <span class="ac-metric">${net}${wifiIcon}</span>
+          <span class="ac-status ${stCls}">${st}</span>
+        </div>
       </div>`;
     }
     $('#agvGrid').innerHTML = html;
@@ -1982,8 +2201,6 @@
     view.s = Math.max(1,Math.min(2.5,view.s+(e.deltaY<0?.12:-.12)));
     applyView();
   },{passive:false});
-  $('#resetView').addEventListener('click',()=>toast('请到客户端查看'));
-  $('#saveView').addEventListener('click',()=>toast('请到客户端查看'));
 
   /* ===================================================================
      右侧指标区：运营分析（8 模块） / 工厂概况 双视图
@@ -3605,7 +3822,6 @@
     $('#detailCharts').innerHTML=d.charts.map(detailChartHTML).join('');
     $('#detailModal').style.display='flex';
     animateView($('#detailModal'));
-    toast('已展开：'+d.title);
   }
 
   /* ---- 数字滚动 + 进度条缓动 ---- */
@@ -3820,7 +4036,7 @@
     /* 工厂库存按钮：放大左侧运营分析全部 7 项，而不是只放大库存卡片 */
     inventory:{ title:'运营分析', source:()=>$('#opsGrid') },
     /* 工艺流程按钮：工艺流程 + 数字孪生两块横向并排整体放大 */
-    process:{ title:'工作站工艺流程 · 数字孪生', source:()=>{
+    process:{ title:'重点工作站 · 数字孪生', source:()=>{
       const task=$('#rPanelTask'), twin=$('#rPanelTwin');
       if(!task||!twin) return null;
       const wrap=document.createElement('div'); wrap.className='fs-twin-row';
@@ -3847,7 +4063,17 @@
     // 克隆的 video 需要显式触发播放，否则放大层里数字孪生可能是黑屏
     clone.querySelectorAll('video').forEach(v=>{
       v.muted=true;
-      try{ const p=v.play(); if(p&&p.catch)p.catch(()=>{}); }catch(e){}
+      // 角度小视频定位到各自首帧，保持画面不同
+      if(v.dataset.seek){
+        const at=+v.dataset.seek;
+        // 直接写入起始时间：readyState=0 时浏览器会记住并在元数据就绪后自动定位
+        try{ v.currentTime=at; }catch(e){
+          v.addEventListener('loadedmetadata',()=>{ try{ v.currentTime=at; }catch(e2){} },{once:true});
+        }
+        try{ const p=v.play(); if(p&&p.catch)p.catch(()=>{}); }catch(e){}
+      }else{
+        try{ const p=v.play(); if(p&&p.catch)p.catch(()=>{}); }catch(e){}
+      }
     });
     // 放大时取计数终值，避免复制时刚好落到数字滚动动画的中间帧
     clone.querySelectorAll('[data-count]').forEach(el=>{
@@ -3877,8 +4103,9 @@
   panelFs.addEventListener('click',e=>{ if(e.target===panelFs) closePanelFs(); });
   addEventListener('keydown',e=>{ if(e.key==='Escape' && panelFs.classList.contains('open')) closePanelFs(); });
 
-  /* 初始化右栏工作站工序（默认 A01 墙板拼装） */
+  /* 初始化右栏重点工作站（默认 A01 墙板拼装）与数字孪生四角度 */
   renderSop('A01');
+  renderTwinAngles();
 })();
 </script>
 </body>
