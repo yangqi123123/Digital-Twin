@@ -10,6 +10,9 @@ visit_screens/assets/images/产线数字化IoT系统.fig
 docs/**/目视化设计-过程更新（1027）.pptx
 docs/**/脉动智能产线工艺布局与流程（0810）(1).pptx
 
+# 汇报 PPT/PDF 资料（体积大、无需版本控制，本地保留）
+docs/06文档资料/PPT/
+
 # 中间参考文件、临时页面、验证截图与 Office 锁文件
 *.ref/
 _tmp_*.html
