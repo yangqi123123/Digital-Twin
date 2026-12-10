@@ -88,12 +88,10 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
 @keyframes scan{0%{top:-120px}100%{top:100%}}
 /* ---------------- 当前工作站 ---------------- */
 .station{flex:1 1 auto;min-height:0;}
-.station .p-body{display:flex;flex-direction:column;gap:12px;justify-content:space-between;padding-top:24px;}
-.st-title{font-size:31px;font-weight:700;letter-spacing:1.5px;line-height:1.1;
-  background:linear-gradient(180deg,#FFFFFF 0%,#D6F2F8 46%,#5FD2E3 100%);
-  -webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent;color:transparent;}
-.st-sub{margin-top:7px;font-size:15px;color:var(--dim);letter-spacing:.3px;}
+.station .p-body{display:flex;flex-direction:column;gap:11px;justify-content:space-between;padding-top:18px;}
+.st-title{font-size:27px;font-weight:700;letter-spacing:.8px;line-height:1.2;
+  color:#F4FCFF;text-shadow:0 0 12px rgba(111,220,234,.30);}
+.st-sub{margin-top:7px;font-size:14.5px;color:var(--dim);letter-spacing:.3px;}
 .feat{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:14px;flex:1;min-height:0;}
 @property --fa{syntax:"<angle>";inherits:false;initial-value:0deg;}
 .feat .f{position:relative;display:flex;align-items:center;gap:14px;border:1px solid var(--line2);border-radius:4px;
@@ -123,27 +121,39 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
 .feat .f .ic svg{width:28px;height:28px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
 .feat .f .tx b{display:block;font-size:19px;color:#EDF7FC;letter-spacing:.8px;}
 .feat .f .tx span{display:block;font-size:13px;color:var(--dim);margin-top:4px;letter-spacing:.2px;}
-.equip{display:flex;align-items:center;gap:16px;border:1px solid var(--line2);border-radius:4px;
-  padding:27px 22px;background:linear-gradient(90deg,rgba(62,134,180,.16),rgba(12,50,76,.12));}
-.equip .ei{width:52px;height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:center;
+/* 基本操作流程：仅大文案 */
+.flowbar{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);border-radius:4px;
+  padding:9px 16px;flex:0 0 auto;
+  background:linear-gradient(90deg,rgba(62,134,180,.14),rgba(12,50,76,.10));}
+.flowbar .fbh{flex:0 0 auto;font-size:12.5px;font-weight:700;color:#CFE6F0;letter-spacing:1px;
+  padding-left:8px;border-left:3px solid var(--cyan);line-height:1.15;white-space:nowrap;}
+.flowbar .fb{display:flex;align-items:center;gap:7px;font-size:16px;color:#DCEAF2;
+  letter-spacing:.4px;white-space:nowrap;}
+.flowbar .fb i{font-style:normal;display:flex;align-items:center;justify-content:center;
+  width:19px;height:19px;border-radius:50%;font-size:11px;font-weight:700;color:var(--cyan);
+  border:1px solid rgba(111,220,234,.45);background:rgba(10,40,68,.6);}
+.flowbar .ar{color:rgba(111,220,234,.5);font-size:15px;line-height:1;margin:0 -1px;}
+.equip{display:flex;align-items:center;gap:14px;border:1px solid var(--line2);border-radius:4px;
+  padding:12px 20px;background:linear-gradient(90deg,rgba(62,134,180,.16),rgba(12,50,76,.12));flex:0 0 auto;}
+.equip .ei{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;
   border-radius:4px;background:rgba(10,40,68,.5);border:1px solid rgba(111,220,234,.25);}
-.equip .ei svg{width:28px;height:28px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
-.equip .et{font-size:19px;color:#C9DEE9;letter-spacing:.6px;font-weight:400;}
-.equip .et b{color:var(--cyan);font-weight:400;font-size:20px;margin:0 5px;}
-.equip .et .sep{color:rgba(150,205,220,.35);margin:0 12px;}
-.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
-.kpi{border:1px solid var(--line2);border-radius:4px;padding:26px 10px;text-align:center;
+.equip .ei svg{width:24px;height:24px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.equip .et{font-size:17px;color:#C9DEE9;letter-spacing:.4px;font-weight:400;white-space:nowrap;}
+.equip .et b{color:var(--cyan);font-weight:400;font-size:18px;margin:0 4px;}
+.equip .et .sep{color:rgba(150,205,220,.35);margin:0 6px;}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;flex:0 0 auto;}
+.kpi{border:1px solid var(--line2);border-radius:4px;padding:12px 10px;text-align:center;
   background:linear-gradient(180deg,rgba(62,134,180,.20),rgba(12,50,76,.16));}
-.kpi .v{font-size:34px;font-weight:700;color:var(--cyan);text-shadow:0 0 14px rgba(111,220,234,.5);letter-spacing:.5px;}
-.kpi .v small{font-size:15px;color:#B9D2DE;margin-left:3px;font-weight:400;}
-.kpi .l{font-size:14px;color:var(--dim);margin-top:10px;letter-spacing:.5px;}
-.kpi .ic{display:block;margin:0 auto 10px;width:30px;height:30px;
+.kpi .v{font-size:30px;font-weight:700;color:var(--cyan);text-shadow:0 0 14px rgba(111,220,234,.5);letter-spacing:.5px;}
+.kpi .v small{font-size:14px;color:#B9D2DE;margin-left:3px;font-weight:400;}
+.kpi .l{font-size:13px;color:var(--dim);margin-top:6px;letter-spacing:.4px;}
+.kpi .ic{display:block;margin:0 auto 7px;width:22px;height:22px;
   animation:kpiFloat 3.8s ease-in-out infinite;will-change:transform;}
 .kpi:nth-child(2) .ic{animation-delay:-1.3s;}
 .kpi:nth-child(3) .ic{animation-delay:-2.6s;}
 @keyframes kpiFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
 @media (prefers-reduced-motion:reduce){.kpi .ic{animation:none;}}
-.kpi .ic svg{width:30px;height:30px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.kpi .ic svg{width:22px;height:22px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
 .st-foot{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--dim);letter-spacing:.5px;padding:2px 0 1px;}
 .st-foot .bar{flex:1;height:1px;background:linear-gradient(90deg,rgba(150,205,220,.05),rgba(111,220,234,.5),rgba(150,205,220,.05));}
 .st-foot b{color:#DCEAF2;font-weight:600;}
@@ -272,54 +282,62 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
     <div class="stage" data-page-node-id="j0D9CDA8EFR5cErtHEAKCV">
     <!-- 左：工作站介绍 -->
     <div class="colL" data-page-node-id="GTWC5aOpKVQxYSuwSQU1jo">
-      <div class="panel intro" data-page-node-id="DiCMHrI3gPquGWy2b2HJst">
+      <div class="panel station" data-page-node-id="DiCMHrI3gPquGWy2b2HJst">
         <div class="p-head" data-page-node-id="XHVXDDqa2ZDQyj3TWB3avi"><i class="dia" data-page-node-id="bCcKwosrl99Vg9E1k6QtHO"></i>工作站介绍</div>
         <div class="p-body" data-page-node-id="8TVTogg6BZhJq0IgUdLfBK">
           <div class="it-top">
-            <div class="it-title">墙板拼装工站：首套融合视觉与多轴控制的 CF-MiC 模块智能自动拼装装备</div>
-            <div class="it-desc">全球首创<b>重载墙体模块智能拼装</b>装备，首套融合视觉与多轴控制，实现多模态感知、柔性工艺决策、精准控制、多智能体协同，<b>4 小时</b>完成 <b>30 吨以上</b>多类四面体模块的全智能吊装、拼装及焊接。</div>
+            <div class="st-title">墙板拼装工站：首套融合视觉与多轴控制的 CF-MiC 模块智能自动拼装装备</div>
+            <div class="st-sub">完成重载四面体模块的自动吊装、拼装与焊接 · 顶部 2 套 3D 激光定位系统</div>
           </div>
 
-          <div class="it-specs">
-            <div class="sp"><div class="ico-c"><svg viewBox="0 0 24 24"><rect x="2.6" y="7.4" width="18.8" height="9.2" rx="1.6"/><path d="M7.2 7.4v3.6M11.1 7.4v2.4M15 7.4v3.6M18.9 7.4v2.4"/></svg></div><div class="spb"><span class="k">设备尺寸</span><span class="v">20<small>m</small>×15<small>m</small></span><span class="n">立柱 8m · 最高点 14m</span></div></div>
-            <div class="sp"><div class="ico-c"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 6.9V12l3.5 2.2"/></svg></div><div class="spb"><span class="k">单模块节拍</span><span class="v">4<small>h</small></span><span class="n">30 吨以上四面体模块</span></div></div>
-            <div class="sp"><div class="ico-c"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="2"/><path d="M12 2.2v3.3M12 18.5v3.3M2.2 12h3.3M18.5 12h3.3"/></svg></div><div class="spb"><span class="k">定位精度</span><span class="v">±0.5<small>mm</small></span><span class="n">最大焊缝兼容 5mm</span></div></div>
+          <div class="flowbar">
+            <span class="fbh">基本操作流程</span>
+            <span class="fb"><i>1</i>AGV 上料定位</span><span class="ar">›</span>
+            <span class="fb"><i>2</i>墙板固定脱离料架</span><span class="ar">›</span>
+            <span class="fb"><i>3</i>墙板精确调整定位</span><span class="ar">›</span>
+            <span class="fb"><i>4</i>点焊下料</span>
           </div>
 
-          <div class="it-cols">
-            <div class="it-col">
-              <div class="sub-h">基本操作流程</div>
-              <div class="flow">
-                <div class="fl"><i>1</i><div><b>AGV 上料并输送至粗调位置</b><span>模台与四面墙 AGV 输送到位，内定位模组夹紧至指定尺寸</span></div></div>
-                <div class="fl"><i>2</i><div><b>墙板固定、脱离料架</b><span>吊钩移动至墙板，吊架自动脱钩并与墙板快速脱离</span></div></div>
-                <div class="fl"><i>3</i><div><b>墙板精确调整定位</b><span>墙板移至内定位基准面，外侧压紧机构推压调整垂直</span></div></div>
-                <div class="fl"><i>4</i><div><b>墙板点焊下料</b><span>点焊完成后内定位机构整体抬升，模块转移至焊接工位</span></div></div>
-              </div>
+          <div class="feat">
+            <div class="f">
+              <div class="ic"><svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="1.8"/><rect x="7.4" y="7.4" width="9.2" height="9.2" rx="1.2"/></svg></div>
+              <div class="tx"><b>超高精度与刚性</b><span>重型钢结构平台 + 高刚性线性模组</span></div>
             </div>
-            <div class="it-col">
-              <div class="sub-h">设备组成</div>
-              <div class="grp">
-                <span class="gk">核心功能模组</span>
-                <div class="gi"><b>A</b>墙板自动定位与吊装模组</div>
-                <div class="gi"><b>B</b>内侧自适应定位基准</div>
-                <div class="gi"><b>C</b>外侧自动压紧模组</div>
-                <div class="gi"><b>D</b>内焊缝自动焊接机构</div>
-              </div>
-              <div class="grp">
-                <span class="gk">检测与引导</span>
-                <div class="gi"><b>A</b>四面体尺寸检测</div>
-                <div class="gi"><b>B</b>3D 激光投影引导墙体装配</div>
-                <div class="gi"><b>C</b>焊缝识别与引导机器人焊接</div>
-              </div>
-              <div class="it-note">设备顶部安装 <b>2 个 3D 激光定位系统</b>，全范围覆盖多款模台，提升拼装定位精度与拼装效率。</div>
+            <div class="f">
+              <div class="ic"><svg viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.2"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.2"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.2"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.2"/></svg></div>
+              <div class="tx"><b>高度模块化设计</b><span>吊装/移动/定位/压紧模组标准化</span></div>
+            </div>
+            <div class="f">
+              <div class="ic"><svg viewBox="0 0 24 24"><path d="M4.4 20V4.4M4.4 20h15.2M4.4 20 12.8 11.6"/><circle cx="16" cy="8.4" r="2.4"/></svg></div>
+              <div class="tx"><b>视觉引导多轴协同</b><span>深度学习识别吊钩，3D 激光引导装配</span></div>
+            </div>
+            <div class="f">
+              <div class="ic"><svg viewBox="0 0 24 24"><path d="M8.2 3.4H3.4v4.8M15.8 3.4h4.8v4.8M8.2 20.6H3.4v-4.8M15.8 20.6h4.8v-4.8"/><circle cx="12" cy="12" r="2.2"/></svg></div>
+              <div class="tx"><b>柔性兼容设计</b><span>模组与基准按产品自动调整尺寸</span></div>
             </div>
           </div>
 
-          <div class="it-feats">
-            <div class="ife"><div class="ico-c"><svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="1.8"/><rect x="7.4" y="7.4" width="9.2" height="9.2" rx="1.2"/></svg></div><div class="tx"><b>超高精度与刚性</b><span>重型钢结构平台 + 高刚性线性模组</span></div></div>
-            <div class="ife"><div class="ico-c"><svg viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.2"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.2"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.2"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.2"/></svg></div><div class="tx"><b>高度模块化设计</b><span>吊装/移动/定位/压紧模组标准化</span></div></div>
-            <div class="ife"><div class="ico-c"><svg viewBox="0 0 24 24"><path d="M4.4 20V4.4M4.4 20h15.2M4.4 20 12.8 11.6"/><circle cx="16" cy="8.4" r="2.4"/></svg></div><div class="tx"><b>视觉引导多轴协同</b><span>深度学习识别吊钩，3D 激光引导装配</span></div></div>
-            <div class="ife"><div class="ico-c"><svg viewBox="0 0 24 24"><path d="M8.2 3.4H3.4v4.8M15.8 3.4h4.8v4.8M8.2 20.6H3.4v-4.8M15.8 20.6h4.8v-4.8"/><circle cx="12" cy="12" r="2.2"/></svg></div><div class="tx"><b>柔性兼容设计</b><span>模组与基准按产品自动调整尺寸</span></div></div>
+          <div class="equip">
+            <div class="ei"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 17v2M17 17v2"/><circle cx="7.5" cy="12.5" r="1.2"/><circle cx="16.5" cy="12.5" r="1.2"/></svg></div>
+            <div class="et">装备构成：<b>AGV 输送 ×1</b><span class="sep">·</span><b>自动吊装 ×1</b><span class="sep">·</span><b>内定位基准 ×1</b><span class="sep">·</span><b>外侧压紧 ×1</b><span class="sep">·</span><b>内焊机构 ×1</b></div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi">
+              <span class="ic"><svg viewBox="0 0 24 24"><rect x="2.6" y="7.4" width="18.8" height="9.2" rx="1.6"/><path d="M7.2 7.4v3.6M11.1 7.4v2.4M15 7.4v3.6M18.9 7.4v2.4"/></svg></span>
+              <div class="v">20<small>m</small>×15<small>m</small></div>
+              <div class="l">设备尺寸 · 立柱 8m · 最高点 14m</div>
+            </div>
+            <div class="kpi">
+              <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 6.9V12l3.5 2.2"/></svg></span>
+              <div class="v">4<small>h</small></div>
+              <div class="l">单模块节拍 · 30 吨以上四面体模块</div>
+            </div>
+            <div class="kpi">
+              <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="2"/><path d="M12 2.2v3.3M12 18.5v3.3M2.2 12h3.3M18.5 12h3.3"/></svg></span>
+              <div class="v">±0.5<small>mm</small></div>
+              <div class="l">定位精度 · 最大焊缝兼容 5mm</div>
+            </div>
           </div>
         </div>
       </div>
@@ -342,7 +360,7 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
 
     <!-- 底部：工作站生产参数 -->
   <div class="bottom-wrap" data-page-node-id="QO09cxZd2FcROk5c5FoxPE">
-    <div class="bt-head"><i class="dia"></i>工作站生产参数</div>
+    <div class="bt-head"><i class="dia"></i>工作站生产实拍照片</div>
     <div class="bottom">
       <div class="prod">
         <img src="../assets/images/prod-assembly-01.jpg" alt="墙板吊装移动速度">

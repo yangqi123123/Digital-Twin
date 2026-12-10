@@ -187,11 +187,10 @@
   .exec-panel #projName{font-size:17px;font-weight:600;}
   .exec-panel .proc-meta .code{font-family:ui-monospace,Consolas,monospace;font-size:15px;
     color:var(--brand-cyan);letter-spacing:.4px;}
-  .exec-panel .std-steps{flex:0 0 44px;margin-bottom:8px;}
-  .exec-panel .std-step{height:42px;font-size:13px;}
-  .exec-panel .sop-pic{flex:0 0 40%;}
-  .exec-panel .sop-sec ul{font-size:13px;line-height:1.48;}
-  .exec-panel .sop-bottom{margin-top:6px;padding-top:6px;}
+  .exec-panel .stage-img{flex:1 1 0;min-height:0;}
+  .exec-panel .stage-img .shot{object-fit:contain;transform:none;}
+  .exec-panel .steps{gap:10px;margin-top:10px;}
+  .exec-panel .step{height:50px;font-size:15px;}
   /* 当前作业质量：单任务单条结果 → 指标卡片化 */
   .cur-q{flex:0 0 auto;min-height:0;display:flex;flex-direction:column;
     margin-top:8px;padding-top:8px;border-top:1px solid var(--border-soft);}
@@ -255,61 +254,10 @@
   .step.active{border-color:var(--brand-cyan);color:var(--text);box-shadow:0 0 18px var(--glow) inset,0 0 12px rgba(111,220,234,.25);
     background:linear-gradient(180deg,rgba(62,134,180,.45),rgba(10,45,110,.4));}
   .step.active .n{border-color:var(--brand-cyan);background:var(--brand-cyan);color:var(--on-cyan);}
-
-  /* ---------- M0 作业标准步骤条 + 标准作业轮播（§2.2 墙板拼装工作站） ---------- */
-  .std-steps{flex:0 0 48px;display:flex;gap:10px;margin-bottom:10px;}
-  .std-step{flex:1;min-width:0;height:46px;border:1px solid var(--border-soft);border-radius:3px;
-    display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;cursor:pointer;
-    font-size:14px;color:var(--neutral);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    background:linear-gradient(180deg,rgba(18,62,92,.35),rgba(12,50,76,.2));transition:all .25s ease;}
-  .std-step .n{width:24px;height:24px;flex:0 0 24px;border-radius:50%;border:1px solid var(--border-base);
-    display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-tertiary);}
-  .std-step:hover{border-color:rgba(111,220,234,.6);color:var(--text);}
-  .std-step.active{border-color:var(--brand-cyan);color:var(--text);font-weight:600;
-    box-shadow:0 0 16px var(--glow) inset,0 0 10px rgba(111,220,234,.22);
-    background:linear-gradient(180deg,rgba(62,134,180,.45),rgba(10,45,110,.4));}
-  .std-step.active .n{border-color:var(--brand-cyan);background:var(--brand-cyan);color:var(--on-cyan);font-weight:700;}
-  .sop-main{flex:1 1 0;min-height:0;display:flex;gap:12px;overflow:hidden;}
-  .sop-pic{flex:0 0 45%;min-width:0;position:relative;border:1px solid var(--border-soft);border-radius:2px;
-    background:var(--bg-stage);overflow:hidden;display:flex;align-items:center;justify-content:center;}
-  .sop-pic::after{content:"";position:absolute;inset:0;pointer-events:none;
-    box-shadow:inset 0 0 36px 3px rgba(9,38,64,.35);}
-  .sop-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .35s ease;}
-  .pic-tag{position:absolute;left:10px;top:8px;z-index:2;padding:3px 10px;border-radius:2px;
-    background:rgba(9,38,64,.82);border:1px solid var(--border-base);color:var(--brand-cyan);font-size:12px;letter-spacing:.5px;}
-  .sop-detail{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;}
-  .sop-hd{flex:0 0 auto;display:flex;align-items:center;gap:10px;font-size:18px;color:var(--text);
-    border-bottom:1px solid var(--border-soft);padding-bottom:7px;}
-  .sop-hd .sop-num{flex:0 0 auto;min-width:26px;height:26px;padding:0 5px;border-radius:3px;
-    background:var(--brand-cyan);color:var(--on-cyan);font-size:14px;font-weight:700;
-    display:flex;align-items:center;justify-content:center;}
-  .sop-hd .sop-counter{margin-left:auto;font-size:12px;color:var(--text-tertiary);font-weight:400;}
-  .sop-sec{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
-  .sec-h{flex:0 0 auto;display:flex;align-items:center;gap:7px;font-size:16px;font-weight:600;
-    color:var(--text);padding-left:9px;border-left:3px solid var(--brand-cyan);margin-bottom:4px;}
-  .sec-h.note{border-left-color:var(--warning);}
-  .sop-sec ul{list-style:none;margin:0;padding:0 0 0 14px;overflow-y:auto;scrollbar-width:none;
-    font-size:14px;line-height:1.52;color:var(--text-secondary);}
-  .sop-sec ul::-webkit-scrollbar{display:none;}
-  .sop-sec li{position:relative;padding:1px 0 2px;}
-  .sop-sec li::before{content:"";position:absolute;left:-10px;top:10px;width:4px;height:4px;border-radius:50%;
-    background:var(--brand-cyan);opacity:.8;}
-  .sop-sec.note li::before{background:var(--warning);}
-  .sop-bottom{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
-    margin-top:10px;padding-top:8px;border-top:1px solid var(--border-soft);}
-  .sop-stations{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--text-secondary);min-width:0;white-space:nowrap;}
-  .sop-stations b{color:var(--brand-cyan);font-weight:600;}
-  .sop-stations .st-sep{width:1px;height:14px;background:var(--border-base);flex:0 0 1px;}
-  .sop-nav{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
-  .nav-arrow{width:24px;height:24px;border-radius:50%;border:1px solid var(--border-base);background:transparent;
-    color:var(--brand-cyan);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
-  .nav-arrow:hover{background:rgba(111,220,234,.15);border-color:var(--brand-cyan);}
-  .sop-dots{display:flex;align-items:center;gap:9px;}
-  .sop-dots i{width:9px;height:9px;border-radius:50%;background:rgba(120,160,210,.38);cursor:pointer;transition:all .25s ease;}
-  .sop-dots i:hover{background:rgba(111,220,234,.75);}
-  .sop-dots i.on{width:11px;height:11px;background:var(--brand-cyan);box-shadow:0 0 8px var(--brand-cyan);}
-  @keyframes sopIn{from{opacity:.25;transform:translateX(10px);}to{opacity:1;transform:translateX(0);}}
-  .sop-in{animation:sopIn .4s ease both;}
+  /* 上一站 / 下一站（工序正下方） */
+  .p-footbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;margin-top:8px;font-size:15px;color:var(--text-secondary);white-space:nowrap;}
+  .p-footbar b{color:var(--brand-cyan);font-weight:600;}
 
   /* ---------- 人员信息：成员+任务合成一张竖卡，纵向轮播，一页最多两张 ---------- */
   .team-head{flex:0 0 auto;font-size:14px;color:var(--text-secondary);padding-bottom:8px;}
@@ -643,26 +591,15 @@
               <span>完成率：<b id="procProg" class="warn">30%</b></span>
             </span>
           </div>
-          <div class="std-steps" id="stdSteps"></div>
-          <div class="sop-main">
-            <div class="sop-pic">
-              <img id="sopImg" src="../assets/images/sop-assembly-01.png" alt="作业标准图片">
-              <span class="pic-tag" id="sopPicTag">标准图片 · 人员准备</span>
-            </div>
-            <div class="sop-detail">
-              <div class="sop-hd"><span class="sop-num" id="sopNum">1</span><b id="sopName">人员准备</b><span class="sop-counter" id="sopCounter">1 / 4</span></div>
-              <div class="sop-sec"><div class="sec-h">工作要点</div><ul id="sopPoints"></ul></div>
-              <div class="sop-sec note"><div class="sec-h note">注意事项</div><ul id="sopNotes"></ul></div>
-            </div>
+          <div class="stage-img">
+            <img class="shot-bg" id="stageBg" src="../assets/images/flow-3.png" alt="" aria-hidden="true">
+            <img class="shot" id="stageShot" src="../assets/images/flow-3.png" alt="墙板拼装工序流程图">
+            <div class="veil"></div><div class="veil-2"></div><div class="veil-3"></div><div class="veil-glow"></div>
           </div>
-
-          <div class="sop-bottom">
-            <div class="sop-stations"><span id="prevStation">上一站：—</span><span class="st-sep"></span><span id="nextStation">下一站：—</span></div>
-            <div class="sop-nav">
-              <button class="nav-arrow" id="sopPrev" title="上一项" aria-label="上一项">‹</button>
-              <div class="sop-dots" id="sopDots"></div>
-              <button class="nav-arrow" id="sopNext" title="下一项" aria-label="下一项">›</button>
-            </div>
+          <div class="steps" id="steps"></div>
+          <div class="p-footbar">
+            <span id="prevStation">上一站：墙板构件准备</span>
+            <span id="nextStation">下一站：墙板焊接</span>
           </div>
 
           <div class="cur-q">
@@ -747,12 +684,14 @@ const EXEC_TASKS=[
    {proc:'焊缝焊接',status:'待分配',plan:3,report:0,start:'—',end:'—'} ]
 ];
 let SELECTED_TASK=0;
-/* 每作业标准下 3 张工单的「当前工序 currentProcess」与「累计报工 reportQty」 */
+/* 每道工序下 3 张工单的「当前工序 currentProcess」与「累计报工 reportQty」
+   工序序列与 STEPS 一一对应：AGV上料 → 墙板吊装 → 整体拼装 → 焊缝焊接 → 模块流出 */
 const STEP_TASK=[
-  [ {stage:'班前点检',done:3}, {stage:'班前点检',done:2}, {stage:'班前点检',done:2} ],
-  [ {stage:'AGV上料',done:2}, {stage:'吊环识别',done:1}, {stage:'待上料',  done:0} ],
+  [ {stage:'AGV上料',done:3}, {stage:'AGV上料',done:2}, {stage:'待上料',  done:0} ],
+  [ {stage:'墙板吊装',done:3},{stage:'墙板吊装',done:1},{stage:'待吊装',  done:0} ],
   [ {stage:'整体拼装',done:2}, {stage:'精调自检',done:1}, {stage:'待拼装',  done:0} ],
-  [ {stage:'外部焊接',done:3}, {stage:'内部焊接',done:1}, {stage:'待焊接',  done:1} ]
+  [ {stage:'外部焊接',done:3}, {stage:'内部焊接',done:1}, {stage:'待焊接',  done:1} ],
+  [ {stage:'模块流出',done:1}, {stage:'待流出',  done:0}, {stage:'待流出',  done:0} ]
 ];
 const rollTrack=document.getElementById('rollTrack');
 const pplDots=document.getElementById('pplDots');
@@ -827,11 +766,11 @@ function updateProcMeta(){
   if(plan) plan.textContent=t.wo.slice(6,10)+'-'+t.plan;   /* WO-CM-20261027-012 → 2026-10-27 */
   if(progEl){ progEl.textContent=prog+'%'; progEl.style.color=(prog>=60?C.success:C.warning); }
 }
-/* 上一站/下一站：跟随面板标题（选中的作业标准）动态显示
-   产线路线：产线起点 → 4 个作业标准 → 墙板焊接 */
-const STATION_ROUTE=['作业前准备','首面墙板吊装精拼装','其余墙板吊装整体拼装','焊缝焊接设备归位'];
+/* 上一站/下一站：跟随选中的工序动态显示
+   产线路线：墙板构件准备 → 5 道工序 → 墙板焊接 */
+const STATION_ROUTE=['AGV自动上料','墙板吊装','墙板整体拼装','内外焊缝焊接','模台带模块流出'];
 function updateStations(){
-  const prev=ACTIVE_STEP>0? STATION_ROUTE[ACTIVE_STEP-1] : '产线起点';
+  const prev=ACTIVE_STEP>0? STATION_ROUTE[ACTIVE_STEP-1] : '墙板构件准备';
   const next=ACTIVE_STEP<STATION_ROUTE.length-1? STATION_ROUTE[ACTIVE_STEP+1] : '墙板焊接';
   const pEl=document.getElementById('prevStation'), nEl=document.getElementById('nextStation');
   if(pEl) pEl.innerHTML='上一站：<b>'+prev+'</b>';
@@ -860,7 +799,6 @@ const TASK_WALLS=[
  [ {label:'未开始',cls:'wait',dur:'0min 00s'},{label:'未开始',cls:'wait',dur:'0min 00s'},
    {label:'未开始',cls:'wait',dur:'0min 00s'},{label:'未开始',cls:'wait',dur:'0min 00s'} ]
 ];
-const STEP_TITLES=['作业前准备','首面墙板吊装精拼装','其余墙板吊装整体拼装','焊缝焊接设备归位'];
 /* 完工质量：字段对齐 MES 质量检验记录
    首件合格率 / 成品检验结果 / 不良数 / 发现环节 / 不合格项 / 状态
    不良数为 0（或未检）时，发现环节 / 不合格项 / 状态 三项显示 “—” */
@@ -948,237 +886,53 @@ function selectTask(e){
 document.getElementById('taskBody').addEventListener('click',selectTask);
 document.getElementById('doneQualityBody').addEventListener('click',selectTask);
 
-/* ================= M0 工序步骤条（4 个作业标准）+ 标准作业视图轮播 =================
-   节点序列取《产品需求分析报告》§2.2「墙板拼装工作站」的 4 个作业标准；
-   每条作业过程含工作要点 / 标准图片 / 注意事项，5s 自动轮播，点击圆点或左右箭头切换。 */
-const SOP_STANDARDS=[
- {name:'作业前准备作业标准',items:[
-  {name:'人员准备',img:'../assets/images/sop-assembly-01.png',fit:'contain',
-   points:[
-    '1.1 操作人员需持证上岗（刷面识别），未刷卡或未授权人员禁止启动设备。',
-    '1.2 熟悉 KBK 桁架、机械臂、AGV 操作规范。',
-    '1.3 经过专项工序培训，掌握拼装基准对位公差标准。',
-    '1.4 穿戴劳保服、防滑手套、防护鞋。'],
-   notes:[
-    '来料状态：无。动作标准：穿戴规范。质量标准：培训合格上岗。',
-    '异常处理：具备处理异常能力。安全事项：熟知安全知识。',
-    '设备保养：定期检查保养。'],
-   params:[['持证上岗','100%'],['基准对位','已培训'],['劳保用品','齐全']]},
-  {name:'设备准备(一)',img:'../assets/images/sop-assembly-02.png',fit:'contain',
-   points:[
-    '2.1 KBK 桁架：检查轨道固定牢固、行走小车滑动顺畅、制动器灵敏有效，无卡顿、异响、变形。',
-    '2.2 机械手臂：开机回零，检查运动轨迹、伺服电机、夹具夹紧功能，确认无报警、限位正常。'],
-   notes:[
-    '动作标准：检查各轴和机器人运行是否正常。',
-    '质量标准：运行顺畅、制动器灵敏有效，无卡顿、异响、变形。',
-    '异常处理：上报专业技术人员处理。安全事项：检查设备状态。',
-    '设备保养：定期检查保养。'],
-   params:[['KBK 桁架','运行顺畅'],['机械臂回零','正常'],['制动器','灵敏']]},
-  {name:'设备准备(二)',img:'../assets/images/sop-assembly-03.jpg',fit:'contain',
-   points:[
-    '2.3 重载 AGV：检查电量充足、导航轨迹无遮挡、避障传感器正常、升降承载平台无变形。',
-    '2.4 线边区工装：清理作业台面，检查定位工装基准面无磨损、锁紧机构灵活、安全防护装置完好。'],
-   notes:[
-    '质量标准：运行正常。异常处理：由专业技术人员解决。',
-    '安全事项：检查设备状态。设备保养：定期检测保养。'],
-   params:[['AGV 电量','充足'],['避障传感器','正常'],['工装基准面','完好']]},
-  {name:'物料与环境准备',img:'../assets/images/sop-assembly-04.png',fit:'contain',
-   points:[
-    '3.1 核对拼装零部件型号、规格、数量，确认物料无变形、磕碰、尺寸偏差。',
-    '3.2 清理作业区域杂物，保证 AGV 通行通道、机械臂运动空间、KBK 作业范围无遮挡。'],
-   notes:[
-    '来料状态：检查墙板放置是否正确。动作标准：方向正确。',
-    '质量标准：墙板放置正确。异常处理：由专业技术人员解决。',
-    '安全事项：检查设备状态。设备保养：定期检测保养。'],
-   params:[['零部件型号','一致'],['墙板放置','方向正确'],['作业区','无遮挡']]}
- ]},
- {name:'首面墙板吊装和精拼装作业标准',items:[
-  {name:'开机初始化',img:'../assets/images/sop-assembly-05.png',fit:'contain',
-   points:[
-    '1.1 依次开启设备总电源、控制系统电源、AGV 调度系统、机械臂控制系统、KBK 桁架控制系统。',
-    '1.2 设备自检无故障报警后，完成各机构回零复位，等待作业指令。'],
-   notes:[
-    '来料状态：物料已经到位。动作标准：先开电源，检查无障碍物、无故障后复位设备。',
-    '质量标准：工作区域无障碍物、设备无异常报警。',
-    '异常处理：移除障碍物，处理异常报警。安全事项：检查有无障碍物和异常报警。',
-    '设备保养：定期检查线路是否老化，开关是否正常。'],
-   params:[['系统自检','无故障'],['机构回零','已完成'],['作业区','无障碍物']]},
-  {name:'AGV自动上料',img:'../assets/images/sop-assembly-06.png',fit:'contain',
-   points:[
-    '2.1 调度重载 AGV 行驶至墙板存放库区，搭载单/双墙板及专用载具。',
-    '2.2 按预设轨迹自动行驶至设备线边作业区，精准对位后完成卸料、定位，AGV 复位调取其他物料。'],
-   notes:[
-    '来料状态：检查墙板方向、位置是否正确。动作标准：方向正确。',
-    '质量标准：停靠位置准确。异常处理：由专业技术人员解决。',
-    '安全事项：AGV 运行、对接上料过程，人员严禁进入 AGV 行驶及对接区域。',
-    '设备保养：定期检查保养。'],
-   params:[['载具搭载','到位'],['停靠位置','准确'],['AGV 轨迹','无遮挡']]},
-  {name:'自动识别和吊装',img:'../assets/images/sop-assembly-07.png',fit:'contain',
-   points:[
-    '3.1 吊环识别相机机构移动至墙板吊环上方，下降至视野范围尺寸后拍照识别吊环精准位置。',
-    '3.2 吊钩移动至抓取位后自动抓取吊环。',
-    '3.3 相机拍照检测吊钩抓取无误后开始吊起墙板（异常时设备报警人工分析处理）。'],
-   notes:[
-    '来料状态：墙板在 AGV 上方向、位置正确。动作标准：吊装机构升降正常，吊钩开合正常。',
-    '质量标准：墙板识别和吊起正常。异常处理：由专业技术人员解决。',
-    '安全事项：吊装过程中禁止人员入内。设备保养：定期检查保养。'],
-   params:[['吊环识别','精准'],['吊钩抓取','无误'],['吊装状态','平稳']]},
-  {name:'首面拼装与自检确认',img:'../assets/images/sop-assembly-08.png',fit:'contain',
-   points:[
-    '4.1 吊起墙板后移到内定位基准面。',
-    '4.2 墙板外侧推压机构移动到推压位；外侧定位机构下降，磁吸打开。',
-    '4.3 推压机构伸出调整墙板，内检测机构反馈检测数据完成拼装调整。'],
-   notes:[
-    '来料状态：墙板已吊起移到粗定位。动作标准：吊装移动平稳。',
-    '质量标准：拼装正常。异常处理：由专业技术人员解决。',
-    '安全事项：吊装过程中禁止人员入内。设备保养：定期检查保养。'],
-   params:[['内定位基准面','到位'],['推压机构','正常'],['自检确认','完成']]}
- ]},
- {name:'其余墙板吊装和整体拼装作业标准',items:[
-  {name:'其余墙板拼装(一)',img:'../assets/images/sop-assembly-09.png',fit:'contain',
-   points:[
-    '1.1 AGV 料架墙板来料，精准对位后定位停稳。',
-    '1.2 吊环识别相机机构拍照识别吊环精准位置，吊钩自动抓取吊环。',
-    '1.3 相机拍照检测吊钩抓取无误后吊起墙板，移到内定位基准面。',
-    '1.4 墙板外侧推压机构移动到推压位。'],
-   notes:[
-    '来料状态：墙板在 AGV 上方向、位置正确。动作标准：吊装机构升降正常，吊钩开合正常。',
-    '质量标准：墙板识别和吊起正常。异常处理：由专业技术人员解决。',
-    '安全事项：吊装过程中禁止人员入内。设备保养：定期检查保养。'],
-   params:[['来料对位','精准'],['吊环识别','完成'],['推压机构','推压位']]},
-  {name:'其余墙板拼装(二)',img:'../assets/images/sop-assembly-10.png',fit:'contain',
-   points:[
-    '2.1 AGV 料架墙板来料，精准对位后定位停稳。',
-    '2.2 吊环识别、吊钩抓取、拍照确认后吊起墙板。',
-    '2.3 吊起墙板后移到内定位基准面，外侧推压机构移动到推压位。'],
-   notes:[
-    '动作标准：吊装机构升降正常，吊钩开合正常。质量标准：墙板识别和吊起正常。',
-    '异常处理：由专业技术人员解决。安全事项：吊装过程中禁止人员入内。',
-    '设备保养：定期检查保养。'],
-   params:[['墙板吊装','正常'],['内定位','到位'],['外侧推压','到位']]},
-  {name:'整体拼装与精调(一)',img:'../assets/images/sop-assembly-11.png',fit:'contain',
-   points:[
-    '3.1 外侧定位机构下降，磁吸打开。',
-    '3.2 外侧推压机构伸出推压调整墙板，内检测机构反馈检测数据。',
-    '3.3 根据检测数据智能分析，驱动外侧推压机构调整推压行程完成拼装。'],
-   notes:[
-    '来料状态：四面墙板已吊装完成。动作标准：吊装机构、内定位机构、压紧装置移动正常。',
-    '质量标准：拼装调整正常。异常处理：由专业技术人员解决。',
-    '安全事项：吊装过程中禁止人员入内。设备保养：定期检查保养。'],
-   params:[['墙板吊装','四面完成'],['拼装调整','正常'],['检测反馈','实时']]},
-  {name:'整体拼装与精调(二)',img:'../assets/images/sop-assembly-12.png',fit:'contain',
-   points:[
-    '4.1 外侧定位机构下降，磁吸打开。',
-    '4.2 外侧推压机构伸出推压调整墙板，内检测机构反馈检测数据。',
-    '4.3 根据检测数据智能分析驱动推压行程调整，并完成尺寸检查。'],
-   notes:[
-    '来料状态：四面墙板移到粗拼装位。动作标准：吊装机构、内定位机构、压紧装置移动正常、尺寸检查正常。',
-    '质量标准：拼装调整正常。异常处理：由专业技术人员解决。',
-    '安全事项：吊装过程中禁止人员入内。设备保养：定期检查保养。'],
-   params:[['拼装调整','正常'],['尺寸检查','正常'],['精调完成','确认']]}
- ]},
- {name:'焊缝焊接和设备归位作业标准',items:[
-  {name:'墙板外部焊缝焊接',img:'../assets/images/sop-assembly-13.png',fit:'contain',
-   points:[
-    '1.1 焊接升降平台移动到模块焊缝合适位置。',
-    '1.2 人工焊接外侧焊缝，焊接完成后平台移动到下一焊缝处。',
-    '1.3 外侧 3 条焊缝焊接完成，焊接升降平台移出。'],
-   notes:[
-    '来料状态：四面墙板拼装已完成。动作标准：人工焊接。',
-    '质量标准：焊缝符合焊接要求标准。异常处理：由专业技术人员解决。',
-    '安全事项：穿戴安全头盔、防护罩等。设备保养：定期检查保养。'],
-   params:[['外侧焊缝','3 条'],['焊接质量','合格'],['焊接平台','移出']]},
-  {name:'墙板内部焊缝焊接',img:'../assets/images/sop-assembly-14.png',fit:'contain',
-   points:[
-    '2.1 焊接机械手移动到内焊缝上方。',
-    '2.2 焊缝识别系统自动识别焊缝精准位置。',
-    '2.3 焊枪移到焊缝处焊接，焊接完成后机械手回初始位。'],
-   notes:[
-    '来料状态：四面墙板拼装已完成。动作标准：自动焊接。',
-    '质量标准：焊缝符合焊接要求标准。异常处理：由专业技术人员解决。',
-    '安全事项：禁止人员入内。设备保养：定期检查保养。'],
-   params:[['焊缝识别','自动'],['焊接方式','自动焊接'],['机械手','回初始位']]},
-  {name:'定位机构回初始位',img:'../assets/images/sop-assembly-15.png',fit:'contain',
-   points:[
-    '3.1 内侧长、宽定位机构退回到初始位。',
-    '3.2 外侧推压机构退回到初始位。',
-    '3.3 升降机构上升到初始位。'],
-   notes:[
-    '来料状态：拼装焊接完成。动作标准：自动按程序设定回位。',
-    '质量标准：回位正常无报警。异常处理：由专业技术人员解决。',
-    '安全事项：禁止人员入内。设备保养：定期检查保养。'],
-   params:[['内侧定位机构','回初始位'],['外侧推压机构','回初始位'],['升降机构','上升到初始位']]},
-  {name:'模台带模块流出',img:'../assets/images/sop-assembly-16.png',fit:'contain',
-   points:[
-    '4.1 确认下一工位轨道无异物、无模台。',
-    '4.2 调度模台和模块按照预设轨迹自动驶出设备作业区。'],
-   notes:[
-    '来料状态：墙板拼装焊接完成。动作标准：下一工位轨道上无异物、无模台，启动出料程序。',
-    '质量标准：模台带模块正常出料。异常处理：卡料找专业技术人员处理。',
-    '安全事项：需保证轨道畅通，设备不干涉。设备保养：日常检查维护。'],
-   params:[['下一工位','轨道畅通'],['流出状态','平稳'],['工作站','待机']]}
- ]}
+/* ================= 工序流程：5 张工序图 + 步骤条（对齐副本） =================
+   每步一张作业图（图内含标题与工序说明），默认从 03 墙板整体拼装开始；
+   每 5 秒自动切换到下一工序并循环，点击步骤条可手动切换并重新计时。 */
+const STEPS=[
+  {n:'01',name:'AGV自动上料',  img:'../assets/images/flow-1.png'},
+  {n:'02',name:'墙板吊装',      img:'../assets/images/flow-2.png'},
+  {n:'03',name:'墙板整体拼装',  img:'../assets/images/flow-3.png'},
+  {n:'04',name:'内外焊缝焊接',  img:'../assets/images/flow-4.png'},
+  {n:'05',name:'模台带模块流出',img:'../assets/images/flow-5.png'}
 ];
-let SOP_S=0,SOP_I=0,sopTimer=null;
-function renderSopSteps(){
-  const el=document.getElementById('stdSteps');
+const stageShot=document.getElementById('stageShot'),stageBg=document.getElementById('stageBg');
+function setStageImage(){
+  const s=STEPS[ACTIVE_STEP];
+  if(stageBg) stageBg.src=s.img;
+  if(stageShot){
+    stageShot.style.opacity=0;
+    stageShot.onload=()=>{stageShot.style.opacity=1;};
+    stageShot.src=s.img;
+    setTimeout(()=>{stageShot.style.opacity=1;},200);
+  }
+}
+function renderSteps(){
+  const el=document.getElementById('steps');
   if(!el) return;
-  el.innerHTML=SOP_STANDARDS.map((s,i)=>`<div class="std-step ${i===SOP_S?'active':''}" data-s="${i}" title="${s.name}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${s.name}</span></div>`).join('');
-  el.querySelectorAll('.std-step').forEach(n=>n.addEventListener('click',()=>showSop(+n.dataset.s,0,true)));
+  el.innerHTML=STEPS.map((s,i)=>{
+    const cls=i<ACTIVE_STEP?'done':(i===ACTIVE_STEP?'active':'');
+    return `<div class="step ${cls}" data-step="${i}"><span class="n">${s.n}</span>${s.name}</div>`;
+  }).join('');
+  el.querySelectorAll('.step').forEach(n=>n.addEventListener('click',()=>setActiveStep(+n.dataset.step)));
 }
-function renderSopView(){
-  const std=SOP_STANDARDS[SOP_S],it=std.items[SOP_I];
-  const img=document.getElementById('sopImg');
-  if(img){
-    img.style.opacity=0;
-    img.style.objectFit=it.fit||'contain';
-    img.style.objectPosition=it.pos||'center';
-    img.alt='标准图片 · '+it.name;
-    img.onload=()=>{img.style.opacity=1;};
-    img.src=it.img;
-    setTimeout(()=>{img.style.opacity=1;},260);
-  }
-  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
-  set('sopPicTag','标准图片 · '+it.name);
-  set('sopName',it.name);
-  set('sopNum',(it.name.match(/^\d+/)?it.name.match(/^\d+/)[0]:String(SOP_I+1)));
-  set('sopCounter',(SOP_I+1)+' / '+std.items.length);
-  set('sopTitle',std.name);
-  const pts=document.getElementById('sopPoints'),nts=document.getElementById('sopNotes');
-  if(pts) pts.innerHTML=it.points.map(p=>`<li>${p}</li>`).join('');
-  if(nts) nts.innerHTML=it.notes.map(n=>`<li>${n}</li>`).join('');
-  const dots=document.getElementById('sopDots');
-  if(dots){
-    dots.innerHTML=std.items.map((x,i)=>`<i class="${i===SOP_I?'on':''}" data-i="${i}" title="${x.name}"></i>`).join('');
-    dots.querySelectorAll('i').forEach(d=>d.addEventListener('click',()=>showSop(SOP_S,+d.dataset.i,true)));
-  }
-  const detail=document.querySelector('.sop-detail');
-  if(detail){detail.classList.remove('sop-in');void detail.offsetWidth;detail.classList.add('sop-in');}
+function setActiveStep(i){
+  ACTIVE_STEP=i;
+  renderSteps();setStageImage();
+  updateProcMeta();updateStations();renderTasks();
+  restartStepTimer();
 }
-function showSop(s,i,manual){
-  SOP_S=s;ACTIVE_STEP=s;   /* 步骤条与任务清单共用同一标准索引 */
-  const len=SOP_STANDARDS[s].items.length;
-  SOP_I=(i%len+len)%len;
-  renderSopSteps();renderSopView();
-  renderTasks();updateProcMeta();updateStations();   /* 步骤条切换 → 任务进度/任务信息/上一站下一站联动 */
-  if(manual) restartSopTimer();
+/* 每 5 秒自动轮播下一道工序，循环播放；手动点击步骤条后重新开始计时 */
+let stepTimer=null;
+function restartStepTimer(){
+  if(stepTimer) clearInterval(stepTimer);
+  stepTimer=setInterval(()=>setActiveStep((ACTIVE_STEP+1)%STEPS.length),5000);
 }
-function restartSopTimer(){
-  if(sopTimer) clearInterval(sopTimer);
-  sopTimer=setInterval(()=>showSop(SOP_S,SOP_I+1,false),5000);
-}
-const prevBtn=document.getElementById('sopPrev'),nextBtn=document.getElementById('sopNext');
-if(prevBtn) prevBtn.addEventListener('click',()=>showSop(SOP_S,SOP_I-1,true));
-if(nextBtn) nextBtn.addEventListener('click',()=>showSop(SOP_S,SOP_I+1,true));
-
-renderSopSteps();
-renderSopView();
-restartSopTimer();
-updateProcMeta();
-updateStations();
+renderSteps();setStageImage();updateProcMeta();updateStations();
 renderPersonnel();
 restartPplTimer();
 renderTasks();
+restartStepTimer();
 
 </script>
 
