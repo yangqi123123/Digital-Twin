@@ -508,7 +508,7 @@
   /* 质量管控：双轴面积曲线 */
   .axis-wrap{flex:1;min-height:0;position:relative;}
   .axis-wrap svg{width:100%;height:100%;display:block;}
-  /* 智能仓储：左侧四库区卡片（2×2）+ 右侧「生产中 / 库存」双曲线面积图 */
+  /* 智能仓储：左侧四库区卡片（2×2）+ 右侧四区数量环形饼图 */
   .ops-grid .card.wide{grid-column:1 / -1;}
   .wh-wrap{flex:1;min-height:0;display:flex;gap:10px;}
   .wh-cards{flex:0 0 50%;min-width:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;}
@@ -522,12 +522,15 @@
   .wh-v{margin-left:auto;font-size:11.5px;font-weight:700;color:#fff;
     font-variant-numeric:tabular-nums;white-space:nowrap;}
   .wh-v small{font-size:9px;font-weight:400;color:#BFD4E2;margin-left:1px;}
-  .wh-chart{flex:1;min-width:0;display:flex;flex-direction:column;}
-  .wh-lg{flex:0 0 auto;display:flex;gap:9px;justify-content:flex-end;font-size:9px;color:#BFD4E2;}
-  .wh-lg span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
-  .wh-lg i{width:8px;height:3px;border-radius:1px;display:inline-block;flex:0 0 8px;}
-  .wh-svg{flex:1;min-height:0;width:100%;display:block;}
-  .wh-x{flex:0 0 auto;display:flex;justify-content:space-between;font-size:9px;color:#8AA6C0;}
+  .wh-chart{flex:1;min-width:0;display:flex;align-items:center;}
+  .wh-pie-row{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:8px;}
+  .wh-pie-svg{width:92px;height:92px;flex:0 0 92px;display:block;}
+  .wh-pie-legend{flex:1;min-width:0;display:grid;grid-template-columns:1fr;gap:5px;}
+  .wh-pl{display:flex;align-items:center;gap:4px;min-width:0;font-size:9px;line-height:1.2;color:#BFD4E2;white-space:nowrap;}
+  .wh-pl i{width:7px;height:7px;border-radius:1px;flex:0 0 7px;}
+  .wh-pl span{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+  .wh-pl b{margin-left:auto;font-size:10px;color:#EAF6FF;font-variant-numeric:tabular-nums;}
+  .wh-pl small{font-size:9px;font-weight:400;color:#8AA6C0;margin-left:2px;}
   /* 仓储：饼图 + 图例 */
   .pie-row{flex:1;min-height:0;display:flex;align-items:center;gap:8px;}
   .pie-row .pie-svg{width:76px;height:76px;flex:0 0 76px;display:block;}
@@ -2576,35 +2579,30 @@
     };
     return `<svg viewBox="0 0 40 40" aria-hidden="true">${shapes[type]||shapes.carbon}</svg>`;
   }
-  /* ---- 智能仓储：四库区卡片 + 生产中/库存 双曲线面积图 ---- */
+  /* ---- 智能仓储：四库区卡片 + 四区数量环形饼图 ---- */
   const WH_ICONS={
     pallet:`<rect x="3" y="12.5" width="18" height="7" rx="1"/><path d="M3 16h18M6.5 12.5v7M17.5 12.5v7"/>`,
     box:`<path d="M12 3 3 7.5l9 4.5 9-4.5L12 3z"/><path d="M3 7.5v9l9 4.5 9-4.5v-9M12 12v9"/>`,
     pipe:`<rect x="3" y="6.5" width="18" height="4.5" rx="2.2"/><rect x="3" y="13" width="18" height="4.5" rx="2.2"/>`,
     wall:`<rect x="4" y="4" width="7" height="16" rx="1"/><rect x="13" y="4" width="7" height="16" rx="1"/>`
   };
-  /* 双曲线面积图：viewBox 横向拉伸，文字全部交给 HTML，避免非均匀缩放把字压扁 */
-  function whAreaSvg(prod,stock){
-    const w=400,h=100,top=6,bot=5;
-    const max=Math.max(...prod,...stock)*1.12;
-    const yOf=v=>h-bot-(v/max)*(h-top-bot);
-    const xs=[0,w/3,w*2/3,w];
-    const line=arr=>arr.map((v,i)=>(i?'L':'M')+xs[i].toFixed(1)+' '+yOf(v).toFixed(1)).join(' ');
-    const area=arr=>`${line(arr)} L${w} ${h-bot} L0 ${h-bot} Z`;
-    let s=`<svg class="wh-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="生产中与库存对比">`;
-    s+=`<defs>
-      <linearGradient id="whFillP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CY}" stop-opacity=".58"/><stop offset="1" stop-color="${CY}" stop-opacity=".08"/></linearGradient>
-      <linearGradient id="whFillS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${GR}" stop-opacity=".52"/><stop offset="1" stop-color="${GR}" stop-opacity=".07"/></linearGradient>
-    </defs>`;
-    [1/3,2/3].forEach(t=>{
-      const yy=(top+(h-top-bot)*t).toFixed(1);
-      s+=`<line x1="0" y1="${yy}" x2="${w}" y2="${yy}" stroke="rgba(150,205,220,.13)" stroke-dasharray="3 4"/>`;
+  /* 四区数量环形饼图：扇区按数量占比绘制，单位显示在图例 */
+  function whPieSvg(zones){
+    const cx=50,cy=50,r=40,total=zones.reduce((sum,z)=>sum+z[1],0);
+    let ang=-Math.PI/2,s='';
+    zones.forEach(([name,value,unit,color],i)=>{
+      const a2=ang+value/total*Math.PI*2;
+      const x1=cx+r*Math.cos(ang),y1=cy+r*Math.sin(ang);
+      const x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+      const large=(a2-ang)>Math.PI?1:0;
+      s+=`<path d="M${cx} ${cy} L${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+        fill="${color}" opacity=".88" stroke="rgba(11,44,71,.8)" stroke-width="1" class="donut-anim" style="animation-delay:${i*80}ms"/>`;
+      ang=a2;
     });
-    s+=`<path d="${area(prod)}" fill="url(#whFillP)"/><path d="${line(prod)}" fill="none" stroke="${CY}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    s+=`<path d="${area(stock)}" fill="url(#whFillS)"/><path d="${line(stock)}" fill="none" stroke="${GR}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    prod.forEach((v,i)=>{ s+=`<circle cx="${xs[i].toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="2.5" fill="${CY}"/>`; });
-    stock.forEach((v,i)=>{ s+=`<circle cx="${xs[i].toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="2.5" fill="${GR}"/>`; });
-    return s+`</svg>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="21" fill="#0B2C47"/>`;
+    s+=`<text x="${cx}" y="${cy-1}" fill="#EAF6FF" font-size="12" font-weight="700" text-anchor="middle">${total.toLocaleString()}</text>`;
+    s+=`<text x="${cx}" y="${cy+11}" fill="#7FA8BF" font-size="8" text-anchor="middle">库区总量</text>`;
+    return `<svg class="wh-pie-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="四区数量占比">${s}</svg>`;
   }
   function whBody(){
     /* 卡片为各库区总量（生产中 + 库存）；演示值，待 WMS 接入后替换 */
@@ -2622,9 +2620,12 @@
     return `<div class="wh-wrap">
       <div class="wh-cards">${cards}</div>
       <div class="wh-chart">
-        <div class="wh-lg"><span><i style="background:${CY}"></i>生产中</span><span><i style="background:${GR}"></i>库存</span></div>
-        ${whAreaSvg([260,560,300,100],[160,680,120,280])}
-        <div class="wh-x"><span>托盘区</span><span>料箱区</span><span>管材区</span><span>双皮墙</span></div>
+        <div class="wh-pie-row">
+          ${whPieSvg(zones)}
+          <div class="wh-pie-legend">
+            ${zones.map(([n,v,u,c])=>`<div class="wh-pl"><i style="background:${c}"></i><span>${n}</span><b>${v.toLocaleString()}<small>${u}</small></b></div>`).join('')}
+          </div>
+        </div>
       </div>
     </div>`;
   }
