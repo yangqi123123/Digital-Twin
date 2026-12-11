@@ -88,14 +88,30 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
 @keyframes scan{0%{top:-120px}100%{top:100%}}
 /* ---------------- 当前工作站 ---------------- */
 .station{flex:1 1 auto;min-height:0;}
-.station .p-body{display:flex;flex-direction:column;gap:11px;justify-content:space-between;padding-top:18px;}
+.station .p-body{display:flex;flex-direction:column;gap:8px;justify-content:space-between;padding-top:14px;}
 .st-title{font-size:27px;font-weight:700;letter-spacing:.8px;line-height:1.2;
   color:#F4FCFF;text-shadow:0 0 12px rgba(111,220,234,.30);}
 .st-sub{margin-top:7px;font-size:14.5px;color:var(--dim);letter-spacing:.3px;}
-.feat{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:14px;flex:1;min-height:0;}
+/* 模块小标题：青色小圆点 + 加粗白字 */
+.sec{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;}
+.sec.inline{flex-direction:row;align-items:baseline;gap:11px;}
+.sec.grow{flex:1 1 auto;min-height:0;}
+.sec-t{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;
+  color:#CFE6F0;letter-spacing:1px;line-height:1.2;white-space:nowrap;}
+.sec-t::before{content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 8px rgba(111,220,234,.55);}
+.sec-desc{font-size:14.5px;color:var(--dim);letter-spacing:.3px;line-height:1.4;}
+.sec.grow .feat{flex:1;min-height:0;}
+/* 主要操作动作：完整文案竖排步骤 */
+.steps{display:flex;flex-direction:column;gap:3px;}
+.opstep{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;color:#DCEAF2;line-height:1.32;letter-spacing:.2px;}
+.opstep i{font-style:normal;flex:0 0 18px;display:flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;font-size:10.5px;font-weight:700;color:var(--cyan);
+  border:1px solid rgba(111,220,234,.45);background:rgba(10,40,68,.6);margin-top:1px;}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:12px;flex:1;min-height:0;}
 @property --fa{syntax:"<angle>";inherits:false;initial-value:0deg;}
-.feat .f{position:relative;display:flex;align-items:center;gap:14px;border:1px solid var(--line2);border-radius:4px;
-  padding:22px 20px;transition:.25s;overflow:hidden;
+.feat .f{position:relative;display:flex;align-items:center;gap:12px;border:1px solid var(--line2);border-radius:4px;
+  padding:15px 16px;transition:.25s;overflow:hidden;
   background:
     linear-gradient(90deg,rgba(111,220,234,.08),rgba(111,220,234,0) 40%),
     linear-gradient(180deg,rgba(62,134,180,.16),rgba(12,50,76,.14));}
@@ -122,38 +138,38 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
 .feat .f .tx b{display:block;font-size:19px;color:#EDF7FC;letter-spacing:.8px;}
 .feat .f .tx span{display:block;font-size:13px;color:var(--dim);margin-top:4px;letter-spacing:.2px;}
 /* 基本操作流程：仅大文案 */
-.flowbar{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);border-radius:4px;
+.flowbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px 8px;border:1px solid var(--line2);border-radius:4px;
   padding:9px 16px;flex:0 0 auto;
   background:linear-gradient(90deg,rgba(62,134,180,.14),rgba(12,50,76,.10));}
 .flowbar .fbh{flex:0 0 auto;font-size:12.5px;font-weight:700;color:#CFE6F0;letter-spacing:1px;
   padding-left:8px;border-left:3px solid var(--cyan);line-height:1.15;white-space:nowrap;}
-.flowbar .fb{display:flex;align-items:center;gap:7px;font-size:16px;color:#DCEAF2;
-  letter-spacing:.4px;white-space:nowrap;}
+.flowbar .fb{display:flex;align-items:center;gap:7px;font-size:14px;color:#DCEAF2;
+  letter-spacing:.2px;white-space:nowrap;}
 .flowbar .fb i{font-style:normal;display:flex;align-items:center;justify-content:center;
   width:19px;height:19px;border-radius:50%;font-size:11px;font-weight:700;color:var(--cyan);
   border:1px solid rgba(111,220,234,.45);background:rgba(10,40,68,.6);}
 .flowbar .ar{color:rgba(111,220,234,.5);font-size:15px;line-height:1;margin:0 -1px;}
-.equip{display:flex;align-items:center;gap:14px;border:1px solid var(--line2);border-radius:4px;
-  padding:12px 20px;background:linear-gradient(90deg,rgba(62,134,180,.16),rgba(12,50,76,.12));flex:0 0 auto;}
+.equip{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:4px;
+  padding:12px 14px;background:linear-gradient(90deg,rgba(62,134,180,.16),rgba(12,50,76,.12));flex:0 0 auto;}
 .equip .ei{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;
   border-radius:4px;background:rgba(10,40,68,.5);border:1px solid rgba(111,220,234,.25);}
 .equip .ei svg{width:24px;height:24px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
-.equip .et{font-size:17px;color:#C9DEE9;letter-spacing:.4px;font-weight:400;white-space:nowrap;}
-.equip .et b{color:var(--cyan);font-weight:400;font-size:18px;margin:0 4px;}
-.equip .et .sep{color:rgba(150,205,220,.35);margin:0 6px;}
+.equip .et{font-size:14.5px;color:#C9DEE9;letter-spacing:.2px;font-weight:400;white-space:nowrap;}
+.equip .et b{color:var(--cyan);font-weight:400;font-size:15.5px;margin:0 3px;}
+.equip .et .sep{color:rgba(150,205,220,.35);margin:0 4px;}
 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;flex:0 0 auto;}
-.kpi{border:1px solid var(--line2);border-radius:4px;padding:12px 10px;text-align:center;
+.kpi{border:1px solid var(--line2);border-radius:4px;padding:7px 10px;text-align:center;
   background:linear-gradient(180deg,rgba(62,134,180,.20),rgba(12,50,76,.16));}
-.kpi .v{font-size:30px;font-weight:700;color:var(--cyan);text-shadow:0 0 14px rgba(111,220,234,.5);letter-spacing:.5px;}
+.kpi .v{font-size:27px;font-weight:700;color:var(--cyan);text-shadow:0 0 14px rgba(111,220,234,.5);letter-spacing:.5px;}
 .kpi .v small{font-size:14px;color:#B9D2DE;margin-left:3px;font-weight:400;}
-.kpi .l{font-size:13px;color:var(--dim);margin-top:6px;letter-spacing:.4px;}
-.kpi .ic{display:block;margin:0 auto 7px;width:22px;height:22px;
+.kpi .l{font-size:12.5px;color:var(--dim);margin-top:3px;letter-spacing:.4px;}
+.kpi .ic{display:block;margin:0 auto 3px;width:18px;height:18px;
   animation:kpiFloat 3.8s ease-in-out infinite;will-change:transform;}
 .kpi:nth-child(2) .ic{animation-delay:-1.3s;}
 .kpi:nth-child(3) .ic{animation-delay:-2.6s;}
 @keyframes kpiFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
 @media (prefers-reduced-motion:reduce){.kpi .ic{animation:none;}}
-.kpi .ic svg{width:22px;height:22px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.kpi .ic svg{width:18px;height:18px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
 .st-foot{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--dim);letter-spacing:.5px;padding:2px 0 1px;}
 .st-foot .bar{flex:1;height:1px;background:linear-gradient(90deg,rgba(150,205,220,.05),rgba(111,220,234,.5),rgba(150,205,220,.05));}
 .st-foot b{color:#DCEAF2;font-weight:600;}
@@ -285,58 +301,81 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
       <div class="panel station" data-page-node-id="DiCMHrI3gPquGWy2b2HJst">
         <div class="p-head" data-page-node-id="XHVXDDqa2ZDQyj3TWB3avi"><i class="dia" data-page-node-id="bCcKwosrl99Vg9E1k6QtHO"></i>工作站介绍</div>
         <div class="p-body" data-page-node-id="8TVTogg6BZhJq0IgUdLfBK">
-          <div class="it-top">
-            <div class="st-title">墙板拼装工站：首套融合视觉与多轴控制的 CF-MiC 模块智能自动拼装装备</div>
-            <div class="st-sub">完成重载四面体模块的自动吊装、拼装与焊接 · 顶部 2 套 3D 激光定位系统</div>
+          <div class="st-title">墙板拼接工作站</div>
+
+          <div class="sec inline">
+            <div class="sec-t">功能</div>
+            <div class="sec-desc">融合视觉识别与多轴控制，与 AGV 协同完成墙板吊装、拼装与段焊，实现四面体模块全智能作业</div>
           </div>
 
-          <div class="flowbar">
-            <span class="fbh">基本操作流程</span>
-            <span class="fb"><i>1</i>AGV 上料定位</span><span class="ar">›</span>
-            <span class="fb"><i>2</i>墙板固定脱离料架</span><span class="ar">›</span>
-            <span class="fb"><i>3</i>墙板精确调整定位</span><span class="ar">›</span>
-            <span class="fb"><i>4</i>点焊下料</span>
-          </div>
-
-          <div class="feat">
-            <div class="f">
-              <div class="ic"><svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="1.8"/><rect x="7.4" y="7.4" width="9.2" height="9.2" rx="1.2"/></svg></div>
-              <div class="tx"><b>超高精度与刚性</b><span>重型钢结构平台 + 高刚性线性模组</span></div>
-            </div>
-            <div class="f">
-              <div class="ic"><svg viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.2"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.2"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.2"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.2"/></svg></div>
-              <div class="tx"><b>高度模块化设计</b><span>吊装/移动/定位/压紧模组标准化</span></div>
-            </div>
-            <div class="f">
-              <div class="ic"><svg viewBox="0 0 24 24"><path d="M4.4 20V4.4M4.4 20h15.2M4.4 20 12.8 11.6"/><circle cx="16" cy="8.4" r="2.4"/></svg></div>
-              <div class="tx"><b>视觉引导多轴协同</b><span>深度学习识别吊钩，3D 激光引导装配</span></div>
-            </div>
-            <div class="f">
-              <div class="ic"><svg viewBox="0 0 24 24"><path d="M8.2 3.4H3.4v4.8M15.8 3.4h4.8v4.8M8.2 20.6H3.4v-4.8M15.8 20.6h4.8v-4.8"/><circle cx="12" cy="12" r="2.2"/></svg></div>
-              <div class="tx"><b>柔性兼容设计</b><span>模组与基准按产品自动调整尺寸</span></div>
+          <div class="sec">
+            <div class="sec-t">尺寸</div>
+            <div class="kpis">
+              <div class="kpi">
+                <span class="ic"><svg viewBox="0 0 24 24"><rect x="2.6" y="7.4" width="18.8" height="9.2" rx="1.6"/><path d="M7.2 7.4v3.6M11.1 7.4v2.4M15 7.4v3.6M18.9 7.4v2.4"/></svg></span>
+                <div class="v">12×6×8<small>m</small></div>
+                <div class="l">工作站尺寸 · 长×宽×高</div>
+              </div>
+              <div class="kpi">
+                <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>
+                <div class="v">7×4×3.1<small>m</small></div>
+                <div class="l">兼容模块 · 最大尺寸</div>
+              </div>
+              <div class="kpi">
+                <span class="ic"><svg viewBox="0 0 24 24"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="1.4"/><path d="M3.4 9.4h17.2M9 9.4v10.2"/></svg></span>
+                <div class="v">3.6×2.5×3.1<small>m</small></div>
+                <div class="l">兼容模块 · 最小尺寸</div>
+              </div>
             </div>
           </div>
 
-          <div class="equip">
-            <div class="ei"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 17v2M17 17v2"/><circle cx="7.5" cy="12.5" r="1.2"/><circle cx="16.5" cy="12.5" r="1.2"/></svg></div>
-            <div class="et">装备构成：<b>AGV 输送 ×1</b><span class="sep">·</span><b>自动吊装 ×1</b><span class="sep">·</span><b>内定位基准 ×1</b><span class="sep">·</span><b>外侧压紧 ×1</b><span class="sep">·</span><b>内焊机构 ×1</b></div>
+          <div class="sec">
+            <div class="sec-t">设备组成</div>
+            <div class="equip">
+              <div class="ei"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 17v2M17 17v2"/><circle cx="7.5" cy="12.5" r="1.2"/><circle cx="16.5" cy="12.5" r="1.2"/></svg></div>
+              <div class="et"><b>中央定位模组</b><span class="sep">·</span><b>自动吊装模组</b><span class="sep">·</span><b>视觉识别系统</b><span class="sep">·</span><b>外围顶推模组</b><span class="sep">·</span><b>3D 投影定位模组</b><span class="sep">·</span><b>自动焊接定位模组</b></div>
+            </div>
           </div>
 
-          <div class="kpis">
-            <div class="kpi">
-              <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="2"/><path d="M12 2.2v3.3M12 18.5v3.3M2.2 12h3.3M18.5 12h3.3"/></svg></span>
-              <div class="v">±0.5<small>mm</small></div>
-              <div class="l">视觉定位精度</div>
+          <div class="sec">
+            <div class="sec-t">主要操作动作</div>
+            <div class="flowbar">
+              <span class="fb"><i>1</i>通过 BIM 模型实现数据导入</span><span class="ar">›</span>
+              <span class="fb"><i>2</i>3D 激光投影辅助定位</span><span class="ar">›</span>
+              <span class="fb"><i>3</i>中央定位模组按预设 BIM 模型数据自动调节指定位置</span><span class="ar">›</span>
+              <span class="fb"><i>4</i>视觉识别墙板吊钩引导机构自动抓取</span><span class="ar">›</span>
+              <span class="fb"><i>5</i>视觉引导自动顶推，实现墙板自动拼装</span><span class="ar">›</span>
+              <span class="fb"><i>6</i>视觉识别引导焊接机器人自动焊接</span>
             </div>
-            <div class="kpi">
-              <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 6.9V12l3.5 2.2"/></svg></span>
-              <div class="v">4<small>h</small></div>
-              <div class="l">全智能作业</div>
-            </div>
-            <div class="kpi">
-              <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>
-              <div class="v">30<small>吨+</small></div>
-              <div class="l">四面体模块</div>
+          </div>
+
+          <div class="sec grow">
+            <div class="sec-t">特征特点</div>
+            <div class="feat">
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4"/></svg></div>
+                <div class="tx"><b>工作精度</b><span>定位精度 ±0.5mm，拼装质量保障</span></div>
+              </div>
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.8 7.4 10.8 16M16.2 7.4 13.2 16M8.2 6h7.6"/></svg></div>
+                <div class="tx"><b>自动化调度</b><span>多模组协同，AGV 自动流转</span></div>
+              </div>
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
+                <div class="tx"><b>全自动拼装</b><span>4 小时完成四面体模块拼装</span></div>
+              </div>
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 20.5a8.5 8.5 0 1 1 8.5-8.5"/><path d="M12 20.5a8.5 8.5 0 0 1-8.5-8.5"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.6"/></svg></div>
+                <div class="tx"><b>激光辅助检测</b><span>2 套 3D 激光定位，全范围覆盖</span></div>
+              </div>
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><path d="M14.5 3.5 20.5 9.5M12.8 5.2 5.6 12.4l-1.8 6.2 6.2-1.8 7.2-7.2"/><path d="M4 20.5h16"/></svg></div>
+                <div class="tx"><b>自动焊接</b><span>识别焊缝，引导机器人自动焊接</span></div>
+              </div>
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M8 10.5l1.8 1.9L13.2 9"/></svg></div>
+                <div class="tx"><b>智能检测</b><span>四面体尺寸与来料预拼检测</span></div>
+              </div>
             </div>
           </div>
         </div>
