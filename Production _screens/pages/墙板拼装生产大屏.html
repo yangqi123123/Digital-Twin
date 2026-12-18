@@ -187,7 +187,8 @@
   .exec-panel #projName{font-size:17px;font-weight:600;}
   .exec-panel .proc-meta .code{font-family:ui-monospace,Consolas,monospace;font-size:15px;
     color:var(--brand-cyan);letter-spacing:.4px;}
-  .exec-panel .stage-img{flex:1 1 0;min-height:0;}
+  .exec-panel .stage-img{flex:1 1 0;min-height:0;background:#174369;}
+  .exec-panel .stage-img .shot-bg{display:none;}
   .exec-panel .stage-img .shot{object-fit:contain;transform:none;}
   .exec-panel .steps{gap:10px;margin-top:10px;}
   .exec-panel .step{height:50px;font-size:15px;}
@@ -642,8 +643,19 @@ function tick(){
 setInterval(tick,1000);tick();
 
 /* ================= 缩放适配 ================= */
+/* 大屏自适应：等比不拉伸，舞台尺寸随视口扩展铺满（适配 55 寸/未全屏浏览器等任意宽高比） */
 function fit(){
-  const s=Math.min(innerWidth/1920,innerHeight/1080);
+  const vw=innerWidth, vh=innerHeight;
+  const st=document.getElementById('stage');
+  if(!st) return;
+  let s,H,W;
+  if(vw/vh>=1920/1080){
+    s=vh/1080; H=1080; W=Math.round(vw/s);
+  }else{
+    s=vw/1920; W=1920; H=Math.round(vh/s);
+  }
+  st.style.width=W+'px';
+  st.style.height=H+'px';
   document.documentElement.style.setProperty('--s',s);
 }
 addEventListener('resize',fit);fit();

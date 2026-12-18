@@ -681,8 +681,19 @@ function tick(){
 setInterval(tick,1000);tick();
 
 /* ================= 缩放适配 ================= */
+/* 大屏自适应：等比不拉伸，舞台尺寸随视口扩展铺满（适配 55 寸/未全屏浏览器等任意宽高比） */
 function fit(){
-  const s=Math.min(innerWidth/1920,innerHeight/1080);
+  const vw=innerWidth, vh=innerHeight;
+  const st=document.getElementById('stage');
+  if(!st) return;
+  let s,H,W;
+  if(vw/vh>=1920/1080){
+    s=vh/1080; H=1080; W=Math.round(vw/s);
+  }else{
+    s=vw/1920; W=1920; H=Math.round(vh/s);
+  }
+  st.style.width=W+'px';
+  st.style.height=H+'px';
   document.documentElement.style.setProperty('--s',s);
 }
 addEventListener('resize',fit);fit();
