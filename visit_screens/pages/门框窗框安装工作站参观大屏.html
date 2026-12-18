@@ -47,7 +47,7 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
 
 /* ---------------- layout ---------------- */
 .stage{flex:1;display:flex;gap:16px;position:relative;z-index:2;min-height:0;padding-top:14px;}
-.colL{flex:0 0 1064px;display:flex;flex-direction:column;min-width:0;}
+.colL{flex:0 0 1040px;display:flex;flex-direction:column;min-width:0;}
 .colR{flex:1 1 auto;display:flex;flex-direction:column;gap:14px;min-width:0;}
 .panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:4px;
   display:flex;flex-direction:column;min-height:0;}
@@ -83,22 +83,36 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
   box-shadow:inset 0 0 44px 4px rgba(9,38,64,.22);}
 .stage-img .veil-glow{position:absolute;inset:0;pointer-events:none;z-index:4;
   background:radial-gradient(ellipse 44% 46% at 50% 46%,rgba(111,220,234,.13),rgba(111,220,234,0) 70%);}
-.stage-img .stage-img .stage-img .scanline{position:absolute;left:0;right:0;height:120px;z-index:4;pointer-events:none;
+.stage-img .scanline{position:absolute;left:0;right:0;height:120px;z-index:4;pointer-events:none;
   background:linear-gradient(180deg,rgba(111,220,234,0),rgba(111,220,234,.10),rgba(111,220,234,0));
   animation:scan 7s linear infinite;}
 @keyframes scan{0%{top:-120px}100%{top:100%}}
 /* ---------------- 当前工作站 ---------------- */
 .station{flex:1 1 auto;min-height:0;}
-.station .p-body{display:flex;flex-direction:column;gap:12px;justify-content:space-between;padding-top:24px;}
-.st-title{font-size:31px;font-weight:700;letter-spacing:1.5px;line-height:1.1;
-  background:linear-gradient(180deg,#FFFFFF 0%,#D6F2F8 46%,#5FD2E3 100%);
-  -webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent;color:transparent;}
-.st-sub{margin-top:7px;font-size:15px;color:var(--dim);letter-spacing:.3px;}
-.feat{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:14px;flex:1;min-height:0;}
+.station .p-body{display:flex;flex-direction:column;gap:8px;justify-content:space-between;padding-top:14px;}
+.st-title{font-size:27px;font-weight:700;letter-spacing:.8px;line-height:1.2;
+  color:#F4FCFF;text-shadow:0 0 12px rgba(111,220,234,.30);}
+.st-sub{margin-top:7px;font-size:14.5px;color:var(--dim);letter-spacing:.3px;}
+/* 模块小标题：青色小圆点 + 加粗白字 */
+.sec{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;}
+.sec.inline{flex-direction:row;align-items:baseline;gap:11px;}
+.sec.grow{flex:1 1 auto;min-height:0;}
+.sec-t{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;
+  color:#CFE6F0;letter-spacing:1px;line-height:1.2;white-space:nowrap;}
+.sec-t::before{content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 8px rgba(111,220,234,.55);}
+.sec-desc{font-size:14.5px;color:var(--dim);letter-spacing:.3px;line-height:1.4;}
+.sec.grow .feat{flex:1;min-height:0;}
+/* 主要操作动作：完整文案竖排步骤 */
+.steps{display:flex;flex-direction:column;gap:3px;}
+.opstep{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;color:#DCEAF2;line-height:1.32;letter-spacing:.2px;}
+.opstep i{font-style:normal;flex:0 0 18px;display:flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;font-size:10.5px;font-weight:700;color:var(--cyan);
+  border:1px solid rgba(111,220,234,.45);background:rgba(10,40,68,.6);margin-top:1px;}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:12px;flex:1;min-height:0;}
 @property --fa{syntax:"<angle>";inherits:false;initial-value:0deg;}
-.feat .f{position:relative;display:flex;align-items:center;gap:14px;border:1px solid var(--line2);border-radius:4px;
-  padding:22px 20px;transition:.25s;overflow:hidden;
+.feat .f{position:relative;display:flex;align-items:center;gap:12px;border:1px solid var(--line2);border-radius:4px;
+  padding:15px 16px;transition:.25s;overflow:hidden;
   background:
     linear-gradient(90deg,rgba(111,220,234,.08),rgba(111,220,234,0) 40%),
     linear-gradient(180deg,rgba(62,134,180,.16),rgba(12,50,76,.14));}
@@ -124,35 +138,118 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
 .feat .f .ic svg{width:28px;height:28px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
 .feat .f .tx b{display:block;font-size:19px;color:#EDF7FC;letter-spacing:.8px;}
 .feat .f .tx span{display:block;font-size:13px;color:var(--dim);margin-top:4px;letter-spacing:.2px;}
-.equip{display:flex;align-items:center;gap:16px;border:1px solid var(--line2);border-radius:4px;
-  padding:27px 22px;background:linear-gradient(90deg,rgba(62,134,180,.16),rgba(12,50,76,.12));}
-.equip .ei{width:52px;height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:center;
+/* 基本操作流程：仅大文案 */
+.flowbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px 8px;border:1px solid var(--line2);border-radius:4px;
+  padding:9px 16px;flex:0 0 auto;
+  background:linear-gradient(90deg,rgba(62,134,180,.14),rgba(12,50,76,.10));}
+.flowbar .fbh{flex:0 0 auto;font-size:12.5px;font-weight:700;color:#CFE6F0;letter-spacing:1px;
+  padding-left:8px;border-left:3px solid var(--cyan);line-height:1.15;white-space:nowrap;}
+.flowbar .fb{display:flex;align-items:center;gap:7px;font-size:14px;color:#DCEAF2;
+  letter-spacing:.2px;white-space:nowrap;}
+.flowbar .fb i{font-style:normal;display:flex;align-items:center;justify-content:center;
+  width:19px;height:19px;border-radius:50%;font-size:11px;font-weight:700;color:var(--cyan);
+  border:1px solid rgba(111,220,234,.45);background:rgba(10,40,68,.6);}
+.flowbar .ar{color:rgba(111,220,234,.5);font-size:15px;line-height:1;margin:0 -1px;}
+.equip{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:4px;
+  padding:12px 14px;background:linear-gradient(90deg,rgba(62,134,180,.16),rgba(12,50,76,.12));flex:0 0 auto;}
+.equip .ei{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;
   border-radius:4px;background:rgba(10,40,68,.5);border:1px solid rgba(111,220,234,.25);}
-.equip .ei svg{width:28px;height:28px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
-.equip .et{font-size:19px;color:#C9DEE9;letter-spacing:.6px;font-weight:400;}
-.equip .et b{color:var(--cyan);font-weight:400;font-size:20px;margin:0 5px;}
-.equip .et .sep{color:rgba(150,205,220,.35);margin:0 6px;}
-.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
-.kpi{border:1px solid var(--line2);border-radius:4px;padding:26px 10px;text-align:center;
+.equip .ei svg{width:24px;height:24px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.equip .et{font-size:14.5px;color:#C9DEE9;letter-spacing:.2px;font-weight:400;white-space:nowrap;}
+.equip .et b{color:var(--cyan);font-weight:400;font-size:15.5px;margin:0 3px;}
+.equip .et .sep{color:rgba(150,205,220,.35);margin:0 4px;}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:0 0 auto;}
+.dim-note{font-size:12.5px;color:var(--dim);letter-spacing:.3px;line-height:1.3;padding-left:9px;
+  border-left:2px solid rgba(111,220,234,.5);}
+.kpi{border:1px solid var(--line2);border-radius:4px;padding:7px 10px;text-align:center;
   background:linear-gradient(180deg,rgba(62,134,180,.20),rgba(12,50,76,.16));}
-.kpi .v{font-size:34px;font-weight:700;color:var(--cyan);text-shadow:0 0 14px rgba(111,220,234,.5);letter-spacing:.5px;}
-.kpi .v small{font-size:15px;color:#B9D2DE;margin-left:3px;font-weight:400;}
-.kpi .l{font-size:14px;color:var(--dim);margin-top:10px;letter-spacing:.5px;}
-.kpi .ic{display:block;margin:0 auto 10px;width:30px;height:30px;
+.kpi .v{font-size:27px;font-weight:700;color:var(--cyan);text-shadow:0 0 14px rgba(111,220,234,.5);letter-spacing:.5px;}
+.kpi .v small{font-size:14px;color:#B9D2DE;margin-left:3px;font-weight:400;}
+.kpi .l{font-size:12.5px;color:var(--dim);margin-top:3px;letter-spacing:.4px;}
+.kpi .ic{display:block;margin:0 auto 3px;width:18px;height:18px;
   animation:kpiFloat 3.8s ease-in-out infinite;will-change:transform;}
 .kpi:nth-child(2) .ic{animation-delay:-1.3s;}
 .kpi:nth-child(3) .ic{animation-delay:-2.6s;}
 @keyframes kpiFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
 @media (prefers-reduced-motion:reduce){.kpi .ic{animation:none;}}
-.kpi .ic svg{width:30px;height:30px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.kpi .ic svg{width:18px;height:18px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
 .st-foot{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--dim);letter-spacing:.5px;padding:2px 0 1px;}
 .st-foot .bar{flex:1;height:1px;background:linear-gradient(90deg,rgba(150,205,220,.05),rgba(111,220,234,.5),rgba(150,205,220,.05));}
 .st-foot b{color:#DCEAF2;font-weight:600;}
 .st-foot .nav{white-space:nowrap;}
 .st-foot .nav i{font-style:normal;font-size:18px;line-height:1;color:rgba(167,192,206,.55);margin:0 5px;vertical-align:-1px;}
 
+/* ---------------- 工作站介绍 ---------------- */
+.intro{flex:1 1 auto;min-height:0;}
+.intro .p-body{display:flex;flex-direction:column;gap:9px;padding:12px 16px 11px;justify-content:space-between;}
+.it-title{font-size:18px;font-weight:700;letter-spacing:.8px;line-height:1.4;
+  color:#F4FCFF;text-shadow:0 0 12px rgba(111,220,234,.30);}
+.it-desc{margin-top:5px;font-size:13.2px;line-height:1.55;color:#B6CFDC;letter-spacing:.2px;text-align:justify;}
+.it-desc b{color:var(--cyan);font-weight:600;}
+.it-specs{display:flex;gap:10px;flex:0 0 auto;}
+.it-specs .sp{flex:1;min-width:0;border:1px solid var(--line2);border-radius:4px;padding:6px 10px;
+  background:linear-gradient(90deg,rgba(111,220,234,.09),rgba(12,50,76,.14));
+  display:flex;align-items:center;gap:7px;overflow:hidden;}
+.it-specs .k{font-size:11.5px;color:var(--dim);letter-spacing:.4px;white-space:nowrap;flex:0 0 auto;}
+.it-specs .v{font-size:18.5px;font-weight:700;color:var(--cyan);letter-spacing:.3px;white-space:nowrap;flex:0 0 auto;
+  text-shadow:0 0 12px rgba(111,220,234,.45);}
+.it-specs .v small{font-size:11px;color:#B9D2DE;margin:0 1px;font-weight:400;}
+.it-specs .n{font-size:10.8px;color:rgba(167,192,206,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* 内容区图标：沿用焊接参观屏的圆形图标底 */
+.icod{position:absolute;width:0;height:0;overflow:hidden;}
+.ico-c{flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(111,220,234,.30);border-radius:50%;background:rgba(10,40,68,.45);
+  box-shadow:0 0 13px rgba(111,220,234,.14),inset 0 0 13px rgba(111,220,234,.08);}
+.ico-c svg{stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 3px rgba(111,220,234,.5));}
+.it-specs .ico-c{width:38px;height:38px;}
+.it-specs .ico-c svg{width:22px;height:22px;}
+.it-specs .spb{display:flex;align-items:baseline;gap:6px;min-width:0;flex:1;overflow:hidden;}
+.ife .ico-c{width:48px;height:48px;}
+.ife .ico-c svg{width:27px;height:27px;}
+.ife .tx{min-width:0;}
+.it-cols{display:grid;grid-template-columns:1.1fr 1fr;gap:13px;flex:0 0 auto;}
+.it-col{display:flex;flex-direction:column;min-height:0;min-width:0;}
+.sub-h{font-size:12.5px;font-weight:700;color:#CFE6F0;letter-spacing:1px;margin-bottom:6px;
+  padding-left:7px;border-left:3px solid var(--cyan);line-height:1.2;flex:0 0 auto;}
+.flow{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;}
+.fl{flex:1;display:flex;gap:8px;align-items:center;border:1px solid var(--line2);border-radius:3px;
+  padding:5px 10px;min-height:0;overflow:hidden;
+  background:linear-gradient(90deg,rgba(62,134,180,.13),rgba(12,50,76,.10));}
+.fl>i{flex:0 0 18px;width:18px;height:18px;border-radius:2px;background:rgba(111,220,234,.16);
+  border:1px solid rgba(111,220,234,.5);color:var(--cyan);font-style:normal;font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;}
+.fl b{display:block;font-size:13.5px;color:#E9F3F9;font-weight:600;letter-spacing:.3px;line-height:1.3;}
+.fl span{display:block;font-size:11.5px;color:#9FBBCA;margin-top:2px;line-height:1.35;}
+.grp{margin-bottom:5px;flex:0 0 auto;}
+.grp:last-child{margin-bottom:0;}
+.gk{display:inline-block;font-size:11px;color:#04162f;background:rgba(111,220,234,.85);
+  padding:0 6px;border-radius:2px;font-weight:700;letter-spacing:.4px;margin-bottom:3px;line-height:1.5;}
+.gi{font-size:12.5px;color:#CBDFE9;line-height:1.62;letter-spacing:.2px;}
+.gi b{display:inline-flex;width:15px;height:15px;align-items:center;justify-content:center;
+  font-size:10px;color:var(--cyan);border:1px solid rgba(111,220,234,.45);border-radius:2px;
+  margin-right:5px;font-weight:700;vertical-align:1px;}
+.it-note{margin-top:7px;font-size:11.5px;line-height:1.55;color:#9FBBCA;letter-spacing:.2px;
+  border-left:2px solid rgba(111,220,234,.5);padding:2px 0 2px 9px;}
+.it-note b{color:var(--cyan);font-weight:600;}
+.it-feats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:0 0 104px;}
+.ife{border:1px solid var(--line2);border-radius:3px;padding:10px 14px;display:flex;align-items:center;gap:12px;
+  background:linear-gradient(180deg,rgba(62,134,180,.16),rgba(12,50,76,.12));}
+.ife b{display:block;font-size:14.5px;color:var(--cyan);letter-spacing:.4px;line-height:1.3;}
+.ife span{display:block;font-size:12px;color:#9FBBCA;margin-top:5px;line-height:1.5;}
+
 /* ---------------- 底部工序卡 ---------------- */
-.bottom{flex:0 0 236px;min-height:0;display:flex;gap:14px;position:relative;z-index:2;margin-top:14px;}
+.bottom-wrap{flex:0 0 302px;min-height:0;display:flex;flex-direction:column;margin-top:13px;position:relative;z-index:2;
+  background:var(--panel);border:1px solid var(--line);border-radius:4px;}
+.bottom-wrap::before,.bottom-wrap::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--cyan);z-index:4;pointer-events:none;}
+.bottom-wrap::before{left:-1px;top:-1px;border-right:0;border-bottom:0;}
+.bottom-wrap::after{right:-1px;bottom:-1px;border-left:0;border-top:0;}
+.bt-head{flex:0 0 42px;display:flex;align-items:center;gap:9px;font-size:19px;font-weight:700;letter-spacing:1px;
+  color:#EDF7FC;padding:0 14px;border-bottom:1px solid var(--line2);}
+.bt-head .dia{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;
+  border-bottom:9px solid var(--cyan);filter:drop-shadow(0 0 4px rgba(111,220,234,.8));}
+.bt-head .sub{margin-left:auto;font-size:11.5px;color:var(--dim);font-weight:400;letter-spacing:.6px;}
+.bottom{flex:1;min-height:0;display:flex;gap:12px;padding:10px;}
 .step{flex:1;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:4px;
   display:flex;flex-direction:column;min-width:0;overflow:hidden;}
 .step::before,.step::after{content:"";position:absolute;width:13px;height:13px;border:2px solid var(--cyan);z-index:4;}
@@ -172,6 +269,22 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
 .step-bd .tx{font-size:15px;line-height:1.72;color:#C7DDE8;text-align:justify;letter-spacing:.2px;flex:3 3 0;min-width:0;}
 .step-bd .tx b{color:var(--cyan);font-weight:600;}
 
+
+/* ---------------- 生产参数照片卡 ---------------- */
+.prod{flex:1;position:relative;border-radius:3px;overflow:hidden;background:#0A2842;min-width:0;}
+.prod>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(.95) contrast(1.06) brightness(1.07);}
+.prod .shade{position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,rgba(9,38,64,.12) 0%,rgba(9,38,64,.00) 32%,rgba(9,38,64,.64) 66%,rgba(9,38,64,1) 100%);}
+.prod .ptag{position:absolute;left:11px;top:10px;z-index:3;font-size:11.5px;font-weight:700;
+  color:#04162f;background:var(--cyan);padding:2px 8px;border-radius:2px;letter-spacing:.6px;
+  box-shadow:0 0 12px rgba(111,220,234,.45);}
+.prod .pv{position:absolute;left:13px;right:13px;bottom:10px;z-index:3;}
+.prod .pnum{font-size:31px;font-weight:700;color:var(--cyan);line-height:1;letter-spacing:.5px;
+  text-shadow:0 0 16px rgba(111,220,234,.55);}
+.prod .pnum small{font-size:13px;color:#C3DAE5;margin-left:5px;font-weight:400;letter-spacing:0;}
+.prod .pl{font-size:14px;color:#EAF5FB;margin-top:6px;letter-spacing:.6px;font-weight:600;}
+.prod .pd{font-size:11px;color:#A9C4D2;margin-top:3px;line-height:1.4;}
 </style>
 </head>
 <body data-page-node-id="yFMfeUz0QDm8ZuxFz8WoSx">
@@ -185,107 +298,150 @@ header::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:
     </div>
   </header>
 
-  <div class="stage" data-page-node-id="j0D9CDA8EFR5cErtHEAKCV">
-    <!-- 左：工序模拟 -->
+    <div class="stage" data-page-node-id="j0D9CDA8EFR5cErtHEAKCV">
+    <!-- 左：工作站介绍 -->
     <div class="colL" data-page-node-id="GTWC5aOpKVQxYSuwSQU1jo">
-      <div class="panel sim" data-page-node-id="JGj5lCWIA3EEKHDufaI5nq">
-        <div class="p-head" data-page-node-id="oOWcda5d9qB7AgPzer9AFV"><i class="dia" data-page-node-id="CtxDUpdqWbD5myogdX5n2Y"></i>工序模拟</div>
-        <div class="p-body" data-page-node-id="AJhGSAxsY3Xy2mxLjhJPMx">
+      <div class="panel station" data-page-node-id="DiCMHrI3gPquGWy2b2HJst">
+        <div class="p-head" data-page-node-id="XHVXDDqa2ZDQyj3TWB3avi"><i class="dia" data-page-node-id="bCcKwosrl99Vg9E1k6QtHO"></i>工作站介绍</div>
+        <div class="p-body" data-page-node-id="8TVTogg6BZhJq0IgUdLfBK">
+          <div class="st-title">门框窗框安装工作站</div>
 
+          <div class="sec inline">
+            <div class="sec-t">功能</div>
+            <div class="sec-desc">高人机协作装饰装修脉动装备，在门窗框安装后对框体与墙体间隙自动打发泡胶。</div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-t">尺寸</div>
+            <div class="kpis">
+              <div class="kpi">
+                <span class="ic"><svg viewBox="0 0 24 24"><rect x="2.6" y="7.4" width="18.8" height="9.2" rx="1.6"/><path d="M7.2 7.4v3.6M11.1 7.4v2.4M15 7.4v3.6M18.9 7.4v2.4"/></svg></span>
+                <div class="v">13×8×6.5<small>m</small></div>
+                <div class="l">工作站尺寸 · 长×宽×高</div>
+              </div>
+              <div class="kpi">
+                <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>
+                <div class="v">8×4×3.3<small>m</small></div>
+                <div class="l">兼容模块 · 最大尺寸</div>
+              </div>
+            </div>
+            <div class="dim-note">用于门窗框与墙体间隙填充</div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-t">设备组成</div>
+            <div class="equip">
+              <div class="ei"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 17v2M17 17v2"/><circle cx="7.5" cy="12.5" r="1.2"/><circle cx="16.5" cy="12.5" r="1.2"/></svg></div>
+              <div class="et"><b>门式桁架</b><span class="sep">·</span><b>库卡机械臂</b><span class="sep">·</span><b>视觉系统</b><span class="sep">·</span><b>打胶快换组件</b><span class="sep">·</span><b>胶缝检测单元</b></div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-t">主要操作动作</div>
+            <div class="flowbar">
+              <span class="fb"><i>1</i>视觉识别打胶位置</span><span class="ar">›</span>
+              <span class="fb"><i>2</i>胶路自动规划</span><span class="ar">›</span>
+              <span class="fb"><i>3</i>机器人自动打发泡胶</span><span class="ar">›</span>
+              <span class="fb"><i>4</i>胶缝检测</span><span class="ar">›</span>
+              <span class="fb"><i>5</i>模台流出</span>
+            </div>
+          </div>
+
+          <div class="sec grow">
+            <div class="sec-t">特征特点</div>
+            <div class="feat">
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg></div>
+                <div class="tx"><b>视觉引导</b><span>视觉引导智能涂胶</span></div>
+              </div>
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></div>
+                <div class="tx"><b>轮廓识别</b><span>自动识别框体轮廓与接缝</span></div>
+              </div>
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.2s5.8 6.4 5.8 10.4a5.8 5.8 0 0 1-11.6 0C6.2 9.6 12 3.2 12 3.2z"/><path d="M9.4 14.2a2.6 2.6 0 0 0 2.4 2.4"/></svg></div>
+                <div class="tx"><b>精准涂敷</b><span>发泡胶精准连续均匀涂敷</span></div>
+              </div>
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.4l3.4 2"/></svg></div>
+                <div class="tx"><b>节拍匹配</b><span>固化时间与产线节拍匹配</span></div>
+              </div>
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M8 10.5l1.8 1.9L13.2 9"/></svg></div>
+                <div class="tx"><b>单边成功率</b><span>≥99%</span></div>
+              </div>
+              <div class="f">
+                <div class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.8 7.4 10.8 16M16.2 7.4 13.2 16M8.2 6h7.6"/></svg></div>
+                <div class="tx"><b>人机协作</b><span>高人机协作装饰装修脉动装备</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右：实景拍摄动画 -->
+    <div class="colR" data-page-node-id="qdnYOPFOQT14OKLTYb8QUu">
+      <div class="panel sim" data-page-node-id="JGj5lCWIA3EEKHDufaI5nq">
+        <div class="p-head" data-page-node-id="oOWcda5d9qB7AgPzer9AFV"><i class="dia" data-page-node-id="CtxDUpdqWbD5myogdX5n2Y"></i>实景拍摄动画</div>
+        <div class="p-body" data-page-node-id="AJhGSAxsY3Xy2mxLjhJPMx">
           <div class="stage-img" id="stageImg" data-page-node-id="lK2cZPd9eRZTKSms9mr4SC">
-            <video id="procVid" class="procvid" muted playsinline autoplay loop preload="auto" data-page-node-id="sgDPaLGGiYMYGFbWFlnwMZ"></video>
+            <video id="procVid" class="procvid" muted playsinline autoplay loop preload="auto" poster="../assets/images/prod-window-01.jpg" data-page-node-id="sgDPaLGGiYMYGFbWFlnwMZ"></video>
             <div class="veil" data-page-node-id="VO5BvIIbxSmsRcHWa5Sbf7"></div><div class="veil-2" data-page-node-id="3kjCVY9bv4wpAXTdRK0muG"></div><div class="veil-glow" data-page-node-id="A927cYP7ad74utRWl7gUq7"></div>
             <div class="scanline" data-page-node-id="m65t6pjCN9x58mIEDSFz09"></div>
           </div>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- 右：当前工作站 + 在制品 -->
-    <div class="colR" data-page-node-id="qdnYOPFOQT14OKLTYb8QUu">
-      <div class="panel station" data-page-node-id="DiCMHrI3gPquGWy2b2HJst">
-        <div class="p-head" data-page-node-id="XHVXDDqa2ZDQyj3TWB3avi"><i class="dia" data-page-node-id="bCcKwosrl99Vg9E1k6QtHO"></i>当前工作站</div>
-        <div class="p-body" data-page-node-id="8TVTogg6BZhJq0IgUdLfBK">
-          <div data-page-node-id="HBQqXRz7fwBtAw2RbeB5XB">
-            <div class="st-title" data-page-node-id="XQuIoX3CxHHqkEiEN5BvGD">门框窗框安装工作站</div>
-            <div class="st-sub" data-page-node-id="JEZftQVOmNzUe5vYRX1nd0">完成门框窗框安装与发泡胶、密封胶填充 · 助力机械臂人机协作 · 视觉机器人自动打胶</div>
-          </div>
-
-          <div class="feat" data-page-node-id="uhFzdDONX13tQRPAGUavgo">
-            <div class="f" data-page-node-id="FFEFHmCUq3pHAuVaXApgjE">
-              <div class="ic" data-page-node-id="qMhIVaqT2IfdJNucXSYtwp"><svg viewBox="0 0 24 24" data-page-node-id="JbpwAeXUQMu6TKwtHV1X0g"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" data-page-node-id="C11SAr5gOJAG9jubCeXiBh"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" data-page-node-id="WWKdj9IfYX4235hwAxHfLA"/></svg></div>
-              <div class="tx" data-page-node-id="JIWpUIaFYr4Rit1yfGkrDc"><b data-page-node-id="UUeg7FBqk6ri08JECs3e6E">人机协作安全高效</b><span data-page-node-id="RNB2Hp9xZuBsveorypjIzV">助力机械臂搬运粗定位 · 降低劳动强度</span></div>
-            </div>
-            <div class="f" data-page-node-id="McGhvDTO0pIMq5W8Aqiks6">
-              <div class="ic" data-page-node-id="0Po1HZiT2WhXlyUQFIOeEm"><svg viewBox="0 0 24 24" data-page-node-id="tu4EODQ5Cd1e7eVZNBTXcO"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" data-page-node-id="X6tigxYhg4voBYmO5ufzOa"/><path d="M14 3v5h5" data-page-node-id="tP3ekw1YaFl4rI2DF0a6uo"/><circle cx="12" cy="13" r="2.6" data-page-node-id="tOrAwGu5KouTG1cPH2EIoZ"/><path d="M12 15.6V18M9.4 18h5.2" data-page-node-id="UPJIqHgJRAAjS7qg3C8nid"/></svg></div>
-              <div class="tx" data-page-node-id="vFFcoAAOPI3ieomHIRqY9p"><b data-page-node-id="eP6qZ0XsSaIs8yzpsyXzbQ">安装密封一体化集成</b><span data-page-node-id="ae4KsGXwplMkjlkhF7hpDd">三道工序一站完成 · 缩短产线流转</span></div>
-            </div>
-            <div class="f" data-page-node-id="Xo6lETXhbYP170kGifktBA">
-              <div class="ic" data-page-node-id="pbX5abMwHt3YrnnVkLJp8c"><svg viewBox="0 0 24 24" data-page-node-id="eEVrAJERz5XEoSdSIFbU7V"><circle cx="12" cy="12" r="8" data-page-node-id="mPW7BuoIlIVuHt0RunQ8c0"/><circle cx="12" cy="12" r="3" data-page-node-id="sorGvWUAEvVHIme1A8ViWs"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" data-page-node-id="ni2sjMmaz59idc5sPWdvkm"/></svg></div>
-              <div class="tx" data-page-node-id="7mW7TPKV5MVWuw1JGXxfoX"><b data-page-node-id="0ymwlKkO9tHZ0xMh9zWmGd">视觉引导智能涂胶</b><span data-page-node-id="uHI3oc6lVFtq83t6lif9vO">识别框体轮廓与接缝 · 连续均匀涂敷</span></div>
-            </div>
-            <div class="f" data-page-node-id="aHETSFtywkmr73Qwqi0k0w">
-              <div class="ic" data-page-node-id="KqOWlWq0cLrvevNbomlhj6"><svg viewBox="0 0 24 24" data-page-node-id="eyUT6Dt5DkrTFLZ9VwfJ5s"><circle cx="6" cy="7" r="2.6" data-page-node-id="9FFWsVmFaVfVsUvu4AOPny"/><circle cx="18" cy="6" r="2.6" data-page-node-id="kGYtqYeklwHbLfzOb5VXfk"/><circle cx="12" cy="17" r="2.6" data-page-node-id="oebGZY0TutfKPOQLEiiBwL"/><path d="M8.4 8.6l2.2 6.2M16.2 8.2L13.4 15M8.6 6.8l6.8-.6" data-page-node-id="PrtM2uObkBy68gBu1yIdF4"/></svg></div>
-              <div class="tx" data-page-node-id="kMxCdfXDhtQZ0SPFrkGpKa"><b data-page-node-id="n5YPjZC5lCMMAA6Gs9pDds">高柔性快换生产</b><span data-page-node-id="pnA3BweXXWlQS5bLkAhH9I">门窗框程序与夹爪快速切换 · 无需人工调整</span></div>
-            </div>
-          </div>
-
-          <div class="equip" data-page-node-id="HA5G6LDtHfMdbRTpNnV6Dq">
-            <div class="ei" data-page-node-id="y0q8i0CZRh01fvtCBfqFt9"><svg viewBox="0 0 24 24" data-page-node-id="TO6DZ4kAGHNNV2Z7IaMeh0"><rect x="3" y="8" width="18" height="9" rx="2" data-page-node-id="542YxQevi625yflUHayCHl"/><path d="M7 17v2M17 17v2" data-page-node-id="Bhl4e5vkmR2j2xGvoaqTC5"/><circle cx="7.5" cy="12.5" r="1.2" data-page-node-id="Wg6cX24oHx9wzWl5Xn9nFE"/><circle cx="16.5" cy="12.5" r="1.2" data-page-node-id="UP5D4l7EMdJu6yIqxcutZ2"/></svg></div>
-            <div class="et" data-page-node-id="3fcI4KTJQrBogDoNHEsanA">装备构成：<b data-page-node-id="UjASEXT4g1W15sdQtrSsX7">助力机械臂</b><span class="sep" data-page-node-id="CIS3iDfFNQkmrtr9Z3xt9l">·</span><b data-page-node-id="1d2U9TDY4iajSwEYOlo37f">桁架机器人</b><span class="sep" data-page-node-id="hGsvDmTcMmBeZGaGRyZ3kn">·</span><b data-page-node-id="1i8t6FK9IngxoJgMbI5vHl">自动打胶模组</b><span class="sep" data-page-node-id="qKVj4xdBrFWiCIlFLXU9rk">·</span><b data-page-node-id="u5XBvs2MUt5sfmjpvu6EV9">智能工作台</b></div>
-          </div>
-
-          <div class="kpis" data-page-node-id="A3sPMVq7zJuso7LgLzJC1C">            <div class="kpi" data-page-node-id="0ZhAadlOlEudcpAqTLEcDP">
-              <span class="ic" data-page-node-id="mHY10tLXbRkJaPgWU3ONGQ"><svg viewBox="0 0 24 24" data-page-node-id="LAnAAlUsczrP8Do8TdvHxW"><circle cx="12" cy="12" r="8" data-page-node-id="satiT1QSBl4AJ5vNeRdnGu"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" data-page-node-id="7p0nN0KZRsKq0bRaCAWYY7"/><circle cx="12" cy="12" r="1.8" data-page-node-id="UgTUZ9EqX7Ba2POuX2ejZ8"/></svg></span>
-              <div class="v" data-page-node-id="s4SGRZKdHgiQUDxxJ1shNH">1<small data-page-node-id="sWHmXP2t3EnCIeTNF6Da6E">h</small></div><div class="l" data-page-node-id="z4AmZ09FBkjYamUeEUsvpO">单模块完成节拍</div>
-            </div>
-            <div class="kpi" data-page-node-id="bk6IHSi3geT3mHVGdMHBOV">
-              <span class="ic" data-page-node-id="AH8Zw9LQjTAVXMH0wyBVlP"><svg viewBox="0 0 24 24" data-page-node-id="gjMAZCXH6NWyrA2cIsRzxz"><circle cx="12" cy="12" r="8.5" data-page-node-id="SfOpg7lUr26O7yMf0agauT"/><path d="M12 7v5.4l3.4 2" data-page-node-id="TTB4ArKyHaDFpMerv5ziZA"/></svg></span>
-              <div class="v" data-page-node-id="pVn9XNCypgVTunR2w7pA3I">±0.3<small data-page-node-id="D1UOpONm1D4yPuZSv3Uln6">mm</small></div><div class="l" data-page-node-id="yXaK5oc9QfHfBXRxWVCi9S">机器人重复定位精度</div>
-            </div>
-            <div class="kpi" data-page-node-id="DYzZKcoENWnxQFP0A5Bkrb">
-              <span class="ic" data-page-node-id="jmuBCUV0qWj6Hp8fwwZ81z"><svg viewBox="0 0 24 24" data-page-node-id="PT5S6rEtcbRybTwYHialrY"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" data-page-node-id="0oow79JiRS7MqeZhTJ2NPo"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" data-page-node-id="hWKNYm16KGCHRgjxp8agVH"/></svg></span>
-              <div class="v" data-page-node-id="F5QbSPFzmyskI4s49jjvpX">5<small data-page-node-id="KRHDIe8UGHt4A4hX8avJy3">mm/s</small></div><div class="l" data-page-node-id="jd905UwBJMEkAwmIsCPGjd">最大打胶速度</div>
-            </div>
-          </div>
-
-          <div class="st-foot"><span class="nav"><i>‹</i>上一站：<b>墙板焊接</b></span><span class="bar"></span><span class="nav">下一站：<b>顶板安装</b><i>›</i></span></div>
+    <!-- 底部：工作站生产参数 -->
+  <div class="bottom-wrap" data-page-node-id="QO09cxZd2FcROk5c5FoxPE">
+    <div class="bt-head"><i class="dia"></i>工作站生产实拍照片</div>
+    <div class="bottom">
+      <div class="prod">
+        <img src="../assets/images/prod-window-01.jpg" alt="机器人自动打发泡胶">
+        <div class="shade"></div>
+        <div class="ptag">01 自动打胶</div>
+        <div class="pv">
+          <div class="pnum">≥1<small>套/h</small></div>
+          <div class="pl">打胶 ≥1 套/h</div>
+          <div class="pd">门式桁架搭载库卡机械臂，沿规划胶路自动完成门窗框与墙体间隙发泡胶填充。</div>
+        </div>
+      </div>
+      <div class="prod">
+        <img src="../assets/images/prod-window-02.jpg" alt="视觉引导与胶缝检测">
+        <div class="shade"></div>
+        <div class="ptag">02 胶缝检测</div>
+        <div class="pv">
+          <div class="pnum">≥99<small>%</small></div>
+          <div class="pl">单边成功率 ≥99%</div>
+          <div class="pd">视觉系统自动识别框体轮廓与接缝，胶缝检测单元逐边复核，发泡胶饱满连续均匀。</div>
+        </div>
+      </div>
+      <div class="prod">
+        <img src="../assets/images/prod-window-03.jpg" alt="门式桁架打胶工作站">
+        <div class="shade"></div>
+        <div class="ptag">03 设备效率</div>
+        <div class="pv">
+          <div class="pnum">≥95<small>%</small></div>
+          <div class="pl">OEE ≥95%</div>
+          <div class="pd">门式桁架、库卡机械臂与视觉系统稳定协同，设备综合效率保持 95% 以上。</div>
+        </div>
+      </div>
+      <div class="prod">
+        <img src="../assets/images/prod-window-04.jpg" alt="打胶完成模台自动流出">
+        <div class="shade"></div>
+        <div class="ptag">04 模台流出</div>
+        <div class="pv">
+          <div class="pnum">自动<small>流出</small></div>
+          <div class="pl">打胶完成 · 模台自动流出</div>
+          <div class="pd">胶缝检测合格后模块随模台自动流出工作站，转入下一道工序。</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 底部：四大工序（取自门框窗框安装工站工艺流程与生产屏作业标准） -->
-  <div class="bottom" data-page-node-id="QO09cxZd2FcROk5c5FoxPE">
-    <div class="step" data-page-node-id="buVOuNzBMErLYXePWZT1ZZ">
-      <div class="step-hd"><span class="n">01</span>门框窗框安装<span class="flag">人机协作</span></div>
-      <div class="step-bd">
-        <div class="th"><img src="../assets/images/sop-foam-06.png" alt="模台流入"><div class="cap">模台流入就位</div></div>
-        <div class="tx">系统调度指令，仓库<b>自动出库</b>门框窗框并输送至安装工位；人工操作 <b>KBK 平衡吊</b>夹取安装，自动识别平衡重量；安装完成后模台移载至打胶工位。</div>
-      </div>
-    </div>
-    <div class="step" data-page-node-id="GDyWL2cjqyGL5xVmy0yid7">
-      <div class="step-hd"><span class="n">02</span>打发泡胶<span class="flag">视觉引导</span></div>
-      <div class="step-bd">
-        <div class="th"><img src="../assets/images/sop-foam-07.png" alt="桁架机器人打胶"><div class="cap">桁架机器人打胶</div></div>
-        <div class="tx">视觉系统<b>自动识别打胶位置</b>与框体轮廓；智能算法规划引导打胶路径；胶量精准控制、填充饱满连续；胶缝检测实时校核。</div>
-      </div>
-    </div>
-    <div class="step" data-page-node-id="kOmiSugNUvE1Jpfwh5tVvN">
-      <div class="step-hd"><span class="n">03</span>打密封胶<span class="flag">连续密封</span></div>
-      <div class="step-bd">
-        <div class="th"><img src="../assets/images/sop-sealant-07.png" alt="机器人打密封胶"><div class="cap">机器人打密封胶</div></div>
-        <div class="tx">机器人末端搭载视觉系统，自动识别接缝引导涂敷；密封胶<b>精准、连续、均匀</b>施打；转角与接缝连续密封处理，避免气泡褶皱。</div>
-      </div>
-    </div>
-    <div class="step" data-page-node-id="WELDSTEP0000000000004">
-      <div class="step-hd"><span class="n">04</span>模台带模块流出<span class="flag">自动出料</span></div>
-      <div class="step-bd">
-        <div class="th"><img src="../assets/images/sop-sealant-08.png" alt="模台带模块流出"><div class="cap">模台带模块流出</div></div>
-        <div class="tx">打胶完成并经<b>胶路检测</b>合格后，卷帘门自动开启；重载AGV牵引模台匀速流出，进入顶板安装工序；工作站恢复待机。</div>
-      </div>
-    </div>
-  </div>
 
  </div>
 </div>
@@ -320,12 +476,10 @@ addEventListener('resize',fit);fit();
 /* 工序模拟：真实孪生视频无缝循环播放 */
 const vid=document.getElementById('procVid');
 
-/* 工序模拟视频：门框窗框打胶工序（文件引用） */
-(function loadProcVideo(){
-  vid.src='../assets/videos/门框窗框打胶工序模拟.mp4';
-  vid.load();
-  vid.addEventListener('canplay',()=>vid.play().catch(()=>{}),{once:true});
-})();
+/* 实景拍摄动画：本地视频文件（门框窗框打胶工序模拟） */
+vid.src='../assets/videos/门框窗框打胶工序模拟.mp4';
+vid.load();
+vid.addEventListener('canplay',()=>vid.play().catch(()=>{}),{once:true});
 
 /* 无缝循环：loop 属性为主，ended / 卡在末帧时兜底回 0 续播 */
 vid.addEventListener('ended',()=>{ vid.currentTime=0; vid.play().catch(()=>{}); });
